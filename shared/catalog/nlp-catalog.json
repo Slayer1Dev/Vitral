@@ -1,0 +1,2889 @@
+{
+  "version": 1,
+  "fluent": {
+    "cash": "Money bag",
+    "bill": "Dollar banknote",
+    "wings": "Money with wings",
+    "coin": "Coin",
+    "card": "Credit card",
+    "chart": "Chart increasing",
+    "diamond": "Gem stone",
+    "ring": "Ring",
+    "crown": "Crown",
+    "trophy": "Trophy",
+    "medal": "1st place medal",
+    "shopping": "Shopping bags",
+    "handbag": "Handbag",
+    "briefcase": "Briefcase",
+    "lipstick": "Lipstick",
+    "car": "Racing car",
+    "auto": "Automobile",
+    "suv": "Sport utility vehicle",
+    "buggy": "Pickup truck",
+    "police": "Police car",
+    "siren": "Police car light",
+    "taxi": "Taxi",
+    "motorbike": "Motorcycle",
+    "helicopter": "Helicopter",
+    "plane": "Airplane",
+    "jet": "Small airplane",
+    "rocket": "Rocket",
+    "ufo": "Flying saucer",
+    "yacht": "Motor boat",
+    "sailboat": "Sailboat",
+    "anchor": "Anchor",
+    "fuel": "Fuel pump",
+    "rim": "Wheel",
+    "flag_race": "Chequered flag",
+    "train": "High-speed train",
+    "skateboard": "Skateboard",
+    "bicycle": "Bicycle",
+    "sneaker": "Running shoe",
+    "boot": "Hiking boot",
+    "heels": "High-heeled shoe",
+    "shirt": "T-shirt|white",
+    "tank": "T-shirt|white",
+    "hoodie": "Coat",
+    "jeans": "Jeans",
+    "dress": "Dress",
+    "cap": "Billed cap",
+    "tophat": "Top hat",
+    "sunglasses": "Sunglasses",
+    "glasses": "Glasses",
+    "backpack": "Backpack",
+    "gloves": "Gloves",
+    "chain": "Chains",
+    "watch": "Watch",
+    "mask": "Performing arts",
+    "mic": "Studio microphone",
+    "mic_hand": "Microphone",
+    "headphones": "Headphone",
+    "notes": "Musical notes",
+    "guitar": "Guitar",
+    "piano": "Musical keyboard",
+    "drum": "Drum",
+    "sax": "Saxophone",
+    "trumpet": "Trumpet",
+    "violin": "Violin",
+    "string": "Violin",
+    "speaker": "Loudspeaker",
+    "radio": "Radio",
+    "disc": "Optical disk",
+    "clapper": "Clapper board",
+    "camera": "Camera with flash",
+    "camcorder": "Video camera",
+    "tv": "Television",
+    "phone": "Mobile phone",
+    "laptop": "Laptop",
+    "battery": "Battery",
+    "gamepad": "Video game",
+    "joystick": "Joystick",
+    "megaphone": "Megaphone",
+    "champagne": "Bottle with popping cork",
+    "cheers": "Clinking glasses",
+    "tumbler": "Tumbler glass",
+    "cocktail": "Cocktail glass",
+    "wine": "Wine glass",
+    "beer": "Beer mug",
+    "coffee": "Hot beverage",
+    "cup": "Cup with straw",
+    "can": "Cup with straw",
+    "doublecup": "Cup with straw|lean",
+    "pill": "Pill",
+    "smoke": "Dashing away",
+    "disco": "Mirror ball",
+    "slot": "Slot machine",
+    "dice": "Game die",
+    "eightball": "Pool 8 ball",
+    "bullseye": "Bullseye",
+    "party": "Party popper",
+    "fireworks": "Fireworks",
+    "confetti": "Confetti ball",
+    "balloon": "Balloon",
+    "heart": "Red heart",
+    "heart_fire": "Heart on fire",
+    "heart_spark": "Sparkling heart",
+    "broken_heart": "Broken heart",
+    "arrow_heart": "Heart with arrow",
+    "kiss": "Kiss mark",
+    "flame": "Fire",
+    "ice": "Ice",
+    "cold": "Cold face",
+    "hot": "Hot face",
+    "cool": "Smiling face with sunglasses",
+    "money_face": "Money-mouth face",
+    "devil": "Smiling face with horns",
+    "angel": "Smiling face with halo",
+    "ghost": "Ghost",
+    "skull": "Skull",
+    "alien": "Alien",
+    "robot": "Robot",
+    "mind": "Brain",
+    "eyes": "Eyes",
+    "hundred": "Hundred points",
+    "boom": "Collision",
+    "biceps": "Flexed biceps*",
+    "pray": "Folded hands*",
+    "fist": "Oncoming fist*",
+    "peace": "Victory hand*",
+    "horns": "Sign of the horns*",
+    "call_hand": "Call me hand*",
+    "clap": "Clapping hands*",
+    "handshake": "Handshake",
+    "hand": "Raised hand*",
+    "goat": "Goat",
+    "snake": "Snake",
+    "eagle": "Eagle",
+    "dove": "Dove",
+    "butterfly": "Butterfly",
+    "lion": "Lion",
+    "tiger": "Tiger face",
+    "wolf": "Wolf",
+    "shark": "Shark",
+    "dragon": "Dragon",
+    "phoenix": "Phoenix bird",
+    "spider": "Spider",
+    "web": "Spider web",
+    "scorpion": "Scorpion",
+    "bat": "Bat",
+    "dog": "Dog face",
+    "cat": "Black cat",
+    "horse": "Horse face",
+    "gorilla": "Gorilla",
+    "bee": "Honeybee",
+    "bear": "Bear",
+    "owl": "Owl",
+    "unicorn": "Unicorn",
+    "fish": "Fish",
+    "sun": "Sun",
+    "moon": "Crescent moon",
+    "full_moon": "Full moon",
+    "star": "Glowing star",
+    "shooting_star": "Shooting star",
+    "planet": "Ringed planet",
+    "sparkles": "Sparkles",
+    "lightning": "High voltage",
+    "storm": "Cloud with lightning and rain",
+    "tornado": "Tornado",
+    "wave": "Water wave",
+    "drop": "Droplet",
+    "snowflake": "Snowflake",
+    "rainbow": "Rainbow",
+    "mountain": "Snow-capped mountain",
+    "palm": "Palm tree",
+    "cactus": "Cactus",
+    "rose": "Wilted flower",
+    "red_rose": "Rose",
+    "bouquet": "Bouquet",
+    "clover": "Four leaf clover",
+    "cherry": "Cherries",
+    "peach": "Peach",
+    "pepper": "Hot pepper",
+    "globe": "Globe showing americas",
+    "city": "Cityscape",
+    "night_city": "Night with stars",
+    "porch": "House",
+    "church": "Church",
+    "castle": "Castle",
+    "statue": "Statue of liberty",
+    "bridge": "Bridge at night",
+    "island": "Desert island",
+    "compass": "Compass",
+    "luggage": "Luggage",
+    "ticket": "Ticket",
+    "key": "Key",
+    "lock": "Locked",
+    "unlock": "Unlocked",
+    "shield": "Shield",
+    "sword": "Dagger",
+    "bomb": "Bomb",
+    "gun": "Water pistol|metal",
+    "hourglass": "Hourglass not done",
+    "alarm": "Alarm clock",
+    "judge": "Balance scale",
+    "nazar": "Nazar amulet",
+    "crystal_ball": "Crystal ball",
+    "magic": "Magic wand",
+    "light": "Light bulb",
+    "flashlight": "Flashlight",
+    "magnet": "Magnet",
+    "candle": "Candle",
+    "box": "Wrapped gift",
+    "scroll": "Scroll",
+    "newspaper": "Newspaper",
+    "letter": "Love letter",
+    "book": "Open book",
+    "door": "Door",
+    "rock": "Rock",
+    "cross": "Latin cross",
+    "verified": "Check mark button",
+    "check": "Dollar banknote",
+    "vegetable": "Broccoli",
+    "napkin": "Roll of paper"
+  },
+  "wideLogos": [
+    "gucci",
+    "prada",
+    "balenciaga",
+    "cartier",
+    "versace",
+    "burberry",
+    "supreme",
+    "vans",
+    "kawasaki",
+    "armani",
+    "oakley",
+    "rayban",
+    "dolcegabbana",
+    "chanel",
+    "rolex",
+    "ysl",
+    "tiffany",
+    "dior",
+    "hermes",
+    "fila",
+    "reebok",
+    "newbalance",
+    "ford",
+    "jeep",
+    "cocacola",
+    "google",
+    "netflix",
+    "uber",
+    "visa",
+    "yamahamotorcorporation"
+  ],
+  "si9Slugs": [
+    "mercedes",
+    "pepsi",
+    "xbox",
+    "nintendo",
+    "yamahamotorcorporation"
+  ],
+  "editBrands": {
+    "nike": [
+      "nike",
+      "sneaker"
+    ],
+    "nikes": [
+      "nike",
+      "sneaker"
+    ],
+    "air force": [
+      "nike",
+      "sneaker"
+    ],
+    "af1": [
+      "nike",
+      "sneaker"
+    ],
+    "air max": [
+      "nike",
+      "sneaker"
+    ],
+    "dunk": [
+      "nike",
+      "sneaker"
+    ],
+    "dunks": [
+      "nike",
+      "sneaker"
+    ],
+    "swoosh": [
+      "nike",
+      "sneaker"
+    ],
+    "jordan": [
+      "jordan",
+      "sneaker"
+    ],
+    "jordans": [
+      "jordan",
+      "sneaker"
+    ],
+    "jumpman": [
+      "jordan",
+      "sneaker"
+    ],
+    "adidas": [
+      "adidas",
+      "sneaker"
+    ],
+    "yeezy": [
+      "adidas",
+      "sneaker"
+    ],
+    "yeezys": [
+      "adidas",
+      "sneaker"
+    ],
+    "puma": [
+      "puma",
+      "sneaker"
+    ],
+    "reebok": [
+      "reebok",
+      "sneaker"
+    ],
+    "new balance": [
+      "newbalance",
+      "sneaker"
+    ],
+    "vans": [
+      "vans",
+      "sneaker"
+    ],
+    "converse": [
+      "converse",
+      "sneaker"
+    ],
+    "all star": [
+      "converse",
+      "sneaker"
+    ],
+    "fila": [
+      "fila",
+      "sneaker"
+    ],
+    "under armour": [
+      "underarmour",
+      "sneaker"
+    ],
+    "mizuno": [
+      null,
+      "sneaker"
+    ],
+    "supreme": [
+      "supreme",
+      "cap"
+    ],
+    "bape": [
+      null,
+      "hoodie"
+    ],
+    "off white": [
+      null,
+      "sneaker"
+    ],
+    "palm": [
+      null,
+      "palm"
+    ],
+    "gucci": [
+      "gucci",
+      "handbag"
+    ],
+    "gg": [
+      "gucci",
+      "handbag"
+    ],
+    "prada": [
+      "prada",
+      "handbag"
+    ],
+    "chanel": [
+      "chanel",
+      "handbag"
+    ],
+    "coco": [
+      "chanel",
+      "diamond"
+    ],
+    "dior": [
+      "dior",
+      "diamond"
+    ],
+    "versace": [
+      "versace",
+      "crown"
+    ],
+    "medusa": [
+      "versace",
+      "crown"
+    ],
+    "fendi": [
+      "fendi",
+      "handbag"
+    ],
+    "balenciaga": [
+      "balenciaga",
+      "boot"
+    ],
+    "louis vuitton": [
+      "louisvuitton",
+      "handbag"
+    ],
+    "louis": [
+      "louisvuitton",
+      "handbag"
+    ],
+    "lv": [
+      "louisvuitton",
+      "handbag"
+    ],
+    "hermes": [
+      "hermes",
+      "handbag"
+    ],
+    "birkin": [
+      "hermes",
+      "handbag"
+    ],
+    "burberry": [
+      "burberry",
+      "hoodie"
+    ],
+    "givenchy": [
+      "givenchy",
+      "diamond"
+    ],
+    "ysl": [
+      "ysl",
+      "heels"
+    ],
+    "saint laurent": [
+      "ysl",
+      "heels"
+    ],
+    "armani": [
+      "armani",
+      "tophat"
+    ],
+    "dolce": [
+      "dolcegabbana",
+      "dress"
+    ],
+    "dolce gabbana": [
+      "dolcegabbana",
+      "dress"
+    ],
+    "tiffany": [
+      "tiffany",
+      "ring"
+    ],
+    "rayban": [
+      "rayban",
+      "sunglasses"
+    ],
+    "ray ban": [
+      "rayban",
+      "sunglasses"
+    ],
+    "oakley": [
+      "oakley",
+      "sunglasses"
+    ],
+    "moncler": [
+      null,
+      "hoodie"
+    ],
+    "chrome hearts": [
+      null,
+      "cross"
+    ],
+    "amiri": [
+      null,
+      "jeans"
+    ],
+    "rick": [
+      null,
+      "boot"
+    ],
+    "stone island": [
+      null,
+      "compass"
+    ],
+    "north face": [
+      null,
+      "mountain"
+    ],
+    "rolex": [
+      "rolex",
+      "watch"
+    ],
+    "rollie": [
+      "rolex",
+      "watch"
+    ],
+    "rollies": [
+      "rolex",
+      "watch"
+    ],
+    "cartier": [
+      "cartier",
+      "watch"
+    ],
+    "patek": [
+      null,
+      "watch"
+    ],
+    "philippe": [
+      null,
+      "watch"
+    ],
+    "audemars": [
+      null,
+      "watch"
+    ],
+    "richard": [
+      null,
+      "watch"
+    ],
+    "mille": [
+      null,
+      "watch"
+    ],
+    "hublot": [
+      null,
+      "watch"
+    ],
+    "ferrari": [
+      "ferrari",
+      "car"
+    ],
+    "lamborghini": [
+      "lamborghini",
+      "car"
+    ],
+    "lambo": [
+      "lamborghini",
+      "car"
+    ],
+    "aventador": [
+      "lamborghini",
+      "car"
+    ],
+    "urus": [
+      "lamborghini",
+      "suv"
+    ],
+    "porsche": [
+      "porsche",
+      "car"
+    ],
+    "porsches": [
+      "porsche",
+      "car"
+    ],
+    "bmw": [
+      "bmw",
+      "car"
+    ],
+    "beamer": [
+      "bmw",
+      "car"
+    ],
+    "bimmer": [
+      "bmw",
+      "car"
+    ],
+    "mercedes": [
+      "mercedes",
+      "car"
+    ],
+    "benz": [
+      "mercedes",
+      "car"
+    ],
+    "amg": [
+      "mercedes",
+      "car"
+    ],
+    "maybach": [
+      "maybach",
+      "car"
+    ],
+    "audi": [
+      "audi",
+      "car"
+    ],
+    "tesla": [
+      "tesla",
+      "car"
+    ],
+    "bentley": [
+      "bentley",
+      "car"
+    ],
+    "rolls royce": [
+      "rollsroyce",
+      "car"
+    ],
+    "rolls": [
+      "rollsroyce",
+      "car"
+    ],
+    "wraith": [
+      "rollsroyce",
+      "car"
+    ],
+    "cullinan": [
+      "rollsroyce",
+      "suv"
+    ],
+    "maserati": [
+      "maserati",
+      "car"
+    ],
+    "bugatti": [
+      "bugatti",
+      "car"
+    ],
+    "mclaren": [
+      "mclaren",
+      "car"
+    ],
+    "aston martin": [
+      "astonmartin",
+      "car"
+    ],
+    "cadillac": [
+      "cadillac",
+      "car"
+    ],
+    "caddy": [
+      "cadillac",
+      "car"
+    ],
+    "escalade": [
+      "cadillac",
+      "suv"
+    ],
+    "chevrolet": [
+      "chevrolet",
+      "car"
+    ],
+    "chevy": [
+      "chevrolet",
+      "car"
+    ],
+    "corvette": [
+      "chevrolet",
+      "car"
+    ],
+    "camaro": [
+      "chevrolet",
+      "car"
+    ],
+    "ford": [
+      "ford",
+      "car"
+    ],
+    "mustang": [
+      "ford",
+      "car"
+    ],
+    "jeep": [
+      "jeep",
+      "suv"
+    ],
+    "trackhawk": [
+      "jeep",
+      "suv"
+    ],
+    "lexus": [
+      "lexus",
+      "car"
+    ],
+    "honda": [
+      "honda",
+      "car"
+    ],
+    "toyota": [
+      "toyota",
+      "car"
+    ],
+    "nissan": [
+      "nissan",
+      "car"
+    ],
+    "gtr": [
+      "nissan",
+      "car"
+    ],
+    "mazda": [
+      "mazda",
+      "car"
+    ],
+    "subaru": [
+      "subaru",
+      "car"
+    ],
+    "volkswagen": [
+      "volkswagen",
+      "car"
+    ],
+    "volvo": [
+      "volvo",
+      "car"
+    ],
+    "dodge": [
+      null,
+      "car"
+    ],
+    "hellcat": [
+      null,
+      "car"
+    ],
+    "srt": [
+      null,
+      "car"
+    ],
+    "harley": [
+      "harley",
+      "motorbike"
+    ],
+    "harley davidson": [
+      "harley",
+      "motorbike"
+    ],
+    "ducati": [
+      "ducati",
+      "motorbike"
+    ],
+    "kawasaki": [
+      "kawasaki",
+      "motorbike"
+    ],
+    "yamaha": [
+      "yamahamotorcorporation",
+      "motorbike"
+    ],
+    "ktm": [
+      "ktm",
+      "motorbike"
+    ],
+    "apple": [
+      "apple",
+      "phone"
+    ],
+    "iphone": [
+      "apple",
+      "phone"
+    ],
+    "ipad": [
+      "apple",
+      "laptop"
+    ],
+    "macbook": [
+      "apple",
+      "laptop"
+    ],
+    "airpods": [
+      "apple",
+      "headphones"
+    ],
+    "google": [
+      "google",
+      "globe"
+    ],
+    "instagram": [
+      "instagram",
+      "camera"
+    ],
+    "insta": [
+      "instagram",
+      "camera"
+    ],
+    "tiktok": [
+      "tiktok",
+      "notes"
+    ],
+    "youtube": [
+      "youtube",
+      "tv"
+    ],
+    "spotify": [
+      "spotify",
+      "headphones"
+    ],
+    "netflix": [
+      "netflix",
+      "tv"
+    ],
+    "snapchat": [
+      "snapchat",
+      "ghost"
+    ],
+    "twitter": [
+      "x",
+      "letter"
+    ],
+    "facebook": [
+      "facebook",
+      "globe"
+    ],
+    "whatsapp": [
+      "whatsapp",
+      "phone"
+    ],
+    "zap": [
+      "whatsapp",
+      "phone"
+    ],
+    "playstation": [
+      "playstation",
+      "gamepad"
+    ],
+    "ps5": [
+      "playstation",
+      "gamepad"
+    ],
+    "ps4": [
+      "playstation",
+      "gamepad"
+    ],
+    "xbox": [
+      "xbox",
+      "gamepad"
+    ],
+    "nintendo": [
+      "nintendo",
+      "gamepad"
+    ],
+    "uber": [
+      "uber",
+      "car"
+    ],
+    "bitcoin": [
+      "bitcoin",
+      "coin"
+    ],
+    "btc": [
+      "bitcoin",
+      "coin"
+    ],
+    "ethereum": [
+      "ethereum",
+      "diamond"
+    ],
+    "eth": [
+      "ethereum",
+      "diamond"
+    ],
+    "cashapp": [
+      "cashapp",
+      "cash"
+    ],
+    "cash app": [
+      "cashapp",
+      "cash"
+    ],
+    "paypal": [
+      "paypal",
+      "card"
+    ],
+    "visa": [
+      "visa",
+      "card"
+    ],
+    "mastercard": [
+      "mastercard",
+      "card"
+    ],
+    "american express": [
+      "americanexpress",
+      "card"
+    ],
+    "amex": [
+      "americanexpress",
+      "card"
+    ],
+    "coca cola": [
+      "cocacola",
+      "cup"
+    ],
+    "cocacola": [
+      "cocacola",
+      "cup"
+    ],
+    "pepsi": [
+      "pepsi",
+      "cup"
+    ],
+    "mcdonalds": [
+      "mcdonalds",
+      "crown"
+    ],
+    "starbucks": [
+      "starbucks",
+      "coffee"
+    ],
+    "red bull": [
+      "redbull",
+      "lightning"
+    ],
+    "redbull": [
+      "redbull",
+      "lightning"
+    ],
+    "monster": [
+      "monster",
+      "lightning"
+    ],
+    "hennessy": [
+      null,
+      "tumbler"
+    ],
+    "henny": [
+      null,
+      "tumbler"
+    ],
+    "ciroc": [
+      null,
+      "champagne"
+    ],
+    "lean": [
+      null,
+      "doublecup"
+    ],
+    "actavis": [
+      null,
+      "doublecup"
+    ]
+  },
+  "editObjects": {
+    "sneaker": "^(tenis|sneakers?|kicks|shoes?|pisante|boot|boots|bota|botas)$",
+    "car": "^(carros?|cars?|whips?|naves?|coupes?|sedans?|supercars?)$",
+    "diamond": "^(diamonds?|diamantes?|joias?|jewels?|jewelry|vvs|baguettes?)$",
+    "cash": "^(money|cash|dinheiro|grana|racks|bands|dollars?|dolares?|bread|guap|cheddar|stacks?)$",
+    "flame": "^(fire|fogo|flames?|chamas?)$",
+    "heart": "^(hearts?|corac(?:ao|oes)|love|amor)$",
+    "crown": "^(crown|crowns|coroa)$",
+    "ice": "^(ice|iced|icy|gelo|frozen|froze)$",
+    "rocket": "^(rocket|rockets|foguete)$",
+    "skull": "^(skull|caveira|dead|death|morte)$",
+    "pill": "^(pill|pills|perc|percs|xan|xans)$",
+    "bomb": "^(bomb|bombs|bomba)$",
+    "lightning": "^(lightning|thunder|raio|trovao)$",
+    "star": "^(star|stars|estrela|estrelas)$",
+    "moon": "^(moon|lua)$",
+    "key": "^(key|keys|chave|chaves)$",
+    "plane": "^(jet|jets|plane|planes|aviao|jatinho)$",
+    "helicopter": "^(helicopter|helicopters|helicoptero|chopper)$",
+    "chain": "^(chain|chains|corrente|cordao)$",
+    "watch": "^(rollie|rollies|patek|relogio)$",
+    "wings": "^(spend|spent|gastar)$",
+    "gun": "^(popped|glock|glocks|gun|guns|pistol|strap|draco|blicky|choppa)$",
+    "kiss": "^(hoe|hoes|thot|thots)$",
+    "rose": "^rip$"
+  },
+  "songBrands": {
+    "three stripes": [
+      "adidas",
+      "sneaker"
+    ],
+    "wife beat": [
+      null,
+      "tank"
+    ],
+    "blue check": [
+      null,
+      "verified"
+    ],
+    "spike lee": [
+      null,
+      "diamond"
+    ],
+    "spike": [
+      null,
+      "diamond"
+    ],
+    "hummer": [
+      null,
+      "car"
+    ],
+    "rari": [
+      "ferrari",
+      "car"
+    ],
+    "sprite": [
+      null,
+      "cup"
+    ],
+    "cactis": [
+      null,
+      "cup"
+    ],
+    "kawasaki": [
+      null,
+      "motorbike"
+    ],
+    "scotts": null,
+    "kodak": null,
+    "strings": null,
+    "string": null,
+    "face": null,
+    "smoke": null,
+    "light": null,
+    "pop": null
+  },
+  "songObjects": {
+    "helicopter": "^helicopters?$",
+    "plane": "^(?:planes?|flights?)$",
+    "chain": "^chains?$",
+    "watch": "^watch(?:es)?$",
+    "shirt": "^tees?$",
+    "cup": "^(?:cups?|tea)$",
+    "check": "^checks?$",
+    "verified": "^verified$",
+    "devil": "^devil$"
+  },
+  "objectCat": {
+    "car": "vehicle",
+    "suv": "vehicle",
+    "taxi": "vehicle",
+    "buggy": "vehicle",
+    "rim": "vehicle",
+    "motorbike": "vehicle",
+    "bicycle": "vehicle",
+    "train": "vehicle",
+    "skateboard": "vehicle",
+    "sailboat": "vehicle",
+    "yacht": "vehicle",
+    "rocket": "vehicle",
+    "helicopter": "air",
+    "plane": "air",
+    "jet": "air",
+    "dove": "air",
+    "eagle": "air",
+    "butterfly": "air",
+    "phoenix": "air",
+    "ufo": "air",
+    "balloon": "air",
+    "wings": "air",
+    "tornado": "air",
+    "diamond": "gem",
+    "crown": "gem",
+    "watch": "gem",
+    "ring": "gem",
+    "key": "gem",
+    "trophy": "gem",
+    "medal": "gem",
+    "coin": "gem",
+    "sparkles": "gem",
+    "star": "gem",
+    "shooting_star": "gem",
+    "magic": "gem",
+    "hourglass": "gem",
+    "sun": "gem",
+    "chain": "pendulum",
+    "anchor": "pendulum",
+    "alarm": "pendulum",
+    "candle": "pendulum",
+    "disco": "pendulum",
+    "guitar": "pendulum",
+    "violin": "pendulum",
+    "sax": "pendulum",
+    "trumpet": "pendulum",
+    "drum": "pendulum",
+    "headphones": "pendulum",
+    "mic": "pendulum",
+    "mic_hand": "pendulum",
+    "sword": "pendulum",
+    "lock": "pendulum",
+    "unlock": "pendulum",
+    "cross": "pendulum",
+    "smoke": "float",
+    "ghost": "float",
+    "angel": "float",
+    "full_moon": "float",
+    "moon": "float",
+    "planet": "float",
+    "rainbow": "float",
+    "wave": "float",
+    "drop": "float",
+    "snowflake": "float",
+    "rose": "float",
+    "red_rose": "float",
+    "bouquet": "float",
+    "hot": "float",
+    "cold": "float",
+    "storm": "float",
+    "card": "flip",
+    "dice": "flip",
+    "slot": "flip",
+    "eightball": "flip",
+    "hundred": "flip",
+    "check": "flip",
+    "verified": "flip",
+    "money_face": "flip",
+    "phone": "flip",
+    "laptop": "flip",
+    "tv": "flip",
+    "camera": "flip",
+    "camcorder": "flip",
+    "disc": "flip"
+  },
+  "conceptVariants": {
+    "wealth": [
+      "cash",
+      "bill",
+      "coin",
+      "money_face",
+      "card"
+    ],
+    "luxury": [
+      "diamond",
+      "crown",
+      "watch",
+      "ring",
+      "trophy"
+    ],
+    "fire": [
+      "flame",
+      "boom",
+      "phoenix",
+      "heart_fire"
+    ],
+    "cold_flex": [
+      "ice",
+      "snowflake",
+      "diamond",
+      "cold"
+    ],
+    "style": [
+      "sunglasses",
+      "chain",
+      "hoodie",
+      "sneaker",
+      "cap"
+    ],
+    "drive": [
+      "car",
+      "suv",
+      "buggy",
+      "rim"
+    ],
+    "love": [
+      "heart",
+      "heart_fire",
+      "arrow_heart",
+      "red_rose"
+    ],
+    "heartbreak": [
+      "broken_heart",
+      "rose",
+      "drop"
+    ],
+    "night": [
+      "moon",
+      "full_moon",
+      "night_city",
+      "city",
+      "star"
+    ],
+    "music": [
+      "notes",
+      "headphones",
+      "mic",
+      "disc",
+      "speaker"
+    ],
+    "party": [
+      "champagne",
+      "cheers",
+      "disco",
+      "confetti",
+      "party"
+    ],
+    "power": [
+      "crown",
+      "lion",
+      "goat",
+      "eagle",
+      "trophy"
+    ],
+    "danger": [
+      "skull",
+      "bomb",
+      "siren",
+      "gun",
+      "devil"
+    ],
+    "drink": [
+      "doublecup",
+      "tumbler",
+      "cocktail",
+      "wine",
+      "beer"
+    ]
+  },
+  "conceptLexicon": {
+    "money": [
+      "cash",
+      "wealth"
+    ],
+    "cash": [
+      "cash",
+      "wealth"
+    ],
+    "dinheiro": [
+      "cash",
+      "wealth"
+    ],
+    "grana": [
+      "cash",
+      "wealth"
+    ],
+    "racks": [
+      "cash",
+      "wealth"
+    ],
+    "bands": [
+      "bill",
+      "wealth"
+    ],
+    "dollar": [
+      "bill",
+      "wealth"
+    ],
+    "dollars": [
+      "bill",
+      "wealth"
+    ],
+    "dolar": [
+      "bill",
+      "wealth"
+    ],
+    "dolares": [
+      "bill",
+      "wealth"
+    ],
+    "notas": [
+      "bill",
+      "wealth"
+    ],
+    "bread": [
+      "cash",
+      "wealth"
+    ],
+    "guap": [
+      "cash",
+      "wealth"
+    ],
+    "stacks": [
+      "bill",
+      "wealth"
+    ],
+    "rich": [
+      "money_face",
+      "wealth"
+    ],
+    "rico": [
+      "money_face",
+      "wealth"
+    ],
+    "rica": [
+      "money_face",
+      "wealth"
+    ],
+    "riqueza": [
+      "cash",
+      "wealth"
+    ],
+    "fortuna": [
+      "cash",
+      "wealth"
+    ],
+    "bankroll": [
+      "bill",
+      "wealth"
+    ],
+    "coin": [
+      "coin",
+      "wealth"
+    ],
+    "coins": [
+      "coin",
+      "wealth"
+    ],
+    "moeda": [
+      "coin",
+      "wealth"
+    ],
+    "gold": [
+      "trophy",
+      "luxury"
+    ],
+    "golden": [
+      "trophy",
+      "luxury"
+    ],
+    "ouro": [
+      "trophy",
+      "luxury"
+    ],
+    "dourado": [
+      "trophy",
+      "luxury"
+    ],
+    "spend": [
+      "wings",
+      null
+    ],
+    "spent": [
+      "wings",
+      null
+    ],
+    "gastar": [
+      "wings",
+      null
+    ],
+    "gastei": [
+      "wings",
+      null
+    ],
+    "diamond": [
+      "diamond",
+      "luxury"
+    ],
+    "diamonds": [
+      "diamond",
+      "luxury"
+    ],
+    "diamante": [
+      "diamond",
+      "luxury"
+    ],
+    "diamantes": [
+      "diamond",
+      "luxury"
+    ],
+    "joia": [
+      "diamond",
+      "luxury"
+    ],
+    "joias": [
+      "diamond",
+      "luxury"
+    ],
+    "jewels": [
+      "diamond",
+      "luxury"
+    ],
+    "jewelry": [
+      "diamond",
+      "luxury"
+    ],
+    "vvs": [
+      "diamond",
+      "cold_flex"
+    ],
+    "carat": [
+      "diamond",
+      "luxury"
+    ],
+    "baguettes": [
+      "diamond",
+      "luxury"
+    ],
+    "crown": [
+      "crown",
+      "power"
+    ],
+    "crowns": [
+      "crown",
+      "power"
+    ],
+    "coroa": [
+      "crown",
+      "power"
+    ],
+    "king": [
+      "crown",
+      "power"
+    ],
+    "queen": [
+      "crown",
+      "power"
+    ],
+    "rei": [
+      "crown",
+      "power"
+    ],
+    "rainha": [
+      "crown",
+      "power"
+    ],
+    "ring": [
+      "ring",
+      "luxury"
+    ],
+    "rings": [
+      "ring",
+      "luxury"
+    ],
+    "anel": [
+      "ring",
+      "luxury"
+    ],
+    "alianca": [
+      "ring",
+      "luxury"
+    ],
+    "watch": [
+      "watch",
+      "luxury"
+    ],
+    "watches": [
+      "watch",
+      "luxury"
+    ],
+    "relogio": [
+      "watch",
+      "luxury"
+    ],
+    "chain": [
+      "chain",
+      "style"
+    ],
+    "chains": [
+      "chain",
+      "style"
+    ],
+    "corrente": [
+      "chain",
+      "style"
+    ],
+    "cordao": [
+      "chain",
+      "style"
+    ],
+    "trophy": [
+      "trophy",
+      "power"
+    ],
+    "trofeu": [
+      "trophy",
+      "power"
+    ],
+    "champion": [
+      "trophy",
+      "power"
+    ],
+    "campeao": [
+      "trophy",
+      "power"
+    ],
+    "medal": [
+      "medal",
+      "power"
+    ],
+    "medalha": [
+      "medal",
+      "power"
+    ],
+    "ice": [
+      "ice",
+      "cold_flex"
+    ],
+    "iced": [
+      "ice",
+      "cold_flex"
+    ],
+    "icy": [
+      "ice",
+      "cold_flex"
+    ],
+    "gelo": [
+      "ice",
+      "cold_flex"
+    ],
+    "frozen": [
+      "snowflake",
+      "cold_flex"
+    ],
+    "froze": [
+      "snowflake",
+      "cold_flex"
+    ],
+    "freeze": [
+      "snowflake",
+      "cold_flex"
+    ],
+    "snow": [
+      "snowflake",
+      "cold_flex"
+    ],
+    "neve": [
+      "snowflake",
+      "cold_flex"
+    ],
+    "frio": [
+      "cold",
+      "cold_flex"
+    ],
+    "drip": [
+      "sunglasses",
+      "style"
+    ],
+    "drippin": [
+      "sunglasses",
+      "style"
+    ],
+    "dripping": [
+      "sunglasses",
+      "style"
+    ],
+    "style": [
+      "sunglasses",
+      "style"
+    ],
+    "estilo": [
+      "sunglasses",
+      "style"
+    ],
+    "shades": [
+      "sunglasses",
+      "style"
+    ],
+    "glasses": [
+      "sunglasses",
+      "style"
+    ],
+    "oculos": [
+      "sunglasses",
+      "style"
+    ],
+    "sneaker": [
+      "sneaker",
+      "style"
+    ],
+    "sneakers": [
+      "sneaker",
+      "style"
+    ],
+    "kicks": [
+      "sneaker",
+      "style"
+    ],
+    "tenis": [
+      "sneaker",
+      "style"
+    ],
+    "pisante": [
+      "sneaker",
+      "style"
+    ],
+    "boot": [
+      "boot",
+      "style"
+    ],
+    "boots": [
+      "boot",
+      "style"
+    ],
+    "bota": [
+      "boot",
+      "style"
+    ],
+    "heels": [
+      "heels",
+      "style"
+    ],
+    "salto": [
+      "heels",
+      "style"
+    ],
+    "hoodie": [
+      "hoodie",
+      "style"
+    ],
+    "moletom": [
+      "hoodie",
+      "style"
+    ],
+    "jacket": [
+      "hoodie",
+      "style"
+    ],
+    "jaqueta": [
+      "hoodie",
+      "style"
+    ],
+    "cap": [
+      "cap",
+      "style"
+    ],
+    "bone": [
+      "cap",
+      "style"
+    ],
+    "bag": [
+      "handbag",
+      "luxury"
+    ],
+    "bolsa": [
+      "handbag",
+      "luxury"
+    ],
+    "car": [
+      "car",
+      "drive"
+    ],
+    "cars": [
+      "car",
+      "drive"
+    ],
+    "carro": [
+      "car",
+      "drive"
+    ],
+    "carros": [
+      "car",
+      "drive"
+    ],
+    "whip": [
+      "car",
+      "drive"
+    ],
+    "whips": [
+      "car",
+      "drive"
+    ],
+    "nave": [
+      "car",
+      "drive"
+    ],
+    "naves": [
+      "car",
+      "drive"
+    ],
+    "coupe": [
+      "car",
+      "drive"
+    ],
+    "sedan": [
+      "car",
+      "drive"
+    ],
+    "supercar": [
+      "car",
+      "drive"
+    ],
+    "suv": [
+      "suv",
+      "drive"
+    ],
+    "jeep": [
+      "suv",
+      "drive"
+    ],
+    "caminhonete": [
+      "buggy",
+      "drive"
+    ],
+    "pickup": [
+      "buggy",
+      "drive"
+    ],
+    "taxi": [
+      "taxi",
+      "drive"
+    ],
+    "rim": [
+      "rim",
+      "drive"
+    ],
+    "rims": [
+      "rim",
+      "drive"
+    ],
+    "roda": [
+      "rim",
+      "drive"
+    ],
+    "rodas": [
+      "rim",
+      "drive"
+    ],
+    "moto": [
+      "motorbike",
+      "drive"
+    ],
+    "motorcycle": [
+      "motorbike",
+      "drive"
+    ],
+    "motorbike": [
+      "motorbike",
+      "drive"
+    ],
+    "helicopter": [
+      "helicopter",
+      null
+    ],
+    "helicopters": [
+      "helicopter",
+      null
+    ],
+    "helicoptero": [
+      "helicopter",
+      null
+    ],
+    "chopper": [
+      "helicopter",
+      null
+    ],
+    "plane": [
+      "plane",
+      null
+    ],
+    "planes": [
+      "plane",
+      null
+    ],
+    "aviao": [
+      "plane",
+      null
+    ],
+    "jet": [
+      "jet",
+      null
+    ],
+    "jets": [
+      "jet",
+      null
+    ],
+    "jatinho": [
+      "jet",
+      null
+    ],
+    "flight": [
+      "plane",
+      null
+    ],
+    "rocket": [
+      "rocket",
+      null
+    ],
+    "rockets": [
+      "rocket",
+      null
+    ],
+    "foguete": [
+      "rocket",
+      null
+    ],
+    "yacht": [
+      "yacht",
+      null
+    ],
+    "iate": [
+      "yacht",
+      null
+    ],
+    "boat": [
+      "sailboat",
+      null
+    ],
+    "barco": [
+      "sailboat",
+      null
+    ],
+    "train": [
+      "train",
+      null
+    ],
+    "trem": [
+      "train",
+      null
+    ],
+    "skate": [
+      "skateboard",
+      null
+    ],
+    "skateboard": [
+      "skateboard",
+      null
+    ],
+    "ufo": [
+      "ufo",
+      null
+    ],
+    "fire": [
+      "flame",
+      "fire"
+    ],
+    "fogo": [
+      "flame",
+      "fire"
+    ],
+    "flames": [
+      "flame",
+      "fire"
+    ],
+    "flame": [
+      "flame",
+      "fire"
+    ],
+    "chamas": [
+      "flame",
+      "fire"
+    ],
+    "hype": [
+      "flame",
+      "fire"
+    ],
+    "hyped": [
+      "flame",
+      "fire"
+    ],
+    "lit": [
+      "flame",
+      "fire"
+    ],
+    "burn": [
+      "flame",
+      "fire"
+    ],
+    "burning": [
+      "flame",
+      "fire"
+    ],
+    "queima": [
+      "flame",
+      "fire"
+    ],
+    "inferno": [
+      "flame",
+      "fire"
+    ],
+    "hot": [
+      "hot",
+      "fire"
+    ],
+    "quente": [
+      "hot",
+      "fire"
+    ],
+    "heat": [
+      "flame",
+      "fire"
+    ],
+    "calor": [
+      "hot",
+      "fire"
+    ],
+    "phoenix": [
+      "phoenix",
+      "fire"
+    ],
+    "fenix": [
+      "phoenix",
+      "fire"
+    ],
+    "dragon": [
+      "dragon",
+      null
+    ],
+    "dragao": [
+      "dragon",
+      null
+    ],
+    "boom": [
+      "boom",
+      null
+    ],
+    "explosao": [
+      "boom",
+      null
+    ],
+    "bomb": [
+      "bomb",
+      "danger"
+    ],
+    "bombs": [
+      "bomb",
+      "danger"
+    ],
+    "bomba": [
+      "bomb",
+      "danger"
+    ],
+    "lightning": [
+      "lightning",
+      null
+    ],
+    "thunder": [
+      "lightning",
+      null
+    ],
+    "raio": [
+      "lightning",
+      null
+    ],
+    "trovao": [
+      "lightning",
+      null
+    ],
+    "storm": [
+      "storm",
+      null
+    ],
+    "tempestade": [
+      "storm",
+      null
+    ],
+    "tornado": [
+      "tornado",
+      null
+    ],
+    "furacao": [
+      "tornado",
+      null
+    ],
+    "wave": [
+      "wave",
+      null
+    ],
+    "waves": [
+      "wave",
+      null
+    ],
+    "onda": [
+      "wave",
+      null
+    ],
+    "ondas": [
+      "wave",
+      null
+    ],
+    "tsunami": [
+      "wave",
+      null
+    ],
+    "smoke": [
+      "smoke",
+      null
+    ],
+    "smokin": [
+      "smoke",
+      null
+    ],
+    "smokey": [
+      "smoke",
+      null
+    ],
+    "fumaca": [
+      "smoke",
+      null
+    ],
+    "moon": [
+      "moon",
+      "night"
+    ],
+    "lua": [
+      "moon",
+      "night"
+    ],
+    "madrugada": [
+      "moon",
+      "night"
+    ],
+    "night": [
+      "night_city",
+      "night"
+    ],
+    "noite": [
+      "night_city",
+      "night"
+    ],
+    "midnight": [
+      "full_moon",
+      "night"
+    ],
+    "city": [
+      "city",
+      "night"
+    ],
+    "cidade": [
+      "city",
+      "night"
+    ],
+    "downtown": [
+      "night_city",
+      "night"
+    ],
+    "star": [
+      "star",
+      "night"
+    ],
+    "stars": [
+      "star",
+      "night"
+    ],
+    "estrela": [
+      "star",
+      "night"
+    ],
+    "estrelas": [
+      "star",
+      "night"
+    ],
+    "planet": [
+      "planet",
+      null
+    ],
+    "planeta": [
+      "planet",
+      null
+    ],
+    "sun": [
+      "sun",
+      null
+    ],
+    "sol": [
+      "sun",
+      null
+    ],
+    "rainbow": [
+      "rainbow",
+      null
+    ],
+    "arcoiris": [
+      "rainbow",
+      null
+    ],
+    "island": [
+      "island",
+      null
+    ],
+    "ilha": [
+      "island",
+      null
+    ],
+    "beach": [
+      "palm",
+      null
+    ],
+    "praia": [
+      "palm",
+      null
+    ],
+    "palm": [
+      "palm",
+      null
+    ],
+    "palmeira": [
+      "palm",
+      null
+    ],
+    "mountain": [
+      "mountain",
+      null
+    ],
+    "montanha": [
+      "mountain",
+      null
+    ],
+    "music": [
+      "notes",
+      "music"
+    ],
+    "musica": [
+      "notes",
+      "music"
+    ],
+    "melody": [
+      "notes",
+      "music"
+    ],
+    "melodia": [
+      "notes",
+      "music"
+    ],
+    "beat": [
+      "notes",
+      "music"
+    ],
+    "beats": [
+      "notes",
+      "music"
+    ],
+    "ritmo": [
+      "notes",
+      "music"
+    ],
+    "mic": [
+      "mic",
+      "music"
+    ],
+    "microphone": [
+      "mic",
+      "music"
+    ],
+    "microfone": [
+      "mic",
+      "music"
+    ],
+    "guitar": [
+      "guitar",
+      "music"
+    ],
+    "guitarra": [
+      "guitar",
+      "music"
+    ],
+    "violao": [
+      "guitar",
+      "music"
+    ],
+    "piano": [
+      "piano",
+      "music"
+    ],
+    "keys": [
+      "key",
+      null
+    ],
+    "drums": [
+      "drum",
+      "music"
+    ],
+    "bateria": [
+      "drum",
+      "music"
+    ],
+    "sax": [
+      "sax",
+      "music"
+    ],
+    "trumpet": [
+      "trumpet",
+      "music"
+    ],
+    "trompete": [
+      "trumpet",
+      "music"
+    ],
+    "violin": [
+      "violin",
+      "music"
+    ],
+    "violino": [
+      "violin",
+      "music"
+    ],
+    "headphones": [
+      "headphones",
+      "music"
+    ],
+    "fone": [
+      "headphones",
+      "music"
+    ],
+    "speaker": [
+      "speaker",
+      "music"
+    ],
+    "radio": [
+      "radio",
+      "music"
+    ],
+    "disco": [
+      "disco",
+      "party"
+    ],
+    "vinyl": [
+      "disc",
+      "music"
+    ],
+    "vinil": [
+      "disc",
+      "music"
+    ],
+    "party": [
+      "party",
+      "party"
+    ],
+    "festa": [
+      "party",
+      "party"
+    ],
+    "champagne": [
+      "champagne",
+      "party"
+    ],
+    "champanhe": [
+      "champagne",
+      "party"
+    ],
+    "cheers": [
+      "cheers",
+      "party"
+    ],
+    "brinde": [
+      "cheers",
+      "party"
+    ],
+    "confetti": [
+      "confetti",
+      "party"
+    ],
+    "fireworks": [
+      "fireworks",
+      "party"
+    ],
+    "fogos": [
+      "fireworks",
+      "party"
+    ],
+    "wine": [
+      "wine",
+      "drink"
+    ],
+    "vinho": [
+      "wine",
+      "drink"
+    ],
+    "beer": [
+      "beer",
+      "drink"
+    ],
+    "cerveja": [
+      "beer",
+      "drink"
+    ],
+    "cocktail": [
+      "cocktail",
+      "drink"
+    ],
+    "drink": [
+      "cocktail",
+      "drink"
+    ],
+    "drinks": [
+      "cocktail",
+      "drink"
+    ],
+    "whiskey": [
+      "tumbler",
+      "drink"
+    ],
+    "uisque": [
+      "tumbler",
+      "drink"
+    ],
+    "coffee": [
+      "coffee",
+      null
+    ],
+    "cafe": [
+      "coffee",
+      null
+    ],
+    "cup": [
+      "cup",
+      "drink"
+    ],
+    "copo": [
+      "cup",
+      "drink"
+    ],
+    "heart": [
+      "heart",
+      "love"
+    ],
+    "coracao": [
+      "heart",
+      "love"
+    ],
+    "love": [
+      "heart",
+      "love"
+    ],
+    "amor": [
+      "heart",
+      "love"
+    ],
+    "kiss": [
+      "kiss",
+      "love"
+    ],
+    "beijo": [
+      "kiss",
+      "love"
+    ],
+    "rose": [
+      "red_rose",
+      "love"
+    ],
+    "rosa": [
+      "red_rose",
+      "love"
+    ],
+    "roses": [
+      "bouquet",
+      "love"
+    ],
+    "heartbreak": [
+      "broken_heart",
+      "heartbreak"
+    ],
+    "heartbroken": [
+      "broken_heart",
+      "heartbreak"
+    ],
+    "rip": [
+      "rose",
+      "heartbreak"
+    ],
+    "luto": [
+      "rose",
+      "heartbreak"
+    ],
+    "angel": [
+      "angel",
+      null
+    ],
+    "anjo": [
+      "angel",
+      null
+    ],
+    "devil": [
+      "devil",
+      "danger"
+    ],
+    "demon": [
+      "devil",
+      "danger"
+    ],
+    "demons": [
+      "devil",
+      "danger"
+    ],
+    "diabo": [
+      "devil",
+      "danger"
+    ],
+    "ghost": [
+      "ghost",
+      null
+    ],
+    "fantasma": [
+      "ghost",
+      null
+    ],
+    "alien": [
+      "alien",
+      null
+    ],
+    "skull": [
+      "skull",
+      "danger"
+    ],
+    "caveira": [
+      "skull",
+      "danger"
+    ],
+    "dead": [
+      "skull",
+      "danger"
+    ],
+    "death": [
+      "skull",
+      "danger"
+    ],
+    "morte": [
+      "skull",
+      "danger"
+    ],
+    "mask": [
+      "mask",
+      null
+    ],
+    "mascara": [
+      "mask",
+      null
+    ],
+    "gun": [
+      "gun",
+      "danger"
+    ],
+    "guns": [
+      "gun",
+      "danger"
+    ],
+    "glock": [
+      "gun",
+      "danger"
+    ],
+    "glocks": [
+      "gun",
+      "danger"
+    ],
+    "pistol": [
+      "gun",
+      "danger"
+    ],
+    "draco": [
+      "gun",
+      "danger"
+    ],
+    "chopper2": [
+      "gun",
+      "danger"
+    ],
+    "choppa": [
+      "gun",
+      "danger"
+    ],
+    "siren": [
+      "siren",
+      "danger"
+    ],
+    "sirene": [
+      "siren",
+      "danger"
+    ],
+    "police": [
+      "police",
+      "danger"
+    ],
+    "policia": [
+      "police",
+      "danger"
+    ],
+    "sword": [
+      "sword",
+      "danger"
+    ],
+    "espada": [
+      "sword",
+      "danger"
+    ],
+    "shield": [
+      "shield",
+      null
+    ],
+    "escudo": [
+      "shield",
+      null
+    ],
+    "goat": [
+      "goat",
+      "power"
+    ],
+    "lion": [
+      "lion",
+      "power"
+    ],
+    "leao": [
+      "lion",
+      "power"
+    ],
+    "tiger": [
+      "tiger",
+      "power"
+    ],
+    "tigre": [
+      "tiger",
+      "power"
+    ],
+    "wolf": [
+      "wolf",
+      "power"
+    ],
+    "lobo": [
+      "wolf",
+      "power"
+    ],
+    "eagle": [
+      "eagle",
+      "power"
+    ],
+    "aguia": [
+      "eagle",
+      "power"
+    ],
+    "shark": [
+      "shark",
+      "power"
+    ],
+    "tubarao": [
+      "shark",
+      "power"
+    ],
+    "snake": [
+      "snake",
+      null
+    ],
+    "cobra": [
+      "snake",
+      null
+    ],
+    "serpente": [
+      "snake",
+      null
+    ],
+    "scorpion": [
+      "scorpion",
+      null
+    ],
+    "escorpiao": [
+      "scorpion",
+      null
+    ],
+    "spider": [
+      "spider",
+      null
+    ],
+    "aranha": [
+      "spider",
+      null
+    ],
+    "butterfly": [
+      "butterfly",
+      null
+    ],
+    "borboleta": [
+      "butterfly",
+      null
+    ],
+    "dove": [
+      "dove",
+      null
+    ],
+    "pomba": [
+      "dove",
+      null
+    ],
+    "owl": [
+      "owl",
+      null
+    ],
+    "coruja": [
+      "owl",
+      null
+    ],
+    "key": [
+      "key",
+      null
+    ],
+    "chave": [
+      "key",
+      null
+    ],
+    "chaves": [
+      "key",
+      null
+    ],
+    "lock": [
+      "lock",
+      null
+    ],
+    "locked": [
+      "lock",
+      null
+    ],
+    "cadeado": [
+      "lock",
+      null
+    ],
+    "unlock": [
+      "unlock",
+      null
+    ],
+    "hourglass": [
+      "hourglass",
+      null
+    ],
+    "ampulheta": [
+      "hourglass",
+      null
+    ],
+    "compass": [
+      "compass",
+      null
+    ],
+    "bussola": [
+      "compass",
+      null
+    ],
+    "anchor": [
+      "anchor",
+      null
+    ],
+    "ancora": [
+      "anchor",
+      null
+    ],
+    "dice": [
+      "dice",
+      null
+    ],
+    "dado": [
+      "dice",
+      null
+    ],
+    "dados": [
+      "dice",
+      null
+    ],
+    "casino": [
+      "slot",
+      null
+    ],
+    "cassino": [
+      "slot",
+      null
+    ],
+    "luck": [
+      "clover",
+      null
+    ],
+    "lucky": [
+      "clover",
+      null
+    ],
+    "sorte": [
+      "clover",
+      null
+    ],
+    "magic": [
+      "magic",
+      null
+    ],
+    "magia": [
+      "magic",
+      null
+    ],
+    "crystal": [
+      "crystal_ball",
+      null
+    ],
+    "hundred": [
+      "hundred",
+      null
+    ],
+    "camera": [
+      "camera",
+      null
+    ],
+    "flash": [
+      "flashlight",
+      null
+    ],
+    "paparazzi": [
+      "camera",
+      null
+    ],
+    "phone": [
+      "phone",
+      null
+    ],
+    "telefone": [
+      "phone",
+      null
+    ],
+    "celular": [
+      "phone",
+      null
+    ],
+    "pill": [
+      "pill",
+      null
+    ],
+    "pills": [
+      "pill",
+      null
+    ],
+    "perc": [
+      "pill",
+      null
+    ],
+    "percs": [
+      "pill",
+      null
+    ],
+    "xan": [
+      "pill",
+      null
+    ],
+    "xans": [
+      "pill",
+      null
+    ],
+    "pray": [
+      "pray",
+      null
+    ],
+    "reza": [
+      "pray",
+      null
+    ],
+    "cross": [
+      "cross",
+      null
+    ],
+    "cruz": [
+      "cross",
+      null
+    ],
+    "church": [
+      "church",
+      null
+    ],
+    "igreja": [
+      "church",
+      null
+    ],
+    "verified": [
+      "verified",
+      null
+    ],
+    "verificado": [
+      "verified",
+      null
+    ],
+    "peace": [
+      "peace",
+      null
+    ],
+    "paz": [
+      "peace",
+      null
+    ],
+    "power": [
+      "lightning",
+      "power"
+    ],
+    "poder": [
+      "crown",
+      "power"
+    ],
+    "sunglasses": [
+      "sunglasses",
+      "style"
+    ],
+    "doublecup": [
+      "doublecup",
+      "drink"
+    ],
+    "handbag": [
+      "handbag",
+      "luxury"
+    ],
+    "dress": [
+      "dress",
+      "style"
+    ],
+    "jeans": [
+      "jeans",
+      "style"
+    ],
+    "tophat": [
+      "tophat",
+      "style"
+    ]
+  },
+  "lexiconPhrases": {
+    "no cap": [
+      "verified",
+      "power"
+    ],
+    "double cup": [
+      "doublecup",
+      "drink"
+    ],
+    "shooting star": [
+      "shooting_star",
+      "night"
+    ],
+    "estrela cadente": [
+      "shooting_star",
+      "night"
+    ],
+    "broken heart": [
+      "broken_heart",
+      "heartbreak"
+    ],
+    "coracao partido": [
+      "broken_heart",
+      "heartbreak"
+    ],
+    "crystal ball": [
+      "crystal_ball",
+      null
+    ],
+    "bola de cristal": [
+      "crystal_ball",
+      null
+    ],
+    "black card": [
+      "card",
+      "wealth"
+    ],
+    "cartao black": [
+      "card",
+      "wealth"
+    ],
+    "money bag": [
+      "cash",
+      "wealth"
+    ],
+    "iced out": [
+      "diamond",
+      "cold_flex"
+    ],
+    "hot boy": [
+      "flame",
+      "fire"
+    ],
+    "dark night": [
+      "night_city",
+      "night"
+    ]
+  },
+  "wordFx": {
+    "hype": "fogo",
+    "hyped": "fogo",
+    "lit": "fogo",
+    "fire": "fogo",
+    "fogo": "fogo",
+    "burn": "fogo",
+    "burning": "fogo",
+    "blaze": "fogo",
+    "inferno": "fogo",
+    "flames": "fogo",
+    "queima": "fogo",
+    "smoke": "fumaca",
+    "smokin": "fumaca",
+    "smokey": "fumaca",
+    "fumaca": "fumaca",
+    "fog": "fumaca",
+    "haze": "fumaca",
+    "neblina": "fumaca",
+    "face": "flash",
+    "flash": "flash",
+    "flashes": "flash",
+    "paparazzi": "flash",
+    "spotlight": "flash",
+    "holofote": "flash",
+    "ice": "gelo",
+    "iced": "gelo",
+    "icy": "gelo",
+    "frozen": "gelo",
+    "froze": "gelo",
+    "freeze": "gelo",
+    "gelo": "gelo",
+    "frost": "gelo",
+    "thunder": "choque",
+    "lightning": "choque",
+    "electric": "choque",
+    "shock": "choque",
+    "trovao": "choque",
+    "raio": "choque",
+    "boom": "choque",
+    "bass": "choque",
+    "gold": "ouro",
+    "golden": "ouro",
+    "ouro": "ouro",
+    "crown": "ouro",
+    "coroa": "ouro",
+    "luxo": "ouro",
+    "luxury": "ouro"
+  }
+}

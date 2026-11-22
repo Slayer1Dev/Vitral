@@ -1,0 +1,7 @@
+android/
+node_modules/
+dist/
+out/
+*.log
+.DS_Store
+Thumbs.db

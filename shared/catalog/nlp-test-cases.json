@@ -1,0 +1,201 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "words": [
+        "I",
+        "got",
+        "iced",
+        "out",
+        "diamonds",
+        "on",
+        "my",
+        "wrist"
+      ],
+      "index": 2,
+      "expected": {
+        "icon": "diamond",
+        "concept": "cold_flex",
+        "cat": "gem"
+      }
+    },
+    {
+      "words": [
+        "drinking",
+        "iced",
+        "tea",
+        "today"
+      ],
+      "index": 1,
+      "expected": null
+    },
+    {
+      "words": [
+        "no",
+        "cap",
+        "baby"
+      ],
+      "index": 0,
+      "expected": {
+        "icon": "verified",
+        "concept": "power",
+        "span": 2
+      }
+    },
+    {
+      "words": [
+        "no",
+        "cap",
+        "baby"
+      ],
+      "index": 1,
+      "expected": null
+    },
+    {
+      "words": [
+        "play",
+        "rock",
+        "on",
+        "my",
+        "guitar"
+      ],
+      "index": 1,
+      "expected": {
+        "icon": "guitar",
+        "cat": "pendulum"
+      }
+    },
+    {
+      "words": [
+        "spit",
+        "bars",
+        "on",
+        "the",
+        "mic"
+      ],
+      "index": 1,
+      "expected": {
+        "icon": "mic",
+        "cat": "pendulum"
+      }
+    },
+    {
+      "words": [
+        "fire",
+        "from",
+        "the",
+        "glock"
+      ],
+      "index": 0,
+      "expected": {
+        "icon": "boom",
+        "cat": "heavy"
+      }
+    },
+    {
+      "words": [
+        "driving",
+        "my",
+        "rolls",
+        "royce",
+        "tonight"
+      ],
+      "index": 2,
+      "expected": {
+        "slug": "rollsroyce",
+        "icon": "car",
+        "span": 2,
+        "brand": true
+      }
+    },
+    {
+      "words": [
+        "carrying",
+        "louis",
+        "vuitton",
+        "bag"
+      ],
+      "index": 1,
+      "expected": {
+        "slug": "louisvuitton",
+        "icon": "handbag",
+        "span": 2,
+        "brand": true
+      }
+    },
+    {
+      "words": [
+        "making",
+        "a",
+        "million",
+        "dollars"
+      ],
+      "index": 2,
+      "expected": {
+        "fx": "rain",
+        "concept": "wealth"
+      }
+    },
+    {
+      "words": [
+        "gelo",
+        "no",
+        "pulso",
+        "com",
+        "diamante"
+      ],
+      "index": 4,
+      "expected": {
+        "icon": "diamond",
+        "concept": "luxury",
+        "cat": "gem"
+      }
+    },
+    {
+      "words": [
+        "drip",
+        "water",
+        "from",
+        "the",
+        "sink"
+      ],
+      "index": 0,
+      "expected": {
+        "icon": "drop",
+        "cat": "float"
+      }
+    },
+    {
+      "words": [
+        "cold",
+        "shoulder",
+        "all",
+        "night"
+      ],
+      "index": 0,
+      "expected": null
+    },
+    {
+      "words": [
+        "my",
+        "bad",
+        "sorry"
+      ],
+      "index": 1,
+      "expected": null
+    },
+    {
+      "words": [
+        "mercedes",
+        "benz",
+        "cruising"
+      ],
+      "index": 0,
+      "expected": {
+        "slug": "mercedes",
+        "icon": "car",
+        "brand": true
+      }
+    }
+  ]
+}

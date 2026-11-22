@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "Vitral",
+  "version": "1.1.0",
+  "permissions": [
+    "alarms",
+    "storage"
+  ],
+  "background": {
+    "service_worker": "bg.js"
+  },
+  "description": "Interface liquid glass para o YouTube Music e o Spotify (só age em music.youtube.com e open.spotify.com).",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://music.youtube.com/*",
+        "https://open.spotify.com/*"
+      ],
+      "js": [
+        "host.js",
+        "skin.js"
+      ],
+      "css": [
+        "skin.css"
+      ],
+      "run_at": "document_idle",
+      "world": "MAIN"
+    }
+  ]
+}
