@@ -1,52 +1,77 @@
 // Vitral — pele "liquid glass" por cima do YouTube Music.
 // A janela carrega music.youtube.com (com a sessão do usuário) e injeta a interface.
-const { app, BrowserWindow, session, ipcMain, shell, screen } = require('electron');
+const { app, BrowserWindow, session, ipcMain, shell, screen, Tray, Menu, nativeImage } = require('electron');
 const path = require('path');
 const fs = require('fs');
+const { pathToFileURL } = require('url');
+const pkg = require('./package.json');
+const {
+  APP_USER_MODEL_ID,
+  HOME,
+  isYtm,
+  isHttpUrl,
+  isAllowedLoginHost,
+  isAllowedLoginFlowUrl,
+  isAllowedMediaImageHost,
+  isAllowedPermission,
+  isOfflineUrl,
+  isAuthorizedWindowIpc,
+  isAuthorizedYtmIpc,
+  visibleBounds,
+} = require('./lib/main-helpers');
 
 const DEV = process.argv.includes('--dev');
-const HOME = 'https://music.youtube.com/';
+const debugPortArg = process.argv.find((a) => a.startsWith('--debug-port='));
+const DEBUG_PORT = debugPortArg ? debugPortArg.slice('--debug-port='.length) : '9333';
 const LOGIN_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:140.0) Gecko/20100101 Firefox/140.0';
 const STATE_FILE = () => path.join(app.getPath('userData'), 'vitral-janela.json');
+const OFFLINE_PATH = path.join(__dirname, 'offline.html');
+const OFFLINE_URL = pathToFileURL(OFFLINE_PATH).href;
 
-if (DEV) app.commandLine.appendSwitch('remote-debugging-port', '9333');
+if (process.platform === 'win32') app.setAppUserModelId(APP_USER_MODEL_ID);
+if (DEV && DEBUG_PORT && DEBUG_PORT !== '0') app.commandLine.appendSwitch('remote-debugging-port', DEBUG_PORT);
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
 if (!app.requestSingleInstanceLock()) app.exit(0); // já há um Vitral aberto: sai na hora, sem deixar processo preso
 
 let win = null;
 let loginWin = null;
+let tray = null;
+let saveTimer = 0;
+let playbackState = { playing: false, title: '', artist: '' };
+const thumbarCache = {};
 
-const isYtm = (url) => {
-  try { return new URL(url).hostname === 'music.youtube.com'; } catch { return false; }
-};
-const isHttpUrl = (url) => {
-  try { const p = new URL(url).protocol; return p === 'https:' || p === 'http:'; } catch { return false; }
-};
+function assetPath(...parts) {
+  const unpacked = path.join(__dirname.replace(/app\.asar$/i, 'app.asar.unpacked'), ...parts);
+  if (fs.existsSync(unpacked)) return unpacked;
+  return path.join(__dirname, ...parts);
+}
+
+function loadNativeAsset(file) {
+  try {
+    return nativeImage.createFromBuffer(fs.readFileSync(assetPath('build', file)));
+  } catch {
+    return nativeImage.createEmpty();
+  }
+}
 
 function readState() {
   try { return JSON.parse(fs.readFileSync(STATE_FILE(), 'utf8')); } catch { return {}; }
 }
-function visibleBounds(bounds) {
-  if (!bounds || !Number.isFinite(bounds.width) || !Number.isFinite(bounds.height)) return {};
-  const w = Math.max(900, Math.round(bounds.width)), h = Math.max(560, Math.round(bounds.height));
-  if (!Number.isFinite(bounds.x) || !Number.isFinite(bounds.y)) return { width: w, height: h };
-  try {
-    const onScreen = screen.getAllDisplays().some(({ workArea: a }) =>
-      bounds.x + w > a.x + 60 && bounds.x < a.x + a.width - 60 &&
-      bounds.y + h > a.y + 60 && bounds.y < a.y + a.height - 60
-    );
-    return onScreen ? { x: Math.round(bounds.x), y: Math.round(bounds.y), width: w, height: h } : { width: w, height: h };
-  } catch {
-    return { width: w, height: h };
-  }
-}
+
 function saveState() {
+  clearTimeout(saveTimer);
+  saveTimer = 0;
   if (!win || win.isDestroyed()) return;
   const st = { fullscreen: win.isFullScreen(), maximized: win.isMaximized() };
   if (!st.fullscreen && !st.maximized) st.bounds = win.getBounds();
   else st.bounds = readState().bounds;
   try { fs.writeFileSync(STATE_FILE(), JSON.stringify(st)); } catch {}
+}
+
+function scheduleSaveState() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveState, 500);
 }
 
 function fontFace(family, weight, file) {
@@ -56,6 +81,9 @@ function fontFace(family, weight, file) {
 }
 
 let cachedFontsCss = null;
+let cachedSkinCss = null;
+let cachedSkinJs = null;
+
 function fontsCss() {
   if (cachedFontsCss) return cachedFontsCss;
   cachedFontsCss = [
@@ -68,7 +96,17 @@ function fontsCss() {
 }
 
 function buildCss() {
-  return fontsCss() + '\n' + fs.readFileSync(path.join(__dirname, 'skin', 'skin.css'), 'utf8');
+  if (!DEV && cachedSkinCss) return cachedSkinCss;
+  const css = fontsCss() + '\n' + fs.readFileSync(path.join(__dirname, 'skin', 'skin.css'), 'utf8');
+  if (!DEV) cachedSkinCss = css;
+  return css;
+}
+
+function readSkinJs() {
+  if (!DEV && cachedSkinJs) return cachedSkinJs;
+  const js = fs.readFileSync(path.join(__dirname, 'skin', 'skin.js'), 'utf8');
+  if (!DEV) cachedSkinJs = js;
+  return js;
 }
 
 async function inject(wc) {
@@ -77,22 +115,124 @@ async function inject(wc) {
     const already = await wc.executeJavaScript('Boolean(window.__vitral)', true).catch(() => false);
     if (already) return;
     await wc.insertCSS(buildCss());
-    await wc.executeJavaScript(fs.readFileSync(path.join(__dirname, 'skin', 'skin.js'), 'utf8'), true);
+    await wc.executeJavaScript(readSkinJs(), true);
   } catch (e) {
     console.error('[vitral] falha ao injetar:', e);
   }
 }
 
+function sendMediaCommand(cmd) {
+  if (!win || win.isDestroyed()) return;
+  const wc = win.webContents;
+  if (!wc.isDestroyed() && isYtm(wc.getURL())) wc.send('vitral:media-command', cmd);
+}
+
+function thumbarIcon(name) {
+  if (!thumbarCache[name]) thumbarCache[name] = loadNativeAsset(name);
+  return thumbarCache[name];
+}
+
+function updateThumbar() {
+  if (process.platform !== 'win32' || !win || win.isDestroyed() || !win.isVisible()) return;
+  try {
+    const playing = !!playbackState.playing;
+    win.setThumbarButtons([
+      {
+        tooltip: 'Anterior',
+        icon: thumbarIcon('thumbar-prev.png'),
+        click: () => sendMediaCommand('prev'),
+      },
+      {
+        tooltip: playing ? 'Pausar' : 'Tocar',
+        icon: thumbarIcon(playing ? 'thumbar-pause.png' : 'thumbar-play.png'),
+        click: () => sendMediaCommand('playpause'),
+      },
+      {
+        tooltip: 'Próxima',
+        icon: thumbarIcon('thumbar-next.png'),
+        click: () => sendMediaCommand('next'),
+      },
+    ]);
+  } catch {}
+}
+
+function refreshTray() {
+  if (!tray || tray.isDestroyed()) return;
+  const visible = !!(win && !win.isDestroyed() && win.isVisible());
+  const playing = !!playbackState.playing;
+  const nowLabel = playbackState.title
+    ? (playbackState.artist ? `${playbackState.title} — ${playbackState.artist}` : playbackState.title)
+    : 'Vitral';
+  tray.setToolTip(nowLabel.slice(0, 120));
+  tray.setContextMenu(Menu.buildFromTemplate([
+    {
+      label: visible ? 'Ocultar janela' : 'Mostrar Vitral',
+      click: () => {
+        if (!win || win.isDestroyed()) return;
+        if (win.isVisible()) win.hide();
+        else {
+          if (win.isMinimized()) win.restore();
+          win.show();
+          win.focus();
+          updateThumbar();
+        }
+        refreshTray();
+      },
+    },
+    { type: 'separator' },
+    { label: playing ? 'Pausar' : 'Tocar', click: () => sendMediaCommand('playpause') },
+    { label: 'Próxima', click: () => sendMediaCommand('next') },
+    { label: 'Anterior', click: () => sendMediaCommand('prev') },
+    { type: 'separator' },
+    {
+      label: 'Sair',
+      click: () => {
+        if (loginWin && !loginWin.isDestroyed()) loginWin.destroy();
+        if (win && !win.isDestroyed()) win.close();
+        else app.quit();
+      },
+    },
+  ]));
+}
+
+function setupTray() {
+  if (tray) return;
+  try {
+    const icon = assetPath('build', 'icon.ico');
+    tray = new Tray(fs.existsSync(icon) ? icon : loadNativeAsset('icon.png'));
+    tray.on('click', () => {
+      if (!win || win.isDestroyed()) return;
+      if (win.isMinimized()) win.restore();
+      win.show();
+      win.focus();
+      updateThumbar();
+      refreshTray();
+    });
+    refreshTray();
+  } catch (e) {
+    console.warn('[vitral] bandeja indisponível:', e);
+  }
+}
+
+function loadOfflinePage(reason, code) {
+  if (!win || win.isDestroyed()) return;
+  const u = new URL(OFFLINE_URL);
+  if (reason) u.searchParams.set('reason', reason);
+  if (code != null) u.searchParams.set('code', String(code));
+  win.loadURL(u.href);
+}
+
 function openLogin(url) {
+  if (!isAllowedLoginFlowUrl(url)) return;
   if (loginWin && !loginWin.isDestroyed()) { loginWin.loadURL(url); loginWin.focus(); return; }
   loginWin = new BrowserWindow({
     width: 520, height: 760, parent: win, autoHideMenuBar: true, title: 'Entrar — Vitral',
-    webPreferences: { contextIsolation: true, sandbox: true },
+    icon: assetPath('build', 'icon.ico'),
+    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
   });
   // O Google recusa login em janelas embutidas (Electron). Só esta janelinha de login
   // se apresenta como Firefox; o player continua como Chromium comum.
   loginWin.webContents.setUserAgent(LOGIN_UA);
-  loginWin.loadURL(url);
   const back = (_e, dest) => {
     if (!isYtm(dest)) return;
     // Voltou do login: fecha a janelinha e recarrega o player já com a conta.
@@ -101,19 +241,32 @@ function openLogin(url) {
       if (win && !win.isDestroyed()) win.loadURL(HOME);
     });
   };
+  loginWin.webContents.on('will-navigate', (e, dest) => {
+    if (isAllowedLoginFlowUrl(dest)) return;
+    e.preventDefault();
+    if (isHttpUrl(dest)) shell.openExternal(dest);
+  });
+  loginWin.webContents.setWindowOpenHandler(({ url: dest }) => {
+    if (isAllowedLoginFlowUrl(dest)) loginWin.loadURL(dest);
+    else if (isHttpUrl(dest)) shell.openExternal(dest);
+    return { action: 'deny' };
+  });
   loginWin.webContents.on('did-navigate', back);
   loginWin.webContents.on('did-redirect-navigation', back);
   loginWin.on('closed', () => { loginWin = null; });
+  loginWin.loadURL(url);
 }
 
 function createWindow() {
   const st = readState();
+  const displays = (() => { try { return screen.getAllDisplays(); } catch { return []; } })();
   win = new BrowserWindow({
     width: 1360, height: 820, minWidth: 900, minHeight: 560,
-    ...visibleBounds(st.bounds),
+    ...visibleBounds(st.bounds, displays),
     frame: false,
     backgroundColor: '#000000',
-    show: true,
+    show: false,
+    icon: assetPath('build', 'icon.ico'),
     title: 'Vitral',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -121,26 +274,51 @@ function createWindow() {
       nodeIntegration: false,
       sandbox: true,
       backgroundThrottling: false,
+      additionalArguments: ['--vitral-version=' + pkg.version],
     },
   });
-  if (st.maximized) win.maximize();
-  if (st.fullscreen) win.setFullScreen(true);
+
+  let revealed = false;
+  const reveal = () => {
+    if (revealed || !win || win.isDestroyed()) return;
+    revealed = true;
+    if (st.maximized) win.maximize();
+    win.show();
+    if (st.fullscreen) win.setFullScreen(true);
+    updateThumbar();
+    refreshTray();
+  };
+  win.once('ready-to-show', reveal);
+  setTimeout(reveal, 1500);
 
   const wc = win.webContents;
   wc.on('dom-ready', () => inject(wc));
   // O YouTube Music pede confirmação para sair enquanto toca; aqui fechar e recarregar valem sempre.
   wc.on('will-prevent-unload', (e) => e.preventDefault());
 
-  // Só o YouTube Music fica na janela principal; o resto (login do Google etc.) abre à parte.
+  wc.on('did-fail-load', (_e, errorCode, errorDescription, validatedURL, isMainFrame) => {
+    if (!isMainFrame || errorCode === -3 || isOfflineUrl(validatedURL, OFFLINE_URL)) return;
+    loadOfflinePage(
+      `Não foi possível carregar o YouTube Music (${errorDescription || 'sem conexão'}).`,
+      errorCode
+    );
+  });
+
+  wc.on('render-process-gone', (_e, details) => {
+    if (details?.reason === 'clean-exit') return;
+    loadOfflinePage('A página do player foi encerrada inesperadamente. Clique abaixo para restaurar.', details?.reason || 'crashed');
+  });
+
+  // Só o YouTube Music e a tela offline local ficam na janela principal; o resto abre à parte.
   wc.on('will-navigate', (e, url) => {
-    if (isYtm(url)) return;
+    if (isYtm(url) || isOfflineUrl(url, OFFLINE_URL)) return;
     e.preventDefault();
-    if (/^https:\/\/([a-z0-9-]+\.)*(google\.com|youtube\.com)\//.test(url)) openLogin(url);
+    if (isAllowedLoginHost(url)) openLogin(url);
     else if (isHttpUrl(url)) shell.openExternal(url);
   });
   wc.setWindowOpenHandler(({ url }) => {
     if (isYtm(url)) { wc.loadURL(url); return { action: 'deny' }; }
-    if (/^https:\/\/accounts\.google\.com\//.test(url)) openLogin(url);
+    if (isAllowedLoginHost(url)) openLogin(url);
     else if (isHttpUrl(url)) shell.openExternal(url);
     return { action: 'deny' };
   });
@@ -149,7 +327,11 @@ function createWindow() {
     if (input.type !== 'keyDown' || !win || win.isDestroyed()) return;
     if (input.key === 'F11') { win.setFullScreen(!win.isFullScreen()); e.preventDefault(); }
     if (DEV && input.key === 'F12') wc.openDevTools({ mode: 'detach' });
-    if (input.key === 'F5') { wc.reload(); e.preventDefault(); }
+    if (input.key === 'F5') {
+      if (isOfflineUrl(wc.getURL(), OFFLINE_URL)) win.loadURL(HOME);
+      else wc.reload();
+      e.preventDefault();
+    }
   });
 
   const sendFs = () => {
@@ -157,8 +339,12 @@ function createWindow() {
   };
   win.on('enter-full-screen', sendFs);
   win.on('leave-full-screen', sendFs);
+  win.on('show', () => { updateThumbar(); refreshTray(); });
+  win.on('hide', refreshTray);
+  win.on('resize', scheduleSaveState);
+  win.on('move', scheduleSaveState);
   win.on('close', saveState);
-  win.on('closed', () => { win = null; });
+  win.on('closed', () => { clearTimeout(saveTimer); win = null; });
 
   win.loadURL(HOME);
 }
@@ -169,6 +355,9 @@ app.whenReady().then(() => {
     .replace(/\s?Electron\/\S+/, '').replace(/\s?vitral\/\S+/i, '');
   session.defaultSession.setUserAgent(ua);
   app.userAgentFallback = ua;
+
+  session.defaultSession.setPermissionRequestHandler((_wc, permission, cb) => cb(isAllowedPermission(permission)));
+  session.defaultSession.setPermissionCheckHandler((_wc, permission) => isAllowedPermission(permission));
 
   // Na janela de login, os cabeçalhos "sec-ch-ua" entregariam que é Chromium embutido.
   session.defaultSession.webRequest.onBeforeSendHeaders((details, cb) => {
@@ -187,8 +376,7 @@ app.whenReady().then(() => {
       // A pele é injetada na página; a CSP do site barraria as fontes e o HTML dela.
       del('content-security-policy');
       del('content-security-policy-report-only');
-    } else if (details.resourceType === 'image' &&
-      /^https:\/\/[^/]*(ytimg\.com|googleusercontent\.com|ggpht\.com)\//.test(details.url)) {
+    } else if (details.resourceType === 'image' && isAllowedMediaImageHost(details.url)) {
       // Permite ler as cores da capa num canvas.
       del('access-control-allow-origin');
       h['Access-Control-Allow-Origin'] = ['*'];
@@ -196,16 +384,53 @@ app.whenReady().then(() => {
     cb({ responseHeaders: h });
   });
 
-  ipcMain.on('vitral:toggle-fullscreen', () => win && !win.isDestroyed() && win.setFullScreen(!win.isFullScreen()));
-  ipcMain.on('vitral:minimize', () => win && !win.isDestroyed() && win.minimize());
-  ipcMain.on('vitral:close', () => {
-    if (loginWin && !loginWin.isDestroyed()) loginWin.destroy(); // janela de login aberta segurava o fechamento
-    if (win && !win.isDestroyed()) win.close();
+  ipcMain.on('vitral:toggle-fullscreen', (e) => {
+    if (!isAuthorizedWindowIpc(e, win, OFFLINE_URL)) return;
+    win.setFullScreen(!win.isFullScreen());
   });
-  ipcMain.on('vitral:login', () => openLogin('https://accounts.google.com/ServiceLogin?service=youtube&continue=' + encodeURIComponent(HOME)));
-  ipcMain.handle('vitral:is-fullscreen', () => !!(win && !win.isDestroyed() && win.isFullScreen()));
+  ipcMain.on('vitral:toggle-maximize', (e) => {
+    if (!isAuthorizedWindowIpc(e, win, OFFLINE_URL)) return;
+    if (win.isMaximized()) win.unmaximize();
+    else win.maximize();
+  });
+  ipcMain.handle('vitral:is-maximized', (e) => {
+    if (!isAuthorizedWindowIpc(e, win, OFFLINE_URL)) return false;
+    return win.isMaximized();
+  });
+  ipcMain.on('vitral:minimize', (e) => {
+    if (!isAuthorizedWindowIpc(e, win, OFFLINE_URL)) return;
+    win.minimize();
+  });
+  ipcMain.on('vitral:close', (e) => {
+    if (!isAuthorizedWindowIpc(e, win, OFFLINE_URL)) return;
+    if (loginWin && !loginWin.isDestroyed()) loginWin.destroy(); // janela de login aberta segurava o fechamento
+    win.close();
+  });
+  ipcMain.on('vitral:retry', (e) => {
+    if (!isAuthorizedWindowIpc(e, win, OFFLINE_URL)) return;
+    win.loadURL(HOME);
+  });
+  ipcMain.on('vitral:login', (e) => {
+    if (!isAuthorizedYtmIpc(e, win)) return;
+    openLogin('https://accounts.google.com/ServiceLogin?service=youtube&continue=' + encodeURIComponent(HOME));
+  });
+  ipcMain.handle('vitral:is-fullscreen', (e) => {
+    if (!isAuthorizedWindowIpc(e, win, OFFLINE_URL)) return false;
+    return win.isFullScreen();
+  });
+  ipcMain.on('vitral:playback-state', (e, st) => {
+    if (!isAuthorizedYtmIpc(e, win)) return;
+    playbackState = {
+      playing: !!st?.playing,
+      title: String(st?.title || '').slice(0, 120),
+      artist: String(st?.artist || '').slice(0, 120),
+    };
+    updateThumbar();
+    refreshTray();
+  });
 
   createWindow();
+  setupTray();
 });
 
 app.on('second-instance', () => {
@@ -213,5 +438,14 @@ app.on('second-instance', () => {
   if (win.isMinimized()) win.restore();
   win.show();
   win.focus();
+  updateThumbar();
+  refreshTray();
 });
-app.on('window-all-closed', () => app.quit());
+app.on('before-quit', () => {
+  clearTimeout(saveTimer);
+  if (tray && !tray.isDestroyed()) { tray.destroy(); tray = null; }
+});
+app.on('window-all-closed', () => {
+  if (tray && !tray.isDestroyed()) { tray.destroy(); tray = null; }
+  app.quit();
+});

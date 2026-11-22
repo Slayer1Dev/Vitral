@@ -1,25 +1,99 @@
 {
   "name": "vitral",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "description": "Player liquid glass para o YouTube Music",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "dev": "electron . --dev"
+    "dev": "electron . --dev",
+    "icons": "node dev/gerar-icones.mjs",
+    "build:skin": "node dev/build-skin.mjs",
+    "build:ext": "node dev/montar-extensao.mjs",
+    "build:ext:dev": "node dev/montar-extensao.mjs --dev",
+    "build": "node dev/build-skin.mjs && node dev/montar-extensao.mjs",
+    "catalog": "node dev/exportar-catalogo.mjs",
+    "verify": "node dev/verificar.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "pack:win": "node dev/build-skin.mjs && node dev/montar-extensao.mjs && node dev/verificar.mjs && electron-builder --win --x64"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "devDependencies": {
-    "electron": "^45.3.2"
+    "electron": "45.3.2",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.0",
     "@fontsource-variable/sofia-sans-extra-condensed": "^5.3.0",
     "@fontsource/anton": "^5.3.0",
-    "@fontsource/antonio": "^5.3.0",
     "@fontsource/instrument-serif": "^5.3.0"
   },
-  "productName": "Vitral"
+  "productName": "Vitral",
+  "build": {
+    "appId": "com.vitral.player",
+    "productName": "Vitral",
+    "copyright": "Copyright © 2026 Lucas",
+    "asar": true,
+    "asarUnpack": [
+      "build/**"
+    ],
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "files": [
+      "package.json",
+      "main.js",
+      "preload.js",
+      "offline.html",
+      "lib/**/*",
+      "skin/skin.js",
+      "skin/skin.css",
+      "build/icon.ico",
+      "build/icon.png",
+      "build/thumbar-*.png",
+      "node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2",
+      "node_modules/@fontsource-variable/sofia-sans-extra-condensed/files/sofia-sans-extra-condensed-latin-wght-normal.woff2",
+      "node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2",
+      "node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2",
+      "!android/**",
+      "!extensao/**",
+      "!dev/**",
+      "!tests/**",
+      "!docs/**",
+      "!shared/**",
+      "!skin/src/**"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Vitral",
+      "artifactName": "Vitral-Setup-${version}-x64.${ext}"
+    },
+    "portable": {
+      "artifactName": "Vitral-Portable-${version}-x64.${ext}"
+    }
+  }
 }

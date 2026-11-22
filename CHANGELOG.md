@@ -1,0 +1,35 @@
+# Changelog — Vitral PC
+
+Todas as mudanças notáveis da versão de PC do Vitral (App Desktop Windows em Electron + Extensão MV3 para Chrome/Edge/Brave) são documentadas aqui.
+
+## [1.2.0] - 2026-11-22
+
+### Segurança & Estabilidade (Electron Windows)
+- Validação estrita de origem e frame (`event.sender` + `senderFrame.url`) em todos os canais `ipcMain`, separando ações da janela (YTM + tela offline) de ações exclusivas do player (`vitral:login`, `vitral:playback-state`).
+- Hardening de `loginWin` e navegação principal com allowlist explícita por `new URL(url).hostname` (`accounts.google.com`, `accounts.youtube.com`, `myaccount.google.com` + fluxos 2FA/Passkey), abrindo links externos `http`/`https` no navegador padrão.
+- Bloqueio explícito de permissões web desnecessárias (câmera, microfone, geolocalização, notificações web, USB, MIDI) via `setPermissionRequestHandler` e `setPermissionCheckHandler`.
+- Tela Liquid Glass de erro/offline e recuperação de renderer (`offline.html`) ao capturar `did-fail-load` e `render-process-gone`, evitando janela escura sem saída.
+
+### Integração Nativa Windows & Empacotamento
+- Identidade de aplicativo Windows (`com.vitral.player` via `AppUserModelId`), ícone multi-resolução oficial (`build/icon.ico` + `build/icon.png` + `extensao/icons/icon-{16,48,128}.png`), `ready-to-show` sem flash preto inicial e salvamento de geometria com debounce.
+- Bandeja do sistema (System Tray) com Mostrar/Ocultar, Tocar/Pausar, Próxima, Anterior e Sair, além de Windows Thumbar Buttons na prévia da barra de tarefas.
+- Empacotamento Windows (`electron-builder`) gerando instalador NSIS e executável portátil `x64`, excluindo arquivos de desenvolvimento e módulos externos ao desktop.
+- Extensão MV3 de produção limpa em `dev/montar-extensao.mjs` (sem `bg.js`, `alarms` nem `storage`), mantendo modo `--dev` separado para desenvolvimento local, e geração de `.zip` com caminhos POSIX em `dist/`.
+
+### Motor de Letras, Áudio, Spotify & UX
+- Melhorias em `cleanMeta` (remoção de `- Topic`, `VEVO`, `•`, `| ...`, `(Ao Vivo)`, `(Remastered)`, `(Deluxe)`, `(Visualizer)`, `(Slowed)`, `(Explicit)`, `feat./ft./part.`), suporte a LRC com múltiplos timestamps e tags `<mm:ss.xx>`, fallback para letras simples distribuídas na duração, cache LRU de 32 faixas, retry automático quando a duração carrega após a troca de faixa e timeout/abort em `measuredLyrics`.
+- Controles visuais de ajuste fino da sincronia da letra (`-0,5s`, `-0,25s`, `0s`, `+0,25s`, `+0,5s`), exibição da fonte atual e botão **Recarregar letra** nas Configurações.
+- Equalizador de 10 bandas protegido por `WeakMap` na troca do `<video>` e desabilitado com aviso claro no Spotify Web.
+- Atalho `C` / toggle para **Modo limpo**, despertar do `autoHide` por teclado e clique, estado visual do botão Embaralhar (`bShuf`), redução de navegação automática para `/queue` no Spotify durante interação recente, e guia rápido de atalhos (`?`).
+
+### Performance, Acessibilidade & Arquitetura
+- Reutilização de canvases persistentes em `clockLens()`, cache de seletores DOM quentes em `tick()`, pausa de `.vt-artbg` e `.vt-ring` quando pausado e consolidação de `prefers-reduced-motion: reduce`.
+- Restauração de anéis `:focus-visible`, atributos ARIA completos (`switch`, `slider`, `dialog`, `status`, `aria-pressed`, `aria-label`), navegação por teclado na fila/busca/seekbar e ajustes responsivos de `900×560` até ultrawide (`2560×1080`).
+- Modularização do código da pele em `skin/src/*` compilada via `esbuild` (`dev/build-skin.mjs`) para IIFE compatível com Trusted Types e MV3 `world: "MAIN"`.
+- Suíte de testes automatizados (`node --test tests/*.test.mjs`) e utilitário de verificação `dev/verificar.mjs`.
+
+## [1.1.0] - 2026-11-18
+- Otimizações iniciais de CPU/GPU/memória (`lensMap`, `rAF` em repouso, deduplicação de `tickClock`), cartão 3D com flip para créditos e suporte ao Spotify Web na extensão MV3.
+
+## [1.0.0]
+- Lançamento inicial do Vitral para PC (Electron wrapper sobre YouTube Music + pele Liquid Glass + Modo Edit 3D + equalizador de 10 bandas + extensão MV3).

@@ -1,0 +1,263 @@
+import { APP_VERSION } from './version.mjs';
+import { CFG_DEF, THEMES, EQ_F, EQ_PRE, hexRgb } from './config.mjs';
+
+export function createSettingsPanel({
+  V, S, cfg, SP, host, ui, glass, clock, audio, lyrics, edit, SOURCES, saveCfg, setLyr,
+}) {
+  const { el, btn, root, bFull, glow, lyrics: lyrEl, toast, setClean, cleanSyncers, setHelpOpen } = ui;
+
+  let lastAcStr = '', lastAclStr = '';
+  function applyAccent() {
+    let col = V.ambiOn && V.vidAc ? { ac: V.vidAc.ac.map(Math.round), acl: V.vidAc.acl.map(Math.round) } : V.autoAc;
+    if (cfg.colorMode === 'fixa') {
+      const ac = hexRgb(cfg.color);
+      col = { ac, acl: ac.map((v) => Math.round(v + (255 - v) * 0.45)) };
+    }
+    if (!col) return;
+    const acStr = col.ac.join(','), aclStr = col.acl.join(',');
+    if (acStr !== lastAcStr) { lastAcStr = acStr; audio.setLastAcStr(acStr); root.style.setProperty('--ac', acStr); }
+    if (aclStr !== lastAclStr) { lastAclStr = aclStr; root.style.setProperty('--acl', aclStr); }
+  }
+  audio.setAccentApplier(applyAccent);
+
+  function applyCfg() {
+    root.dataset.tema = cfg.theme;
+    Object.assign(glass.GT, THEMES[cfg.theme] || THEMES.claro);
+    glass.glassList.forEach((f) => f());
+    root.dataset.luz = cfg.glow ? cfg.glowFx : 'off';
+    root.style.setProperty('--glow-k', cfg.glowAmount);
+    root.style.setProperty('--lyr-k', cfg.lyricSize);
+    root.style.setProperty('--bg-dim', cfg.bgDim);
+    root.style.setProperty('--bg-blur', cfg.bgBlur + 'px');
+    root.classList.toggle('vt-bgblur', cfg.bgBlur > 0);
+    root.classList.toggle('vt-noclock', !cfg.clock);
+    if (cfg.clock) clock.tickClock(true);
+    if (lyrEl.dataset.estilo !== cfg.lyricStyle) {
+      lyrEl.dataset.estilo = cfg.lyricStyle;
+      lyrics.L.idx = -2;
+      if (!S.playing) lyrics.syncLyrics();
+    }
+    edit.setEditMode(!!cfg.editMode);
+    root.classList.toggle('vt-autohide', !!cfg.autoHide);
+    applyAccent();
+    audio.applyEq();
+    audio.setGlowBeatFallback();
+    audio.wakePulse();
+  }
+
+  const cfgSheet = glass.glass(el('div', 'vt-cfg vt-smoke'), { blur: 20, scale: 70, bezel: 26, bright: 0.98 });
+  cfgSheet.setAttribute('role', 'dialog');
+  cfgSheet.setAttribute('aria-label', 'Configurações');
+  const cfgScroll = el('div', 'vt-cfg-scroll');
+  cfgSheet.append(cfgScroll);
+  root.append(cfgSheet);
+
+  const bCfg = btn('', 'cfg', 'Configurações');
+  bCfg.setAttribute('aria-pressed', 'false');
+  bFull.before(bCfg);
+  bCfg.onclick = () => {
+    const open = root.classList.toggle('vt-cfg-open');
+    bCfg.classList.toggle('on', open);
+    bCfg.setAttribute('aria-pressed', String(open));
+  };
+
+  const changed = (after) => { saveCfg(); applyCfg(); after?.(); };
+  const section = (title) => { const s = el('div', 'vt-cs'); s.append(el('h4', '', title)); cfgScroll.append(s); return s; };
+  const line = (parent, label, control, hint, col) => {
+    const r = el('div', 'vt-cr' + (col ? ' col' : ''));
+    const l = el('div', 'vt-cl');
+    l.append(el('b', '', label));
+    if (hint) l.append(el('span', '', hint));
+    r.append(l, control);
+    parent.append(r);
+    if (control?.matches?.('button, .vt-tg') && !control.getAttribute('aria-label')) control.setAttribute('aria-label', label);
+    const rng = control?.querySelector?.('input[type="range"]');
+    if (rng && !rng.getAttribute('aria-label')) rng.setAttribute('aria-label', label);
+    return r;
+  };
+  const syncers = [];
+  const toggle = (key, after) => {
+    const b = el('button', 'vt-tg');
+    b.setAttribute('role', 'switch');
+    const sync = () => { const on = !!cfg[key]; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); };
+    b.onclick = () => { cfg[key] = !cfg[key]; sync(); changed(after); };
+    sync();
+    syncers.push(sync);
+    return b;
+  };
+  const slider = (key, min, max, step, fmtVal) => {
+    const w = el('div', 'vt-sl');
+    const i = el('input');
+    i.type = 'range'; i.min = min; i.max = max; i.step = step;
+    const o = el('em');
+    const sync = () => { i.value = cfg[key]; o.textContent = fmtVal(cfg[key]); };
+    i.oninput = () => { cfg[key] = +i.value; o.textContent = fmtVal(cfg[key]); changed(); };
+    sync();
+    syncers.push(sync);
+    w.append(i, o);
+    return w;
+  };
+  const chips = (key, opts, after) => {
+    const w = el('div', 'vt-chips');
+    const sync = () => [...w.children].forEach((c) => {
+      const on = c.dataset.v === String(cfg[key]);
+      c.classList.toggle('on', on);
+      c.setAttribute('aria-pressed', String(on));
+    });
+    for (const [v, label] of opts) {
+      const c = el('button', 'vt-chip', label);
+      c.dataset.v = v;
+      c.onclick = () => { cfg[key] = v; sync(); changed(after); };
+      w.append(c);
+    }
+    sync();
+    syncers.push(sync);
+    return w;
+  };
+  const pct = (v) => Math.round(v * 100) + '%';
+
+  const head = el('div', 'vt-cfg-head');
+  head.append(el('b', '', 'Configurações'));
+  const bX = btn('', 'back', 'Fechar (Esc)');
+  bX.onclick = () => bCfg.click();
+  head.prepend(bX);
+  cfgScroll.append(head);
+
+  let s = section('Modo Edit');
+  line(s, 'Modo Edit', toggle('editMode'), 'Mostra a logo da marca ou o desenho do objeto embaixo da letra, na hora da palavra');
+  line(s, 'Esconder controles sozinho', toggle('autoHide'), 'Sem mexer o mouse, somem a fila e a barra: ficam só o clipe, o relógio e os efeitos');
+  const tgClean = el('button', 'vt-tg');
+  tgClean.setAttribute('role', 'switch');
+  const syncClean = () => { tgClean.classList.toggle('on', S.clean); tgClean.setAttribute('aria-checked', String(S.clean)); };
+  tgClean.onclick = () => setClean(!S.clean);
+  syncClean();
+  cleanSyncers.push(syncClean);
+  line(s, 'Modo limpo (C)', tgClean, 'Oculta barra, fila e botões até você sair com C ou Esc');
+
+  s = section('Tema');
+  line(s, 'Vidro', chips('theme', [['claro', 'Claro'], ['cristal', 'Cristal'], ['fume', 'Fumê'], ['noite', 'Noite'], ['aurora', 'Aurora']]), null, true);
+  line(s, 'Relógio', toggle('clock'));
+
+  s = section('Cor');
+  line(s, 'Cor de destaque', chips('colorMode', [['auto', 'Automática (capa ou vídeo)'], ['fixa', 'Fixa']]), 'Com vídeo, a luz copia as cores da cena (ambilight); sem vídeo, usa a capa', true);
+  const sw = el('div', 'vt-sw');
+  const pick = el('input');
+  pick.type = 'color'; pick.value = cfg.color; pick.title = 'Escolher outra cor'; pick.setAttribute('aria-label', 'Escolher cor personalizada');
+  const setColor = (hex) => { cfg.color = hex; cfg.colorMode = 'fixa'; pick.value = hex; syncers.forEach((f) => f()); changed(); };
+  for (const hex of ['#ff4fa3', '#ff5a3c', '#ffb02e', '#b8ff3c', '#2bffb0', '#35c8ff', '#7a6bff', '#d65bff', '#ffffff']) {
+    const b = el('button');
+    b.style.background = hex; b.title = hex; b.setAttribute('aria-label', 'Cor ' + hex);
+    b.onclick = () => setColor(hex);
+    sw.append(b);
+  }
+  pick.oninput = () => setColor(pick.value);
+  sw.append(pick);
+  line(s, 'Cor fixa', sw, null, true);
+
+  s = section('Luz da borda');
+  line(s, 'Luz em volta da tela', toggle('glow'));
+  line(s, 'Efeito', chips('glowFx', [['pulso', 'Pulso na batida'], ['respirar', 'Respirar'], ['fixa', 'Fixa'], ['orbita', 'Órbita'], ['arco', 'Arco-íris'], ['espectro', 'Espectro']]), null, true);
+  line(s, 'Intensidade', slider('glowAmount', 0.2, 2.5, 0.05, pct));
+
+  s = section('Fundo');
+  line(s, 'Vídeo ao fundo', toggle('bgVideo'), 'Desligado: capa desfocada em movimento');
+  line(s, 'Escurecer', slider('bgDim', 0, 0.85, 0.01, pct));
+  line(s, 'Desfocar', slider('bgBlur', 0, 40, 1, (v) => v + ' px'));
+
+  s = section('Letra');
+  const tgLyr = el('button', 'vt-tg');
+  tgLyr.setAttribute('role', 'switch');
+  const syncLyr = () => { tgLyr.classList.toggle('on', S.lyrOn); tgLyr.setAttribute('aria-checked', String(S.lyrOn)); };
+  tgLyr.onclick = () => setLyr(!S.lyrOn);
+  syncLyr();
+  lyrics.lyrSyncers.push(syncLyr);
+  line(s, 'Mostrar a letra', tgLyr, 'Ajuste fino do tempo: controles abaixo ou teclas [ e ]');
+  line(s, 'Estilo', chips('lyricStyle', [['edit', 'Edit'], ['impacto', 'Impacto'], ['cinema', 'Cinema'], ['cartaz', 'Cartaz'], ['editorial', 'Editorial'], ['neon', 'Neon'], ['karaoke', 'Karaokê'], ['limpo', 'Limpo'], ['maquina', 'Máquina']]), null, true);
+  line(s, 'Tamanho', slider('lyricSize', 0.6, 1.6, 0.05, pct));
+  const lyrReloadBtn = el('button', 'vt-chip', 'Recarregar letra');
+  lyrReloadBtn.onclick = () => { if (S.id) lyrics.loadLyrics({ force: true }); };
+  const lyrSourceRow = line(s, 'Fonte da letra', lyrReloadBtn, 'Nenhuma faixa tocando');
+  const lyrSourceHint = lyrSourceRow.querySelector('.vt-cl span');
+  const lyrTools = el('div', 'vt-lyr-tools');
+  const lyrOffsetLbl = el('span', 'vt-lyr-offset-val', '0,00 s');
+  for (const [delta, label, abs] of [[-0.5, '-0,5s', false], [-0.25, '-0,25s', false], [0, '0s', true], [0.25, '+0,25s', false], [0.5, '+0,5s', false]]) {
+    const b = el('button', 'vt-chip', label);
+    b.onclick = () => lyrics.adjustLyricOffset(delta, abs);
+    lyrTools.append(b);
+  }
+  lyrTools.append(lyrOffsetLbl);
+  line(s, 'Sincronia da letra', lyrTools, 'Atrasa (-) ou adianta (+) a letra para a faixa atual', true);
+  const refreshLyrMeta = () => {
+    const off = lyrics.L.offset || 0;
+    lyrOffsetLbl.textContent = (off > 0 ? '+' : '') + off.toFixed(2).replace('.', ',') + ' s';
+    lyrSourceHint.textContent = S.id ? (lyrics.L.source || (lyrics.L.lines ? 'Letra carregada' : 'Buscando ou sem letra')) : 'Nenhuma faixa tocando';
+    lyrReloadBtn.disabled = !S.id;
+  };
+  lyrics.lyrMetaSyncers.push(refreshLyrMeta);
+  refreshLyrMeta();
+
+  s = section('Equalizador');
+  const eqBox = el('div', 'vt-eq');
+  const eqIn = [];
+  const eqToggle = toggle('eqOn', () => { if (cfg.eqOn && audio.eqHook()) audio.applyEq(); eqSync(); });
+  const eqPreChips = chips('eqPreset', [
+    ['plano', 'Plano'], ['graves', 'Graves'], ['subgrave', 'Subgrave'], ['voz', 'Voz'], ['agudos', 'Agudos'],
+    ['rock', 'Rock'], ['hiphop', 'Hip-hop'], ['eletronica', 'Eletrônica'], ['acustico', 'Acústico'], ['loudness', 'Loudness'],
+  ], () => { cfg.eq = [...(EQ_PRE[cfg.eqPreset] || EQ_PRE.plano)]; saveCfg(); eqSync(); audio.applyEq(); });
+  const eqSync = () => {
+    eqIn.forEach((i, k) => { i.value = cfg.eq[k]; i.disabled = SP; });
+    eqBox.classList.toggle('off', SP || !cfg.eqOn);
+    if (SP) {
+      eqToggle.setAttribute('disabled', '');
+      eqToggle.setAttribute('aria-disabled', 'true');
+      [...eqPreChips.children].forEach((c) => c.setAttribute('disabled', ''));
+    }
+  };
+  line(s, 'Equalizador', eqToggle);
+  line(s, 'Predefinição', eqPreChips, null, true);
+  EQ_F.forEach((f, k) => {
+    const lab = el('label');
+    const i = el('input');
+    i.type = 'range'; i.min = -12; i.max = 12; i.step = 0.5;
+    const freqLbl = f < 1000 ? f + ' Hz' : f / 1000 + ' kHz';
+    i.title = freqLbl;
+    i.setAttribute('aria-label', 'Banda ' + freqLbl);
+    i.oninput = () => { cfg.eq[k] = +i.value; cfg.eqPreset = 'manual'; syncers.forEach((fn) => fn()); saveCfg(); audio.applyEq(); };
+    eqIn.push(i);
+    lab.append(i, el('span', '', f < 1000 ? String(f) : f / 1000 + 'k'));
+    eqBox.append(lab);
+  });
+  s.append(eqBox);
+  if (SP) s.append(el('p', 'vt-cfg-note', 'No Spotify Web o áudio protegido não permite equalizador na página.'));
+  eqSync();
+  syncers.push(eqSync);
+
+  s = section('Fonte de música');
+  const srcChips = el('div', 'vt-chips');
+  for (const [id, src] of Object.entries(SOURCES)) {
+    const on = id === (SP ? 'spotify' : 'ytmusic');
+    const ok = src.ready && (on || id !== 'spotify' || host.browser);
+    const c = el('button', 'vt-chip' + (on ? ' on' : ''), ok ? src.name : src.name + ' · só na extensão');
+    c.setAttribute('aria-pressed', String(on));
+    if (!ok) c.setAttribute('disabled', '');
+    c.onclick = () => { if (!on) location.href = 'https://' + src.host + '/'; };
+    srcChips.append(c);
+  }
+  line(s, 'Tocando de', srcChips, null, true);
+
+  const foot = el('div', 'vt-cfg-foot');
+  const reset = el('button', 'vt-chip', 'Restaurar padrão');
+  reset.onclick = () => {
+    Object.assign(cfg, JSON.parse(JSON.stringify(CFG_DEF)));
+    pick.value = cfg.color;
+    syncers.forEach((f) => f());
+    changed();
+    toast('Configurações restauradas');
+  };
+  const helpBtn = el('button', 'vt-chip', 'Atalhos (?)');
+  helpBtn.onclick = () => setHelpOpen(true);
+  foot.append(reset, helpBtn, el('span', '', 'Vitral ' + (host.version || APP_VERSION)));
+  cfgScroll.append(foot);
+
+  return { bCfg, applyAccent, applyCfg };
+}

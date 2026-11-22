@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Vitral — Sem conexão</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ac: 255, 79, 163;
+      --acl: 140, 215, 255;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #06060b; color: #f6f7fb;
+      font-family: -apple-system, "Segoe UI Variable Display", "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased; user-select: none;
+    }
+    .bg {
+      position: fixed; inset: 0; pointer-events: none;
+      background:
+        radial-gradient(60% 55% at 28% 28%, rgba(255, 79, 163, .22), transparent 70%),
+        radial-gradient(55% 55% at 72% 68%, rgba(53, 200, 255, .20), transparent 70%),
+        radial-gradient(90% 90% at 50% 50%, #10101c 0%, #050508 100%);
+    }
+    .drag {
+      position: fixed; top: 0; left: 7em; right: 2em; height: 2.6em;
+      -webkit-app-region: drag; z-index: 20;
+    }
+    .lights {
+      position: fixed; top: 1em; left: 1.1em; display: flex; gap: .55em; z-index: 30;
+    }
+    .light {
+      width: .85em; height: .85em; border-radius: 50%; border: 0; cursor: pointer;
+      display: grid; place-items: center;
+      box-shadow: inset 0 0 0 .5px rgba(0, 0, 0, .25);
+      transition: filter .15s, transform .15s;
+    }
+    .light:hover { filter: brightness(1.12); transform: scale(1.06); }
+    .light.c { background: #ff5f57; }
+    .light.m { background: #febc2e; }
+    .light.f { background: #28c840; }
+    .wrap {
+      position: relative; z-index: 5; width: 100%; height: 100%;
+      display: grid; place-items: center; padding: 2rem;
+    }
+    .card {
+      position: relative; width: min(29rem, 92vw); padding: 2.1rem 2rem 1.85rem;
+      border-radius: 1.6rem; text-align: center;
+      background: linear-gradient(180deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .04) 58%, rgba(255, 255, 255, .09));
+      backdrop-filter: blur(18px) saturate(1.7);
+      box-shadow:
+        0 1.4rem 3.4rem rgba(0, 0, 0, .55),
+        inset 0 0 0 1px rgba(255, 255, 255, .18),
+        inset 0 1.2rem 1.8rem -1.4rem rgba(255, 255, 255, .36);
+    }
+    .emblem {
+      width: 4.5rem; height: 4.5rem; margin: 0 auto 1.1rem; display: block;
+      filter: drop-shadow(0 .4rem 1.1rem rgba(0, 0, 0, .55));
+    }
+    h1 {
+      font-size: 1.25rem; font-weight: 720; letter-spacing: -0.02em; line-height: 1.25;
+      margin-bottom: .55rem;
+    }
+    p {
+      font-size: .92rem; line-height: 1.45; color: rgba(246, 247, 251, .76);
+      margin-bottom: 1.35rem; overflow-wrap: anywhere;
+    }
+    .code {
+      display: inline-block; margin-bottom: 1.25rem; padding: .22rem .65rem;
+      border-radius: 999px; font-size: .74rem; font-weight: 600; letter-spacing: .02em;
+      color: rgba(255, 255, 255, .72); background: rgba(255, 255, 255, .08);
+      border: 1px solid rgba(255, 255, 255, .14);
+    }
+    .code:empty { display: none; }
+    .actions {
+      display: flex; justify-content: center; gap: .65rem; flex-wrap: wrap;
+    }
+    .btn {
+      appearance: none; border: 0; border-radius: 999px; cursor: pointer;
+      padding: .68rem 1.35rem; font: inherit; font-size: .88rem; font-weight: 650;
+      color: #fff; background: rgba(255, 255, 255, .12);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22);
+      transition: transform .15s, background .15s, filter .15s;
+    }
+    .btn:hover { background: rgba(255, 255, 255, .2); }
+    .btn:active { transform: scale(.96); }
+    .btn.primary {
+      background: linear-gradient(135deg, rgba(255, 79, 163, .92), rgba(122, 107, 255, .92));
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .38), 0 .45rem 1.4rem rgba(255, 79, 163, .28);
+    }
+    .btn.primary:hover { filter: brightness(1.08); }
+    button:focus-visible {
+      outline: 2px solid rgb(var(--acl)); outline-offset: 3px;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg"></div>
+  <div class="drag" aria-hidden="true"></div>
+  <div class="lights">
+    <button id="b-close" class="light c" type="button" title="Fechar" aria-label="Fechar"></button>
+    <button id="b-min" class="light m" type="button" title="Minimizar" aria-label="Minimizar"></button>
+    <button id="b-full" class="light f" type="button" title="Tela cheia (F11)" aria-label="Tela cheia"></button>
+  </div>
+  <main class="wrap">
+    <section class="card" role="alert" aria-live="polite">
+      <svg class="emblem" viewBox="0 0 512 512" aria-hidden="true">
+        <defs>
+          <linearGradient id="vbg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#090910"/>
+            <stop offset="100%" stop-color="#151224"/>
+          </linearGradient>
+          <linearGradient id="vrim" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.82"/>
+            <stop offset="50%" stop-color="#ffffff" stop-opacity="0.16"/>
+            <stop offset="100%" stop-color="#8cd7ff" stop-opacity="0.55"/>
+          </linearGradient>
+          <linearGradient id="vl" x1="0" y1="0" x2="0.4" y2="1">
+            <stop offset="0%" stop-color="#ff4fa3"/>
+            <stop offset="100%" stop-color="#7a6bff"/>
+          </linearGradient>
+          <linearGradient id="vr" x1="1" y1="0" x2="0.6" y2="1">
+            <stop offset="0%" stop-color="#35c8ff"/>
+            <stop offset="100%" stop-color="#7a6bff"/>
+          </linearGradient>
+        </defs>
+        <rect x="28" y="28" width="456" height="456" rx="108" fill="url(#vbg)" stroke="url(#vrim)" stroke-width="6"/>
+        <polygon points="102,123 179,123 256,328 220,410" fill="url(#vl)"/>
+        <polygon points="333,123 410,123 292,410 256,328" fill="url(#vr)"/>
+        <polygon points="220,410 256,312 292,410 256,430" fill="#e6dcff"/>
+      </svg>
+      <h1>Não foi possível conectar ao YouTube Music</h1>
+      <p id="reason">Verifique sua conexão com a internet e tente novamente.</p>
+      <div id="code" class="code"></div>
+      <div class="actions">
+        <button id="b-retry" class="btn primary" type="button">Tentar novamente</button>
+        <button id="b-exit" class="btn" type="button">Fechar</button>
+      </div>
+    </section>
+  </main>
+  <script>
+    (() => {
+      const qs = new URLSearchParams(location.search);
+      const reason = qs.get('reason');
+      const code = qs.get('code');
+      if (reason) document.getElementById('reason').textContent = reason;
+      if (code) document.getElementById('code').textContent = 'Código: ' + code;
+      const host = window.vitralHost || {};
+      const retry = () => (host.retry ? host.retry() : location.reload());
+      const close = () => (host.close ? host.close() : window.close());
+      document.getElementById('b-retry').addEventListener('click', retry);
+      document.getElementById('b-exit').addEventListener('click', close);
+      document.getElementById('b-close').addEventListener('click', close);
+      document.getElementById('b-min').addEventListener('click', () => host.minimize && host.minimize());
+      document.getElementById('b-full').addEventListener('click', () => host.toggleFullscreen && host.toggleFullscreen());
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'F5') { e.preventDefault(); retry(); }
+      });
+    })();
+  </script>
+</body>
+</html>

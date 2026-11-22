@@ -14,6 +14,10 @@
 }
 #vt-root.vt-idle { cursor: none; }
 :where(#vt-root) button { all: unset; box-sizing: border-box; cursor: pointer; }
+:where(#vt-root) :is(button, [role="button"], [role="slider"], [role="switch"], input, .vt-qitem, .vt-row, .vt-tile):focus-visible {
+  outline: 2px solid rgb(var(--acl));
+  outline-offset: 2px;
+}
 #vt-root ::-webkit-scrollbar { width: 0; height: 0; }
 :where(#vt-root) svg { display: block; }
 
@@ -27,7 +31,7 @@
 .vt-artbg.b { animation-duration: 61s; animation-direction: alternate-reverse; mix-blend-mode: screen; filter: blur(80px) saturate(1.5) brightness(.55); }
 .vt-artbg.on { opacity: 1; }
 .vt-artbg.b.on { opacity: .5; }
-.vt-hasvideo .vt-artbg { animation-play-state: paused; will-change: auto; }
+.vt-hasvideo .vt-artbg, #vt-root:not(.vt-playing) .vt-artbg { animation-play-state: paused; will-change: auto; }
 @keyframes vt-drift {
   0% { transform: scale(1.05) rotate(-4deg) translate(-2%, 1%); }
   50% { transform: scale(1.3) rotate(5deg) translate(3%, -3%); }
@@ -66,6 +70,7 @@
 @property --vt-ang { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
 .vt-ring { position: absolute; inset: 0; pointer-events: none; z-index: 3; contain: strict; display: none; animation: vt-orbit 6s linear infinite;
   filter: drop-shadow(0 0 calc(8px * var(--glow-k, 1)) rgba(var(--ac), .95)) drop-shadow(0 0 calc(30px * var(--glow-k, 1)) rgba(var(--ac), .7)); }
+#vt-root:not(.vt-playing) .vt-ring { animation-play-state: paused; }
 .vt-ring i { position: absolute; inset: 0; padding: calc(2px + 3px * var(--glow-k, 1));
   background: conic-gradient(from var(--vt-ang), transparent 0 50%, rgba(var(--ac), .2) 62%, rgb(var(--acl)) 82%, #fff 88%, rgb(var(--ac)) 94%, transparent 100%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
@@ -251,7 +256,7 @@
 .vt-seek:hover .vt-seek-tip:not(:empty), .vt-seek.drag .vt-seek-tip:not(:empty) { opacity: 1; transform: translateX(-50%) translateY(0); }
 .vt-vol { display: flex; align-items: center; position: relative; z-index: 4; }
 .vt-vol input { -webkit-appearance: none; appearance: none; width: 0; opacity: 0; height: 4px; border-radius: 4px; background: rgba(255,255,255,.28); transition: width .25s, opacity .25s, margin .25s; outline: none; cursor: pointer; }
-.vt-vol:hover input, .vt-vol input:active { width: 5.2em; opacity: 1; margin-right: .5em; }
+.vt-vol:hover input, .vt-vol:focus-within input, .vt-vol input:active { width: 5.2em; opacity: 1; margin-right: .5em; }
 .vt-vol input::-webkit-slider-thumb { -webkit-appearance: none; width: .85em; height: .85em; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.5); }
 
 /* ---------- busca e painel ---------- */
@@ -364,8 +369,43 @@
 .vt-eq label { display: flex; flex-direction: column; align-items: center; gap: .4em; flex: 1; }
 .vt-eq label span { font-size: .62em; opacity: .7; font-variant-numeric: tabular-nums; }
 #vt-root .vt-cfg .vt-eq input[type=range] { writing-mode: vertical-lr; direction: rtl; width: .34em; height: auto; flex: 1; }
-.vt-cfg-foot { display: flex; align-items: center; justify-content: space-between; padding: .2em .2em 0; }
-.vt-cfg-foot span { font-size: .7em; opacity: .5; }
+.vt-cfg-foot { display: flex; align-items: center; justify-content: space-between; gap: .5em; flex-wrap: wrap; padding: .2em .2em 0; }
+.vt-cfg-foot span { font-size: .7em; opacity: .5; margin-left: auto; }
+.vt-cfg-note { font-size: .72em; opacity: .72; line-height: 1.35; padding: .25em 0 .1em; }
+.vt-lyr-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .38em; }
+.vt-lyr-tools .vt-chip { padding: .34em .66em; font-size: .73em; }
+.vt-lyr-offset-val { font-size: .74em; font-variant-numeric: tabular-nums; opacity: .82; min-width: 4em; text-align: right; }
+
+/* modal de atalhos de teclado (?) */
+.vt-help {
+  --r: 1.55em; position: absolute; left: 50%; top: 50%;
+  width: min(32em, 90vw); max-height: min(72vh, 38em); z-index: 35;
+  display: flex; flex-direction: column; padding: 1.1em 1.25em;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transform: translate(-50%, -48%) scale(.96);
+  transition: opacity .22s, transform .3s cubic-bezier(.2,.9,.3,1.1), visibility 0s linear .3s;
+}
+#vt-root.vt-help-open .vt-help {
+  opacity: 1; visibility: visible; pointer-events: auto;
+  transform: translate(-50%, -50%) scale(1); transition: opacity .22s, transform .3s cubic-bezier(.2,.9,.3,1.1), visibility 0s;
+}
+.vt-help-head { display: flex; align-items: center; gap: .5em; margin-bottom: .75em; }
+.vt-help-head b { font-size: 1.05em; font-weight: 760; flex: 1; }
+.vt-help-grid {
+  overflow: hidden auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(13.5em, 1fr));
+  gap: .45em .9em; padding-right: .2em;
+}
+.vt-help-item {
+  display: flex; align-items: center; justify-content: space-between; gap: .6em;
+  padding: .36em .55em; border-radius: .75em; background: rgba(255,255,255,.06);
+  box-shadow: inset 0 0 0 .5px rgba(255,255,255,.12);
+}
+.vt-help-item span { font-size: .78em; opacity: .88; }
+.vt-help-item kbd {
+  font-family: inherit; font-size: .72em; font-weight: 700; white-space: nowrap;
+  padding: .18em .48em; border-radius: .45em; color: rgb(var(--acl));
+  background: rgba(var(--ac), .22); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.25);
+}
 
 /* ================= estilos de letra ================= */
 @keyframes vt-wfade { from { opacity: 0; transform: translateY(.25em); filter: blur(6px); } to { opacity: 1; transform: none; filter: blur(0); } }
@@ -525,9 +565,12 @@
   @keyframes vt-edit-still { from, 80% { opacity: 1; } to { opacity: 0; } }
 }
 
-/* Esconder controles sozinho: sem mexer o mouse ficam só o clipe, o relógio, a capa, a letra e os efeitos. */
+/* Esconder controles sozinho ou Modo Limpo (C): ficam só o clipe, o relógio, a capa, a letra e os efeitos. */
 .vt-queue, .vt-dock, .vt-topright { transition: opacity .6s, transform .5s cubic-bezier(.2,.8,.3,1); }
-.vt-autohide.vt-idle:not(.vt-cfg-open):not(.vt-searching) :is(.vt-queue, .vt-dock, .vt-topright, .vt-pill) { opacity: 0 !important; pointer-events: none; }
+.vt-autohide.vt-idle:not(.vt-cfg-open):not(.vt-searching):not(.vt-help-open) :is(.vt-queue, .vt-dock, .vt-topright, .vt-pill),
+#vt-root.vt-clean:not(.vt-cfg-open):not(.vt-searching):not(.vt-help-open) :is(.vt-queue, .vt-dock, .vt-topright, .vt-pill) {
+  opacity: 0 !important; pointer-events: none;
+}
 
 [data-estilo="cartaz"] .vt-lyr-line { font-family: "Archivo Black Vitral", sans-serif; rotate: 0deg; line-height: .94; letter-spacing: -.035em; }
 [data-estilo="cartaz"] .vt-w { animation: vt-score-poster .2s ease-out both; }
@@ -818,4 +861,35 @@ OTHER DEALINGS IN THE FONT SOFTWARE. */
   filter: drop-shadow(0 0 .1em rgba(255,205,65,.85)) drop-shadow(0 .03em .06em rgba(0,0,0,.6));
   animation: vt-fx-ouro 1.7s ease-in-out infinite alternate; }
 @keyframes vt-fx-ouro { from { background-position: 0 0; } to { background-position: 100% 0; } }
-@media (prefers-reduced-motion: reduce) { .vt-edit-rain { display: none; } .fx-fogo .vt-fx, .fx-fogo .vt-fx::before, .fx-fumaca .vt-fx, .fx-flash .vt-fx, .fx-gelo .vt-fx, .fx-choque .vt-fx, .fx-ouro .vt-fx { animation: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .vt-artbg, .vt-ring, .vt-qbars i, .vt-edit-obj, .vt-edit-flare,
+  .vt-lyr-line, .vt-lyr-line.out, .vt-w, .vt-stage.vt-pop .vt-card,
+  .fx-fogo .vt-fx, .fx-fogo .vt-fx::before, .fx-fumaca .vt-fx, .fx-flash .vt-fx, .fx-gelo .vt-fx, .fx-choque .vt-fx, .fx-ouro .vt-fx {
+    animation: none !important;
+  }
+  .vt-w { opacity: 1 !important; }
+  .vt-edit-rain, .vt-edit-flash, .vt-edit-ring, .vt-edit-spark { display: none; }
+  .vt-flip, .vt-card, .vt-glass { transition-duration: .01s; }
+  .vt-lyrics [data-song]:not(.out), .vt-lyrics [data-song] .vt-w { animation-duration: .01s; }
+  @keyframes vt-edit-still { from, 80% { opacity: 1; } to { opacity: 0; } }
+}
+
+/* Responsividade: largura mínima (900x560) até ultrawide (2560x1080) sem sobreposição */
+@media (max-width: 1080px) {
+  #vt-root { --cw: clamp(165px, 23vh, 270px); }
+  .vt-queue { width: min(17em, 24vw); left: 1.8vw; transform: perspective(58em) rotateY(14deg); }
+  .vt-lyrics { left: calc(50% + var(--cw) / 2 + 2.2vw); right: 2vw; }
+  .vt-cfg { width: min(26em, 44vw); }
+}
+@media (max-height: 640px) {
+  #vt-root { --cw: clamp(150px, 24vh, 240px); --dock-b: 3.4vh; }
+  .vt-clock { top: 2.5vh; }
+  .vt-time { font-size: min(20vh, 18vw); }
+  .vt-stage { top: 57%; gap: .55em; }
+  .vt-queue { top: 31vh; max-height: calc(69vh - var(--dock-b) - 4.8em); }
+  .vt-lyrics { top: 57%; height: 40vh; }
+}
+@media (min-width: 2000px) {
+  .vt-queue { left: 3.5vw; width: min(24em, 20vw); }
+  .vt-lyrics { left: calc(50% + var(--cw) / 2 + 4vw); right: 5vw; max-width: 44vw; }
+}
