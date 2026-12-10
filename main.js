@@ -19,6 +19,7 @@ const {
   isAuthorizedYtmIpc,
   visibleBounds,
 } = require('./lib/main-helpers');
+const { ARQUIVO_RESULTADO, lerPedidoTocar, tocarNaPagina } = require('./lib/tocar');
 
 const DEV = process.argv.includes('--dev');
 const debugPortArg = process.argv.find((a) => a.startsWith('--debug-port='));
@@ -32,7 +33,9 @@ if (process.platform === 'win32') app.setAppUserModelId(APP_USER_MODEL_ID);
 if (DEV && DEBUG_PORT && DEBUG_PORT !== '0') app.commandLine.appendSwitch('remote-debugging-port', DEBUG_PORT);
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
-if (!app.requestSingleInstanceLock()) app.exit(0); // já há um Vitral aberto: sai na hora, sem deixar processo preso
+// `--tocar=<consulta>` (Nexus): se já há um Vitral aberto, o pedido vai para ele pelo additionalData.
+let tocarPendente = lerPedidoTocar(process.argv);
+if (!app.requestSingleInstanceLock(tocarPendente !== null ? { tocar: tocarPendente } : undefined)) app.exit(0); // já há um Vitral aberto: sai na hora, sem deixar processo preso
 
 let win = null;
 let loginWin = null;
@@ -214,6 +217,23 @@ function setupTray() {
   }
 }
 
+function gravarResultadoTocar(consulta, resultado) {
+  try {
+    fs.writeFileSync(path.join(app.getPath('userData'), ARQUIVO_RESULTADO),
+      JSON.stringify({ em: Date.now(), consulta, ...resultado }));
+  } catch { /* só diagnóstico */ }
+}
+
+function executarTocar(consulta) {
+  const wc = win && !win.isDestroyed() ? win.webContents : null;
+  // isLoading() fica verdadeiro enquanto os iframes do YTM carregam; a função espera o player sozinha.
+  if (!wc || !isYtm(wc.getURL())) { tocarPendente = consulta; return; }
+  tocarPendente = null;
+  wc.executeJavaScript(`(${tocarNaPagina.toString()})(${JSON.stringify(consulta)})`, true)
+    .then((r) => gravarResultadoTocar(consulta, r && typeof r === 'object' ? r : { ok: false, motivo: 'sem_resposta' }))
+    .catch((e) => gravarResultadoTocar(consulta, { ok: false, motivo: String(e?.message || e).slice(0, 200) }));
+}
+
 function loadOfflinePage(reason, code) {
   if (!win || win.isDestroyed()) return;
   const u = new URL(OFFLINE_URL);
@@ -293,6 +313,7 @@ function createWindow() {
 
   const wc = win.webContents;
   wc.on('dom-ready', () => inject(wc));
+  wc.on('did-finish-load', () => { if (tocarPendente !== null && isYtm(wc.getURL())) executarTocar(tocarPendente); });
   // O YouTube Music pede confirmação para sair enquanto toca; aqui fechar e recarregar valem sempre.
   wc.on('will-prevent-unload', (e) => e.preventDefault());
 
@@ -433,8 +454,11 @@ app.whenReady().then(() => {
   setupTray();
 });
 
-app.on('second-instance', () => {
+app.on('second-instance', (_e, argv, _cwd, extra) => {
   if (!win || win.isDestroyed()) return;
+  const consulta = typeof extra?.tocar === 'string' ? extra.tocar : lerPedidoTocar(argv);
+  // Pedido de música pela voz: toca sem roubar o foco de quem está jogando ou trabalhando.
+  if (consulta !== null) { executarTocar(consulta.slice(0, 200)); return; }
   if (win.isMinimized()) win.restore();
   win.show();
   win.focus();

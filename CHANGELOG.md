@@ -2,6 +2,12 @@
 
 Todas as mudanças notáveis da versão de PC do Vitral (App Desktop Windows em Electron + Extensão MV3 para Chrome/Edge/Brave) são documentadas aqui.
 
+## [1.2.1] - 2026-12-10
+
+### Controle pelo Nexus
+- `Vitral.exe --tocar=<consulta>` (codificada com encodeURIComponent) busca no YouTube Music e toca o primeiro resultado; consulta vazia retoma a faixa ou toca algo da página inicial. Com o Vitral já aberto, o pedido chega pela segunda instância sem roubar o foco. O resultado fica em `%APPDATA%\Vitral\vitral-tocar.json` para o Nexus confirmar o que tocou (`lib/tocar.js`).
+- O instalador não cria mais atalho na área de trabalho (só no menu Iniciar).
+
 ## [1.2.0] - 2026-11-22
 
 ### Segurança & Estabilidade (Electron Windows)

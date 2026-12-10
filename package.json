@@ -1,6 +1,6 @@
 {
   "name": "vitral",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Player liquid glass para o YouTube Music",
   "main": "main.js",
   "scripts": {
@@ -87,7 +87,7 @@
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
+      "createDesktopShortcut": false,
       "createStartMenuShortcut": true,
       "shortcutName": "Vitral",
       "artifactName": "Vitral-Setup-${version}-x64.${ext}"

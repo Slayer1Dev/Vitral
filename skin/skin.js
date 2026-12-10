@@ -1,7 +1,7 @@
 // Vitral — bundle gerado a partir de skin/src/* por dev/build-skin.mjs.
 (() => {
   // skin/src/version.mjs
-  var APP_VERSION = "1.2.0";
+  var APP_VERSION = "1.2.1";
 
   // skin/src/config.mjs
   var CFG_DEF = {
