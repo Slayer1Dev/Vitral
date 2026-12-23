@@ -1,7 +1,7 @@
 // Vitral — bundle gerado a partir de skin/src/* por dev/build-skin.mjs.
 (() => {
   // skin/src/version.mjs
-  var APP_VERSION = "1.2.1";
+  var APP_VERSION = "2.0.0";
 
   // skin/src/config.mjs
   var CFG_DEF = {
@@ -10,8 +10,8 @@
     colorMode: "auto",
     color: "#ff4fa3",
     glow: true,
-    glowFx: "pulso",
-    glowAmount: 1,
+    glowFx: "palco",
+    glowAmount: 1.1,
     autoHide: false,
     bgVideo: true,
     bgDim: 0,
@@ -22,14 +22,23 @@
     eqPreset: "plano",
     eq: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     source: "ytmusic",
-    editMode: false
+    editMode: true,
+    vibe: "auto",
+    fxIntensity: 1,
+    stageFx: true,
+    cameraFx: true,
+    cinemaFx: true,
+    editObjects: true,
+    nextLinePreview: true
   };
   var THEMES = {
     claro: { blur: 1, sat: 1, bright: 1 },
     cristal: { blur: 0.35, sat: 1.1, bright: 1.08 },
     fume: { blur: 1.5, sat: 0.9, bright: 0.92 },
     noite: { blur: 2.2, sat: 0.8, bright: 0.8 },
-    aurora: { blur: 1.2, sat: 1.3, bright: 1.02 }
+    aurora: { blur: 1.2, sat: 1.3, bright: 1.02 },
+    prisma: { blur: 0.95, sat: 1.45, bright: 1.08 },
+    cinema: { blur: 1.85, sat: 0.95, bright: 0.86 }
   };
   var EQ_F = [32, 64, 125, 250, 500, 1e3, 2e3, 4e3, 8e3, 16e3];
   var EQ_PRE = {
@@ -82,7 +91,7 @@
     heartOn: '<path d="M12 20.800S3 15.700 3 9.300A4.800 4.800 0 0 1 12 6.700a4.800 4.800 0 0 1 9 2.600c0 6.400-9 11.500-9 11.500z"/>',
     search: '<path fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round" d="M10.500 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13zM15.300 15.300 20.500 20.500"/>',
     lyrics: '<path d="M5 4h14a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-6.200l-4.500 3.400a.8.8 0 0 1-1.300-.64V18H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3zm2.500 4.300a1 1 0 0 0 0 2h9a1 1 0 0 0 0-2zm0 3.700a1 1 0 0 0 0 2h5.500a1 1 0 0 0 0-2z"/>',
-    vol: '<path d="M3 9.500v5a1 1 0 0 0 1 1h3l4.300 3.600a.8.8 0 0 0 1.300-.6V5.500a.8.8 0 0 0-1.300-.6L7 8.500H4a1 1 0 0 0-1 1z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.500 9a4.200 4.200 0 0 1 0 6M18.300 6.300a8 8 0 0 1 0 11.400"/>',
+    vol: '<path d="M3 9.500v5a1 1 0 0 0 1 1h3l4.300 3.600a.8.8 0 0 0 1.300-.6V5.500a.8.8 0 0 0-1.300-.6L7 8.500H4a1 1 0 0 0 1-1z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.500 9a4.200 4.200 0 0 1 0 6M18.300 6.300a8 8 0 0 1 0 11.400"/>',
     mute: '<path d="M3 9.500v5a1 1 0 0 0 1 1h3l4.300 3.600a.8.8 0 0 0 1.300-.6V5.500a.8.8 0 0 0-1.300-.6L7 8.500H4a1 1 0 0 0-1 1z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="m16 9.500 5 5M21 9.500l-5 5"/>',
     full: '<path fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" d="M14 4h6v6M20 4l-6.500 6.500M10 20H4v-6M4 20l6.500-6.500"/>',
     unfull: '<path fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" d="M20 10h-6V4M14 10l6.500-6.500M4 14h6v6M10 14l-6.500 6.500"/>',
@@ -93,7 +102,9 @@
     x: '<path d="M2 2l6 6M8 2 2 8"/>',
     minus: '<path d="M1.500 5h7"/>',
     plus: '<path d="M2 8 8 2M4.500 2H8v3.500M2 4.500V8h3.500"/>',
-    cfg: '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 7h8M18 7h2M4 12h2M12 12h8M4 17h10M20 17h0"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="12" r="2.200"/><circle cx="17" cy="17" r="2.200"/>'
+    cfg: '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 7h8M18 7h2M4 12h2M12 12h8M4 17h10M20 17h0"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="12" r="2.200"/><circle cx="17" cy="17" r="2.200"/>',
+    spark: '<path d="M12 2.2 14.3 9.2 21.5 11.5 14.3 13.8 12 20.8 9.7 13.8 2.5 11.5 9.7 9.2Z"/><path d="M18.5 3.5 19.3 5.7 21.5 6.5 19.3 7.3 18.5 9.5 17.7 7.3 15.5 6.5 17.7 5.7Z" opacity=".8"/>',
+    vibe: '<path fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" d="M3 12h2.2l2.3-6 3.2 12 3.1-9 2.3 6 1.7-3H21"/>'
   };
   var icon = (name, vb = 24) => `<svg viewBox="0 0 ${vb} ${vb}" aria-hidden="true">${P[name]}</svg>`;
 
@@ -1569,6 +1580,55 @@
     const acl = ac.map((v) => Math.round(v + (255 - v) * 0.45));
     return { ac, acl };
   }
+  function hslToRgb(h, s, l) {
+    const c = (1 - Math.abs(2 * l - 1)) * s;
+    const x = c * (1 - Math.abs(h / 60 % 2 - 1));
+    const m = l - c / 2;
+    let r = 0, g = 0, b = 0;
+    if (h < 60) {
+      r = c;
+      g = x;
+    } else if (h < 120) {
+      r = x;
+      g = c;
+    } else if (h < 180) {
+      g = c;
+      b = x;
+    } else if (h < 240) {
+      g = x;
+      b = c;
+    } else if (h < 300) {
+      r = x;
+      b = c;
+    } else {
+      r = c;
+      b = x;
+    }
+    return [Math.round((r + m) * 255), Math.round((g + m) * 255), Math.round((b + m) * 255)];
+  }
+  var VIBE_MONO_ACCENT2 = {
+    hype: [255, 58, 118],
+    neon: [0, 232, 255],
+    cinema: [255, 194, 112],
+    drift: [188, 66, 255],
+    chill: [120, 215, 255]
+  };
+  function deriveSecondaryAccent(col, vibeId = "hype") {
+    const ac = col?.ac || [225, 225, 235];
+    const r = ac[0] / 255, g = ac[1] / 255, b = ac[2] / 255;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), dl = mx - mn;
+    if (dl < 0.09) {
+      return {
+        ac2: [...VIBE_MONO_ACCENT2[vibeId] || VIBE_MONO_ACCENT2.hype],
+        monochrome: true
+      };
+    }
+    let hue = mx === r ? (g - b) / dl % 6 : mx === g ? (b - r) / dl + 2 : (r - g) / dl + 4;
+    hue = (hue * 60 + 360) % 360;
+    const shift = vibeId === "cinema" || vibeId === "chill" ? 42 : 148;
+    const ac2 = hslToRgb((hue + shift) % 360, 0.88, 0.62);
+    return { ac2, monochrome: false };
+  }
   function createAccentExtractor(doc = globalThis.document) {
     let accentCanvas = null;
     let accentCtx = null;
@@ -1901,15 +1961,26 @@
     const titleEl = el("div", "vt-title", "Nada tocando");
     const artistEl = el("div", "vt-artist", "Escolha uma música");
     card.append(art, titleEl, artistEl);
+    const stagePills = el("div", "vt-stage-pills");
     const lyrPill = glass(el("button", "vt-pill vt-smoke"), { bezel: 14, scale: 40 });
     H(lyrPill).h = icon("lyrics") + "<span>Letra</span>";
     lyrPill.setAttribute("aria-label", "Alternar letra");
+    const editPill = glass(el("button", "vt-pill vt-smoke vt-edit-pill"), { bezel: 14, scale: 40 });
+    H(editPill).h = icon("spark") + "<span>Edit FX</span>";
+    editPill.title = "Alternar Cena Viva & Edit FX (E)";
+    editPill.setAttribute("aria-label", "Alternar Cena Viva & Edit FX");
+    editPill.setAttribute("aria-pressed", String(!!cfg.editMode));
+    const vibePill = glass(el("button", "vt-pill vt-smoke vt-vibe-pill"), { bezel: 14, scale: 40 });
+    H(vibePill).h = icon("vibe") + "<span>AUTO</span>";
+    vibePill.title = "Trocar Vibe da Cena (V)";
+    vibePill.setAttribute("aria-label", "Trocar Vibe da Cena");
     const adPill = glass(el("button", "vt-pill vt-smoke"), { bezel: 14, scale: 40 });
     H(adPill).h = icon("next") + "<span>Pular anúncio</span>";
     adPill.style.display = "none";
     adPill.setAttribute("aria-label", "Pular anúncio");
     adPill.onclick = () => V.skipBtn?.click();
-    stage.append(card, lyrPill, adPill);
+    stagePills.append(lyrPill, editPill, vibePill);
+    stage.append(card, stagePills, adPill);
     const flip = el("div", "vt-flip");
     let back = null;
     if (!SP) {
@@ -1919,7 +1990,7 @@
       flip.setAttribute("aria-label", "Ver créditos da faixa");
       flip.setAttribute("aria-expanded", "false");
       flip.append(card, back);
-      stage.insertBefore(flip, lyrPill);
+      stage.insertBefore(flip, stagePills);
       back.setAttribute("aria-hidden", "true");
     }
     const lyrics = el("div", "vt-lyrics");
@@ -1944,14 +2015,18 @@
     const nowT = el("b", "", "Nada tocando");
     const nowA = el("span", "", "Busque algo para ouvir");
     nowTx.append(nowT, nowA);
+    const dockBars = el("span", "vt-qbars vt-dock-bars");
+    dockBars.append(el("i"), el("i"), el("i"));
     const timeLbl = el("span", "vt-timeLbl");
-    now.append(nowImg, nowTx, timeLbl);
+    now.append(nowImg, nowTx, dockBars, timeLbl);
     const bLike = btn("", "heart", "Gostei");
     bLike.setAttribute("aria-pressed", "false");
     const bLib = btn("", "lib", "Biblioteca");
     const bSearch = btn("", "search", "Buscar (Ctrl+K)");
     const bLyr = btn("", "lyrics", "Letra (L)");
     bLyr.setAttribute("aria-pressed", "false");
+    const bEdit = btn("vt-bedit", "spark", "Cena Viva & Edit FX (E)");
+    bEdit.setAttribute("aria-pressed", String(!!cfg.editMode));
     const vol = el("div", "vt-vol");
     const bVol = btn("", "vol", "Volume (M silencia)");
     bVol.setAttribute("aria-label", "Silenciar");
@@ -1975,7 +2050,7 @@
     seekBar.append(seekFill);
     const seekTip = el("span", "vt-seek-tip");
     seek.append(seekBar, seekTip);
-    dock.append(srcBtn, bPrev, bPlay, bNext, bShuf, bRep, now, bLike, bLib, bSearch, bLyr, vol, bFull, seek);
+    dock.append(srcBtn, bPrev, bPlay, bNext, bShuf, bRep, now, bLike, bLib, bSearch, bLyr, bEdit, vol, bFull, seek);
     const search = glass(el("div", "vt-search vt-smoke"), { blur: 8, scale: 70, bezel: 20 });
     H(search).h = icon("search");
     const input = el("input");
@@ -2023,6 +2098,9 @@
       ["↑ / ↓", "Aumentar / diminuir volume"],
       ["M", "Silenciar / ativar som"],
       ["L", "Mostrar / ocultar letra"],
+      ["E", "Ligar / desligar Cena Viva & Edit FX"],
+      ["V", "Alternar Vibe da Cena"],
+      ["B", "Câmera Edit (punch & RGB)"],
       ["[ / ]", "Sincronia da letra (±0,25 s)"],
       ["C", "Modo limpo"],
       ["Ctrl+K ou /", "Buscar música"],
@@ -2434,7 +2512,8 @@
       showLibrary,
       doSearch,
       openPage,
-      bCfgRef
+      bCfgRef,
+      quickActionsRef
     }) {
       const { mp, bar, ytLikeRenderer } = ytmDriver;
       readQueueFn = SP ? spCtrl.spQueue : ytmDriver.ytReadQueue;
@@ -2509,6 +2588,8 @@
       bLyr.setAttribute("aria-pressed", String(S.lyrOn));
       lyrPill.classList.toggle("on", S.lyrOn);
       lyrPill.setAttribute("aria-pressed", String(S.lyrOn));
+      bEdit.onclick = editPill.onclick = () => quickActionsRef?.toggleEdit?.();
+      vibePill.onclick = () => quickActionsRef?.cycleVibe?.();
       const seekFrac = (e) => {
         const r = seekBar.getBoundingClientRect();
         return r.width ? Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) : 0;
@@ -2714,6 +2795,24 @@
             lyricsCtrl.adjustLyricOffset(e.key === "]" ? 0.25 : -0.25, false);
             break;
           }
+          case "e":
+          case "E":
+            if (isEditable) return;
+            stop();
+            quickActionsRef?.toggleEdit?.();
+            break;
+          case "v":
+          case "V":
+            if (isEditable) return;
+            stop();
+            quickActionsRef?.cycleVibe?.();
+            break;
+          case "b":
+          case "B":
+            if (isEditable) return;
+            stop();
+            quickActionsRef?.toggleCamera?.();
+            break;
           case "c":
           case "C":
             if (isEditable) return;
@@ -2763,6 +2862,9 @@
       fmt,
       host,
       root,
+      bg,
+      stage,
+      card,
       video,
       glow,
       loginPill,
@@ -2771,6 +2873,8 @@
       titleEl,
       artistEl,
       lyrPill,
+      editPill,
+      vibePill,
       adPill,
       lyrics,
       lyrCol,
@@ -2787,6 +2891,7 @@
       bLib,
       bSearch,
       bLyr,
+      bEdit,
       volIn,
       bVol,
       bFull,
@@ -2811,6 +2916,1096 @@
     };
   }
 
+  // skin/src/vibe-engine.mjs
+  var VIBES = {
+    auto: {
+      id: "auto",
+      label: "Auto (Vibe)",
+      badge: "AUTO",
+      accent2: [120, 200, 255],
+      bpmPrior: 120,
+      motion: 1,
+      camera: 1,
+      grain: 0.12,
+      bars: 0.2
+    },
+    hype: {
+      id: "hype",
+      label: "Hype / Trap",
+      badge: "HYPE",
+      accent2: [255, 58, 118],
+      bpmPrior: 140,
+      motion: 1.28,
+      camera: 1.25,
+      grain: 0.14,
+      bars: 0.35
+    },
+    neon: {
+      id: "neon",
+      label: "Club / Neon",
+      badge: "NEON",
+      accent2: [0, 232, 255],
+      bpmPrior: 128,
+      motion: 1.22,
+      camera: 1.1,
+      grain: 0.06,
+      bars: 0
+    },
+    cinema: {
+      id: "cinema",
+      label: "Cinema / Noir",
+      badge: "CINEMA",
+      accent2: [255, 194, 112],
+      bpmPrior: 92,
+      motion: 0.72,
+      camera: 0.55,
+      grain: 0.24,
+      bars: 1
+    },
+    drift: {
+      id: "drift",
+      label: "Phonk / Drift",
+      badge: "DRIFT",
+      accent2: [188, 66, 255],
+      bpmPrior: 152,
+      motion: 1.45,
+      camera: 1.42,
+      grain: 0.3,
+      bars: 0.52
+    },
+    chill: {
+      id: "chill",
+      label: "Sonho / Chill",
+      badge: "CHILL",
+      accent2: [120, 215, 255],
+      bpmPrior: 86,
+      motion: 0.54,
+      camera: 0.32,
+      grain: 0.08,
+      bars: 0
+    }
+  };
+  var VIBE_LIST = ["auto", "hype", "neon", "cinema", "drift", "chill"];
+  var RE_DRIFT = /\b(phonk|drift|cowbell|memphis|slaughter|kordhell|dvrst|interworld|lxst|playaphonk|montagem|automotivo|mandelao|megafunk|bruxaria|hyperpop|sped\s*up|rage)\b/i;
+  var RE_HYPE = /\b(don\s*toliver|travis\s*scott|playboi\s*carti|metro\s*boomin|future|21\s*savage|yeat|ken\s*carson|destroy\s*lonely|lil\s*uzi|gunna|young\s*thug|asap\s*rocky|a\$ap|kendrick|drake|kanye|matue|matuê|teto|wiu|brandao|veigh|kayblack|mc\s+\w+|orochi|ret|tz\s*da\s*coronel|baco|djonga|trap|drill|freestyle|cypher|100,000,000|fe!n|carnival|sicko|goosebumps|franchise|helicopter|type\s*shit|not\s*like\s*us)\b/i;
+  var RE_NEON = /\b(daft\s*punk|the\s*weeknd|calvin\s*harris|fred\s*again|skrillex|alok|vintage\s*culture|anyma|rufus|disclosure|kavinsky|gesaffelstein|justice|charli\s*xcx|dua\s*lipa|electronic|techno|house|rave|club|remix|vip\s*mix|synthwave|cyber|laser|neon|disco|dance)\b/i;
+  var RE_CINEMA = /\b(hans\s*zimmer|ludwig\s*goransson|lana\s*del\s*rey|frank\s*ocean|billie\s*eilish|radiohead|cigarettes\s*after\s*sex|the\s*neighbourhood|arctic\s*monkeys|tame\s*impala|joji|sza|brent\s*faiyaz|daniel\s*caesar|soundtrack|ost|score|orchestra|symphony|noir|cinema|interlude|overture|requiem)\b/i;
+  var RE_CHILL = /\b(lo-?fi|lofi|chill|ambient|acoustic|ac[uú]stico|piano|sleep|study|rain|bossa|mpb|dream|velvet|soft|unplugged|slowed|reverb|clairo|men\s*i\s*trust|mac\s*demarco|nujabes)\b/i;
+  function classifyTrackVibe(title = "", artist = "") {
+    const txt = `${artist} ${title}`.trim();
+    if (!txt) return "hype";
+    if (RE_DRIFT.test(txt)) return "drift";
+    if (RE_HYPE.test(txt)) return "hype";
+    if (RE_NEON.test(txt)) return "neon";
+    if (RE_CINEMA.test(txt)) return "cinema";
+    if (RE_CHILL.test(txt)) return "chill";
+    return "hype";
+  }
+  var clamp01 = (v) => v < 0 ? 0 : v > 1 ? 1 : v;
+  function createVibeEngine() {
+    const state = {
+      sub: 0,
+      bass: 0,
+      mid: 0,
+      high: 0,
+      air: 0,
+      energy: 0,
+      flux: 0,
+      beat: 0,
+      kickHit: 0,
+      snareHit: 0,
+      isKick: false,
+      isSnare: false,
+      drop: 0,
+      isDropStart: false,
+      bpm: 124,
+      phase: 0,
+      activeVibe: "hype",
+      priorVibe: "hype",
+      sectionIntensity: "groove",
+      signal: 0,
+      cueFlash: 0,
+      cueKind: ""
+    };
+    let prevSpec = null;
+    const bassHist = new Float32Array(44);
+    const midHist = new Float32Array(44);
+    const energyHist = new Float32Array(72);
+    let histIdx = 0;
+    let energyIdx = 0;
+    let lastKickAt = -99999;
+    let lastSnareAt = -99999;
+    let lastDropAt = -99999;
+    let lastVibeSwitchAt = -99999;
+    let lastFrameAt = 0;
+    let quietAccum = 0;
+    const onsetGaps = [];
+    function resetTrack(title = "", artist = "") {
+      state.priorVibe = classifyTrackVibe(title, artist);
+      state.activeVibe = state.priorVibe;
+      state.bpm = VIBES[state.priorVibe]?.bpmPrior || 124;
+      state.drop = 0;
+      state.isDropStart = false;
+      state.kickHit = 0;
+      state.snareHit = 0;
+      state.beat = 0;
+      state.cueFlash = 0;
+      state.cueKind = "";
+      bassHist.fill(0);
+      midHist.fill(0);
+      energyHist.fill(0);
+      histIdx = 0;
+      energyIdx = 0;
+      onsetGaps.length = 0;
+      quietAccum = 0;
+      lastKickAt = -99999;
+      lastSnareAt = -99999;
+      lastDropAt = -99999;
+      lastVibeSwitchAt = -99999;
+      prevSpec = null;
+    }
+    function triggerCue(kind = "impact", strength = 1) {
+      const s = clamp01(strength);
+      state.cueKind = kind;
+      state.cueFlash = Math.max(state.cueFlash, s);
+      if (kind === "impact" || kind === "drop") {
+        state.kickHit = Math.max(state.kickHit, s * 0.95);
+        state.beat = Math.max(state.beat, s * 0.9);
+      }
+      if (kind === "drop") {
+        state.drop = Math.max(state.drop, s);
+      }
+    }
+    function bandAvg(freq, from, to) {
+      const end = Math.min(freq.length - 1, to);
+      if (end < from) return 0;
+      let sum = 0;
+      for (let i = from; i <= end; i++) sum += freq[i];
+      return sum / ((end - from + 1) * 255);
+    }
+    function arrayMean(arr) {
+      let s = 0;
+      for (let i = 0; i < arr.length; i++) s += arr[i];
+      return s / arr.length;
+    }
+    function recordKickBpm(nowMs) {
+      if (lastKickAt > 0) {
+        const gap = nowMs - lastKickAt;
+        if (gap >= 290 && gap <= 920) {
+          onsetGaps.push(gap);
+          if (onsetGaps.length > 12) onsetGaps.shift();
+          if (onsetGaps.length >= 4) {
+            const sorted = [...onsetGaps].sort((a, b) => a - b);
+            const med = sorted[Math.floor(sorted.length / 2)];
+            let est = 6e4 / med;
+            if (est < 74) est *= 2;
+            if (est > 182) est /= 2;
+            state.bpm = Math.round(state.bpm * 0.84 + est * 0.16);
+          }
+        }
+      }
+      lastKickAt = nowMs;
+    }
+    function update(freq, nowMs = performance.now(), opts = {}) {
+      const { playing = false, forcedVibe = "auto", synthetic = false } = opts;
+      const dt = lastFrameAt ? Math.min(0.08, Math.max(4e-3, (nowMs - lastFrameAt) / 1e3)) : 0.016;
+      lastFrameAt = nowMs;
+      state.isKick = false;
+      state.isSnare = false;
+      state.isDropStart = false;
+      state.cueFlash = Math.max(0, state.cueFlash - dt * 2.4);
+      if (!playing) {
+        const decay = Math.pow(0.04, dt);
+        state.sub *= decay;
+        state.bass *= decay;
+        state.mid *= decay;
+        state.high *= decay;
+        state.air *= decay;
+        state.energy *= decay;
+        state.flux *= decay;
+        state.beat = state.beat < 2e-3 ? 0 : state.beat * decay;
+        state.kickHit *= decay;
+        state.snareHit *= decay;
+        state.drop = Math.max(0, state.drop - dt * 0.8);
+        state.signal = state.beat * 0.5;
+        state.sectionIntensity = "calm";
+        if (forcedVibe && forcedVibe !== "auto" && VIBES[forcedVibe]) state.activeVibe = forcedVibe;
+        return state;
+      }
+      const beatSec = 60 / Math.max(68, Math.min(185, state.bpm || 120));
+      const prevPhase = state.phase;
+      state.phase = (state.phase + dt / beatSec) % 1;
+      let rawSub = 0, rawBass = 0, rawMid = 0, rawHigh = 0, rawAir = 0, rawFlux = 0;
+      if (freq && freq.length >= 32 && !synthetic) {
+        const scale = freq.length / 128;
+        const bi = (n) => Math.max(1, Math.min(freq.length - 1, Math.round(n * scale)));
+        rawSub = bandAvg(freq, 1, bi(2));
+        rawBass = bandAvg(freq, 1, bi(6));
+        rawMid = bandAvg(freq, bi(6), bi(24));
+        rawHigh = bandAvg(freq, bi(24), bi(62));
+        rawAir = bandAvg(freq, bi(62), freq.length - 1);
+        if (!prevSpec || prevSpec.length !== freq.length) {
+          prevSpec = new Uint8Array(freq.length);
+        } else {
+          let posFlux = 0;
+          const limit = Math.min(freq.length, bi(68));
+          for (let i = 1; i < limit; i++) {
+            const d = freq[i] - prevSpec[i];
+            if (d > 4) posFlux += d;
+          }
+          rawFlux = clamp01(posFlux / (limit * 42));
+        }
+        prevSpec.set(freq);
+      } else {
+        const p = state.phase;
+        const kickEnv = Math.pow(Math.max(0, 1 - p * 4.2), 2.2);
+        const snareEnv = Math.pow(Math.max(0, 1 - Math.abs(p - 0.5) * 6.5), 2.4);
+        const sway = 0.5 + 0.5 * Math.sin(nowMs * 14e-4);
+        const vib = VIBES[forcedVibe !== "auto" ? forcedVibe : state.priorVibe] || VIBES.hype;
+        const lvl = 0.34 + vib.motion * 0.24;
+        rawSub = clamp01(kickEnv * lvl * 1.15);
+        rawBass = clamp01((kickEnv * 0.85 + 0.14) * lvl * 1.1);
+        rawMid = clamp01((0.32 + snareEnv * 0.45 + sway * 0.16) * lvl);
+        rawHigh = clamp01((0.2 + snareEnv * 0.55 + Math.abs(Math.sin(p * Math.PI * 4)) * 0.18) * lvl);
+        rawAir = clamp01(0.18 + sway * 0.28);
+        rawFlux = clamp01(kickEnv * 0.55 + snareEnv * 0.4);
+        if (p < prevPhase) {
+          state.isKick = true;
+          state.kickHit = 0.82;
+        } else if (prevPhase < 0.5 && p >= 0.5) {
+          state.isSnare = true;
+          state.snareHit = 0.7;
+        }
+      }
+      const smooth = (cur, target, atk, rel) => cur + (target - cur) * (target > cur ? atk : rel);
+      state.sub = smooth(state.sub, rawSub, 0.62, 0.16);
+      state.bass = smooth(state.bass, rawBass, 0.58, 0.14);
+      state.mid = smooth(state.mid, rawMid, 0.45, 0.15);
+      state.high = smooth(state.high, rawHigh, 0.52, 0.2);
+      state.air = smooth(state.air, rawAir, 0.4, 0.16);
+      state.flux = smooth(state.flux, rawFlux, 0.65, 0.18);
+      const rawEnergy = clamp01(rawBass * 0.44 + rawMid * 0.34 + rawHigh * 0.22);
+      state.energy = smooth(state.energy, rawEnergy, 0.35, 0.1);
+      const avgBass = arrayMean(bassHist) || 0.2;
+      const avgMid = arrayMean(midHist) || 0.18;
+      const avgEnergy = arrayMean(energyHist) || 0.22;
+      bassHist[histIdx] = rawBass;
+      midHist[histIdx] = rawHigh * 0.65 + rawMid * 0.35;
+      histIdx = (histIdx + 1) % bassHist.length;
+      energyHist[energyIdx] = rawEnergy;
+      energyIdx = (energyIdx + 1) % energyHist.length;
+      const bassTarget = clamp01((rawBass - avgBass * 0.84) * 3.35 + rawSub * 0.25);
+      state.beat = smooth(state.beat, bassTarget, 0.55, 0.13);
+      if (freq && !synthetic) {
+        const kickThreshold = Math.max(0.24, avgBass * 1.24 + 0.05);
+        if (rawBass > kickThreshold && rawBass - avgBass > 0.08 && nowMs - lastKickAt > 230) {
+          state.isKick = true;
+          state.kickHit = clamp01(0.55 + (rawBass - avgBass) * 2.4);
+          recordKickBpm(nowMs);
+        } else {
+          state.kickHit = Math.max(0, state.kickHit - dt * 5.2);
+        }
+        const hiBand = rawHigh * 0.65 + rawMid * 0.35;
+        const snareThreshold = Math.max(0.2, avgMid * 1.32 + 0.06);
+        if (hiBand > snareThreshold && rawFlux > 0.22 && nowMs - lastSnareAt > 190) {
+          state.isSnare = true;
+          state.snareHit = clamp01(0.5 + (hiBand - avgMid) * 2.5);
+          lastSnareAt = nowMs;
+        } else {
+          state.snareHit = Math.max(0, state.snareHit - dt * 6);
+        }
+      } else {
+        state.kickHit = Math.max(0, state.kickHit - dt * 4.5);
+        state.snareHit = Math.max(0, state.snareHit - dt * 5.2);
+      }
+      if (rawEnergy < Math.max(0.26, avgEnergy * 0.88)) {
+        quietAccum = Math.min(2.5, quietAccum + dt);
+      } else {
+        quietAccum = Math.max(0, quietAccum - dt * 0.5);
+      }
+      const dropSurge = rawBass > 0.56 && rawEnergy > Math.max(0.42, avgEnergy * 1.38) && (rawFlux > 0.32 || quietAccum > 0.45);
+      if (dropSurge && nowMs - lastDropAt > 4200) {
+        state.isDropStart = true;
+        state.drop = 1;
+        lastDropAt = nowMs;
+        quietAccum = 0;
+      } else {
+        state.drop = Math.max(0, state.drop - dt * 0.32);
+      }
+      if (forcedVibe && forcedVibe !== "auto" && VIBES[forcedVibe]) {
+        state.activeVibe = forcedVibe;
+      } else if (nowMs - lastVibeSwitchAt > 4800 || lastVibeSwitchAt === 0) {
+        let cand = state.priorVibe;
+        if (freq && !synthetic && state.energy > 0.05) {
+          const bassRatio = state.bass / Math.max(0.08, state.mid + state.high);
+          if (state.energy < 0.22 && state.bass < 0.28) {
+            cand = state.priorVibe === "cinema" ? "cinema" : "chill";
+          } else if (state.bpm >= 144 && state.bass > 0.48 && state.high > 0.28) {
+            cand = state.priorVibe === "drift" || state.flux > 0.34 ? "drift" : "hype";
+          } else if (state.bass > 0.46 && bassRatio > 0.85) {
+            cand = state.priorVibe === "drift" ? "drift" : "hype";
+          } else if (state.high > 0.36 && state.energy > 0.4 && state.bpm >= 116 && state.bpm <= 138) {
+            cand = "neon";
+          } else if (state.mid > 0.34 && state.bass < 0.42 && state.bpm < 112) {
+            cand = "cinema";
+          }
+        }
+        if (cand !== state.activeVibe) {
+          state.activeVibe = cand;
+          lastVibeSwitchAt = nowMs;
+        }
+      }
+      state.signal = clamp01(state.beat * 0.55 + state.energy * 0.55 + state.drop * 0.35);
+      state.sectionIntensity = state.drop > 0.42 ? "drop" : state.energy > 0.48 || state.bass > 0.58 ? "intense" : state.energy > 0.24 ? "groove" : "calm";
+      return state;
+    }
+    return {
+      state,
+      resetTrack,
+      triggerCue,
+      update
+    };
+  }
+
+  // skin/src/visual-stage.mjs
+  var clamp = (v, lo, hi) => v < lo ? lo : v > hi ? hi : v;
+  function parseRgb(str, fallback) {
+    if (!str) return fallback;
+    const p = str.split(",").map((n) => parseInt(n.trim(), 10));
+    return p.length === 3 && p.every(Number.isFinite) ? p : fallback;
+  }
+  function createVisualStage({
+    root,
+    bg,
+    stage,
+    card,
+    glow,
+    editLayer,
+    el,
+    cfg,
+    S,
+    glassBuilds,
+    glassRO
+  }) {
+    const reducedMotion = () => !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const bgCanvas = el("canvas", "vt-stage-bg");
+    const bgCtx = bgCanvas.getContext("2d");
+    glow.before(bgCanvas);
+    const fgCanvas = el("canvas", "vt-stage-fg");
+    const fgCtx = fgCanvas.getContext("2d");
+    editLayer.after(fgCanvas);
+    const grainEl = el("div", "vt-film-grain");
+    const barsTop = el("div", "vt-cinema-bar top");
+    const barsBot = el("div", "vt-cinema-bar bot");
+    fgCanvas.after(grainEl, barsTop, barsBot);
+    try {
+      const gc = document.createElement("canvas");
+      gc.width = 128;
+      gc.height = 128;
+      const gx = gc.getContext("2d");
+      if (gx && typeof gx.createImageData === "function") {
+        const img = gx.createImageData(128, 128);
+        const d = img.data;
+        let seed = 1337;
+        for (let i = 0; i < d.length; i += 4) {
+          seed = seed * 1664525 + 1013904223 >>> 0;
+          const v = seed >>> 24 & 255;
+          d[i] = d[i + 1] = d[i + 2] = v;
+          d[i + 3] = 34;
+        }
+        gx.putImageData(img, 0, 0);
+        if (typeof gc.toDataURL === "function") {
+          grainEl.style.backgroundImage = `url("${gc.toDataURL("image/png")}")`;
+        }
+      }
+    } catch {
+    }
+    const canDrawBg = !!(bgCtx && typeof bgCtx.beginPath === "function" && typeof bgCtx.createRadialGradient === "function" && typeof bgCtx.arc === "function");
+    const canDrawFg = !!(fgCtx && typeof fgCtx.beginPath === "function" && typeof fgCtx.createLinearGradient === "function");
+    let W = 0, H = 0, dpr = 1;
+    let cardCx = 0.5, cardCy = 0.56, cardRx = 140, cardRy = 165, cardR = 148;
+    let bgDirty = false, fgDirty = false;
+    const syncSize = () => {
+      const cw = root.clientWidth || window.innerWidth || 1280;
+      const ch = root.clientHeight || window.innerHeight || 720;
+      const nextDpr = Math.min(1.5, window.devicePixelRatio || 1);
+      if (cw > 0 && ch > 0 && (cw !== W || ch !== H || nextDpr !== dpr)) {
+        W = cw;
+        H = ch;
+        dpr = nextDpr;
+        bgCanvas.width = Math.round(W * dpr);
+        bgCanvas.height = Math.round(H * dpr);
+        fgCanvas.width = Math.round(W * dpr);
+        fgCanvas.height = Math.round(H * dpr);
+      }
+      const r = card?.getBoundingClientRect?.();
+      if (r && r.width > 40 && W > 0 && H > 0) {
+        cardCx = (r.left + r.width * 0.5) / W;
+        cardCy = (r.top + r.height * 0.5) / H;
+        cardRx = r.width * 0.57;
+        cardRy = r.height * 0.55;
+        cardR = Math.max(cardRx, cardRy);
+      } else {
+        cardCx = 0.5;
+        cardCy = 0.56;
+        cardRx = Math.min(W, H) * 0.16;
+        cardRy = Math.min(W, H) * 0.18;
+        cardR = cardRy;
+      }
+    };
+    if (glassBuilds && glassRO) {
+      glassBuilds.set(bgCanvas, syncSize);
+      glassRO.observe(bgCanvas);
+    }
+    let ac1 = [255, 96, 170];
+    let ac2 = [0, 224, 255];
+    let isMono = false;
+    function setPalette(primaryStr, secondaryStr, monochrome = false) {
+      ac1 = parseRgb(primaryStr, ac1);
+      ac2 = parseRgb(secondaryStr, ac2);
+      isMono = !!monochrome;
+    }
+    const particles = [];
+    const rings = [];
+    const flares = [];
+    const bolts = [];
+    const MAX_PARTICLES = 110;
+    let camZoom = 0;
+    let camShakeX = 0;
+    let camShakeY = 0;
+    let camRot = 0;
+    let camRgb = 0;
+    let flashAlpha = 0;
+    let flashColor = [255, 255, 255];
+    let rollSign = 1;
+    let timeSec = 0;
+    let lastRenderAt = 0;
+    let lastCamSig = "";
+    let lastVibeAttr = "";
+    let lastIntensityAttr = "";
+    function spawnRing(x, y, opts = {}) {
+      if (rings.length >= 14) rings.shift();
+      rings.push({
+        x,
+        y,
+        r: opts.r0 ?? cardR * 0.85,
+        maxR: opts.maxR ?? Math.hypot(W, H) * 0.58,
+        life: 1,
+        speed: opts.speed ?? 1.45,
+        width: opts.width ?? 3.5,
+        color: opts.color || ac1,
+        glow: opts.glow ?? true
+      });
+    }
+    function spawnFlare(yFrac, color, strength = 0.8) {
+      if (flares.length >= 6) flares.shift();
+      flares.push({
+        y: yFrac * H,
+        x: (0.15 + Math.random() * 0.7) * W,
+        color: color || ac2,
+        life: 1,
+        strength,
+        span: W * (0.55 + Math.random() * 0.45)
+      });
+    }
+    function spawnParticles(count, kind, originX, originY) {
+      const cx = originX ?? W * cardCx;
+      const cy = originY ?? H * cardCy;
+      for (let i = 0; i < count; i++) {
+        if (particles.length >= MAX_PARTICLES) particles.shift();
+        const ang = Math.random() * Math.PI * 2;
+        if (kind === "ember" || kind === "fire") {
+          particles.push({
+            kind: "ember",
+            x: Math.random() * W,
+            y: H + Math.random() * 40,
+            vx: (Math.random() - 0.5) * 45,
+            vy: -(90 + Math.random() * 210),
+            size: 1.8 + Math.random() * 4.2,
+            life: 1,
+            decay: 0.35 + Math.random() * 0.45,
+            color: Math.random() < 0.55 ? [255, 130, 35] : [255, 220, 120]
+          });
+        } else if (kind === "bokeh" || kind === "dream") {
+          particles.push({
+            kind: "bokeh",
+            x: Math.random() * W,
+            y: Math.random() * H,
+            vx: (Math.random() - 0.5) * 18,
+            vy: -(8 + Math.random() * 22),
+            size: 18 + Math.random() * 52,
+            life: 1,
+            decay: 0.14 + Math.random() * 0.14,
+            color: Math.random() < 0.5 ? ac1 : ac2
+          });
+        } else if (kind === "ice") {
+          const sp = 140 + Math.random() * 340;
+          particles.push({
+            kind: "shard",
+            x: cx,
+            y: cy,
+            vx: Math.cos(ang) * sp,
+            vy: Math.sin(ang) * sp,
+            size: 4 + Math.random() * 7,
+            rot: ang,
+            life: 1,
+            decay: 0.7 + Math.random() * 0.6,
+            color: Math.random() < 0.5 ? [140, 238, 255] : [245, 252, 255]
+          });
+        } else if (kind === "wealth") {
+          const sp = 100 + Math.random() * 280;
+          particles.push({
+            kind: "spark",
+            x: cx + (Math.random() - 0.5) * W * 0.4,
+            y: cy + (Math.random() - 0.5) * H * 0.25,
+            vx: Math.cos(ang) * sp * 0.5,
+            vy: -(80 + Math.random() * 190),
+            size: 2.5 + Math.random() * 4.5,
+            life: 1,
+            decay: 0.55 + Math.random() * 0.45,
+            color: Math.random() < 0.6 ? [255, 212, 74] : [255, 248, 195]
+          });
+        } else if (kind === "speed") {
+          const sp = 520 + Math.random() * 680;
+          particles.push({
+            kind: "streak",
+            x: cx + Math.cos(ang) * cardR * 0.6,
+            y: cy + Math.sin(ang) * cardR * 0.6,
+            vx: Math.cos(ang) * sp,
+            vy: Math.sin(ang) * sp,
+            size: 1.5 + Math.random() * 2.5,
+            life: 1,
+            decay: 1.3 + Math.random() * 0.8,
+            color: Math.random() < 0.5 ? ac1 : ac2
+          });
+        } else {
+          const sp = 160 + Math.random() * 380;
+          particles.push({
+            kind: "spark",
+            x: cx,
+            y: cy,
+            vx: Math.cos(ang) * sp,
+            vy: Math.sin(ang) * sp,
+            size: 1.6 + Math.random() * 3.4,
+            life: 1,
+            decay: 0.85 + Math.random() * 0.7,
+            color: Math.random() < 0.55 ? ac1 : ac2
+          });
+        }
+      }
+    }
+    function spawnBolt() {
+      if (bolts.length >= 4) bolts.shift();
+      const startX = W * (0.18 + Math.random() * 0.64);
+      const pts = [{ x: startX, y: 0 }];
+      let x = startX, y = 0;
+      const steps = 9;
+      for (let i = 1; i <= steps; i++) {
+        x += (Math.random() - 0.5) * W * 0.11;
+        y = H / steps * i;
+        pts.push({ x, y });
+      }
+      bolts.push({ pts, life: 1, color: [130, 232, 255] });
+    }
+    function triggerEvent(kind = "impact", strength = 1, origin = "center") {
+      if (reducedMotion() || document.hidden || S.orig) return;
+      if (!W || !H) syncSize();
+      const inten = clamp((cfg.fxIntensity ?? 1) * strength, 0.2, 2);
+      const ox = origin === "lyrics" ? W * 0.72 : W * cardCx;
+      const oy = origin === "lyrics" ? H * 0.58 : H * cardCy;
+      if (kind === "impact" || kind === "clap") {
+        spawnRing(ox, oy, { color: ac2, width: 4.5, speed: 1.75 });
+        spawnParticles(Math.round(18 * inten), "spark", ox, oy);
+        spawnFlare(oy / H, ac2, 0.85 * inten);
+        if (cfg.cameraFx) {
+          rollSign = -rollSign;
+          camZoom = Math.max(camZoom, 0.042 * inten);
+          camRot = rollSign * 0.65 * inten;
+          camShakeX = (Math.random() - 0.5) * 14 * inten;
+          camShakeY = (Math.random() - 0.5) * 10 * inten;
+          camRgb = Math.max(camRgb, 0.92 * inten);
+          flashAlpha = Math.max(flashAlpha, Math.min(0.14, 0.08 * inten));
+          flashColor = [255, 255, 255];
+        }
+      } else if (kind === "drop") {
+        spawnRing(W * cardCx, H * cardCy, { color: ac1, width: 6, speed: 1.35, maxR: Math.hypot(W, H) * 0.75 });
+        spawnRing(W * cardCx, H * cardCy, { color: ac2, width: 3.2, speed: 1.9, r0: cardR * 0.6, maxR: Math.hypot(W, H) * 0.65 });
+        spawnParticles(Math.round(32 * inten), "speed", W * cardCx, H * cardCy);
+        spawnParticles(Math.round(20 * inten), "spark", W * cardCx, H * cardCy);
+        spawnFlare(cardCy, ac1, 1 * inten);
+        if (cfg.cameraFx) {
+          rollSign = -rollSign;
+          camZoom = Math.max(camZoom, 0.062 * inten);
+          camRot = rollSign * 0.95 * inten;
+          camShakeX = (Math.random() - 0.5) * 18 * inten;
+          camShakeY = (Math.random() - 0.5) * 14 * inten;
+          camRgb = Math.max(camRgb, 1 * inten);
+          flashAlpha = Math.max(flashAlpha, Math.min(0.17, 0.11 * inten));
+          flashColor = ac2;
+        }
+      } else if (kind === "fire") {
+        spawnParticles(Math.round(28 * inten), "ember");
+        spawnFlare(0.75, [255, 115, 30], 0.75 * inten);
+        flashAlpha = Math.max(flashAlpha, 0.07 * inten);
+        flashColor = [255, 110, 20];
+      } else if (kind === "ice") {
+        spawnRing(ox, oy, { color: [130, 238, 255], width: 3.5, speed: 1.6 });
+        spawnParticles(Math.round(24 * inten), "ice", ox, oy);
+        spawnFlare(oy / H, [155, 240, 255], 0.9 * inten);
+      } else if (kind === "wealth") {
+        spawnParticles(Math.round(24 * inten), "wealth", ox, oy);
+        spawnFlare(0.45, [255, 215, 80], 0.85 * inten);
+      } else if (kind === "speed") {
+        spawnParticles(Math.round(30 * inten), "speed", W * cardCx, H * cardCy);
+        if (cfg.cameraFx) {
+          camZoom = Math.max(camZoom, 0.048 * inten);
+          camRgb = Math.max(camRgb, 0.75 * inten);
+        }
+      } else if (kind === "electric") {
+        spawnBolt();
+        spawnBolt();
+        spawnRing(ox, oy, { color: [130, 232, 255], width: 3, speed: 2.1 });
+        if (cfg.cameraFx) {
+          camRgb = Math.max(camRgb, 1 * inten);
+          flashAlpha = Math.max(flashAlpha, 0.12 * inten);
+          flashColor = [160, 235, 255];
+        }
+      } else if (kind === "dream") {
+        spawnParticles(Math.round(14 * inten), "bokeh");
+      } else if (kind === "track") {
+        spawnRing(W * cardCx, H * cardCy, { color: ac1, width: 3.5, speed: 1.25 });
+        spawnFlare(cardCy, ac2, 0.65);
+      }
+    }
+    function clear() {
+      particles.length = 0;
+      rings.length = 0;
+      flares.length = 0;
+      bolts.length = 0;
+      camZoom = camShakeX = camShakeY = camRot = camRgb = flashAlpha = 0;
+      if (bgDirty && bgCtx) {
+        bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+        bgDirty = false;
+      }
+      if (fgDirty && fgCtx) {
+        fgCtx.clearRect(0, 0, fgCanvas.width, fgCanvas.height);
+        fgDirty = false;
+      }
+      root.style.setProperty("--cam-scale", "1");
+      root.style.setProperty("--cam-x", "0px");
+      root.style.setProperty("--cam-y", "0px");
+      root.style.setProperty("--cam-rot", "0deg");
+      root.style.setProperty("--cam-rgb", "0");
+      root.style.setProperty("--cinema-bars", "0");
+      root.style.setProperty("--grain-op", "0");
+    }
+    function render(vibeState, freq, nowMs) {
+      if (!W || !H) syncSize();
+      const dt = lastRenderAt ? Math.min(0.05, Math.max(4e-3, (nowMs - lastRenderAt) / 1e3)) : 0.016;
+      lastRenderAt = nowMs;
+      timeSec += dt;
+      const rm = reducedMotion();
+      const active = !!cfg.editMode && !S.orig && !document.hidden;
+      const inten = clamp(cfg.fxIntensity ?? 1, 0.25, 1.8);
+      const vibeId = vibeState.activeVibe || "hype";
+      const vibeMeta = VIBES[vibeId] || VIBES.hype;
+      if (vibeId !== lastVibeAttr) {
+        lastVibeAttr = vibeId;
+        root.dataset.vibe = vibeId;
+      }
+      if (vibeState.sectionIntensity !== lastIntensityAttr) {
+        lastIntensityAttr = vibeState.sectionIntensity;
+        root.dataset.intensity = vibeState.sectionIntensity;
+      }
+      if (active && S.playing && !rm) {
+        if (vibeState.isDropStart) {
+          triggerEvent("drop", 1.15);
+        } else if (vibeState.isKick) {
+          const k = vibeState.kickHit * inten * vibeMeta.camera;
+          if (cfg.cameraFx) {
+            rollSign = -rollSign;
+            camZoom = Math.max(camZoom, clamp(k * 0.032, 8e-3, 0.052));
+            camRot = clamp(rollSign * k * 0.42, -0.9, 0.9);
+            if (vibeId === "drift" || vibeId === "hype" || vibeState.drop > 0.3) {
+              camShakeX += (Math.random() - 0.5) * 9 * k;
+              camShakeY += (Math.random() - 0.5) * 7 * k;
+              camRgb = Math.max(camRgb, clamp(k * 0.58, 0, 1));
+            }
+          }
+          if (cfg.stageFx) {
+            if (vibeState.kickHit > 0.55 || vibeState.drop > 0.25) {
+              spawnRing(W * cardCx, H * cardCy, {
+                color: vibeState.drop > 0.3 ? ac2 : ac1,
+                width: 2.2 + vibeState.kickHit * 2.5,
+                speed: 1.55 + vibeMeta.motion * 0.3,
+                maxR: Math.min(W, H) * (0.42 + vibeState.drop * 0.28)
+              });
+            }
+            if (vibeId === "hype" || vibeId === "drift") spawnParticles(Math.round(5 * inten), vibeId === "drift" ? "speed" : "spark");
+            else if (vibeId === "neon") spawnParticles(Math.round(4 * inten), "spark");
+          }
+        }
+        if (vibeState.isSnare && cfg.cameraFx && (vibeId === "hype" || vibeId === "drift" || vibeId === "neon" || vibeState.drop > 0.35)) {
+          camRgb = Math.max(camRgb, clamp(vibeState.snareHit * 0.65 * inten, 0, 1));
+          if (vibeState.snareHit > 0.65) spawnFlare(0.28 + Math.random() * 0.44, ac2, 0.52 * inten);
+        }
+        if (cfg.stageFx && particles.length < MAX_PARTICLES * 0.72) {
+          if ((vibeId === "cinema" || vibeId === "chill") && Math.random() < dt * 4.5 * inten) {
+            spawnParticles(1, "bokeh");
+          } else if (vibeId === "hype" && Math.random() < dt * 7 * inten * (0.5 + vibeState.energy)) {
+            spawnParticles(1, "ember");
+          } else if (vibeId === "drift" && (vibeState.energy > 0.35 || vibeState.drop > 0.2) && Math.random() < dt * 14 * inten) {
+            spawnParticles(2, "speed");
+          }
+        }
+      }
+      const camDecay = Math.pow(18e-4, dt);
+      const rgbDecay = Math.pow(8e-4, dt);
+      camZoom *= camDecay;
+      camShakeX *= camDecay;
+      camShakeY *= camDecay;
+      camRot *= camDecay;
+      camRgb *= rgbDecay;
+      flashAlpha = Math.max(0, flashAlpha - dt * 1.9);
+      if (camZoom < 5e-4) camZoom = 0;
+      if (Math.abs(camShakeX) < 0.08) camShakeX = 0;
+      if (Math.abs(camShakeY) < 0.08) camShakeY = 0;
+      if (Math.abs(camRot) < 0.01) camRot = 0;
+      if (camRgb < 5e-3) camRgb = 0;
+      const allowCam = active && cfg.cameraFx && !rm;
+      const scale = allowCam ? 1 + camZoom + vibeState.sub * 0.014 * inten * vibeMeta.camera : 1;
+      const cx = allowCam ? camShakeX : 0;
+      const cy = allowCam ? camShakeY : 0;
+      const rot = allowCam ? camRot : 0;
+      const rgb = allowCam ? camRgb : 0;
+      const wantBars = active && cfg.cinemaFx && !rm ? clamp((vibeMeta.bars * 0.7 + vibeState.drop * 0.55) * (S.playing ? 1 : 0.3), 0, 1) : 0;
+      const wantGrain = active && cfg.cinemaFx && !rm ? clamp((vibeMeta.grain + vibeState.drop * 0.08) * Math.min(1.2, inten), 0, 0.34) : 0;
+      const camSig = `${scale.toFixed(4)}|${cx.toFixed(1)}|${cy.toFixed(1)}|${rot.toFixed(2)}|${rgb.toFixed(2)}|${wantBars.toFixed(2)}|${wantGrain.toFixed(2)}|${vibeState.sub.toFixed(2)}|${vibeState.high.toFixed(2)}|${vibeState.drop.toFixed(2)}`;
+      if (camSig !== lastCamSig) {
+        lastCamSig = camSig;
+        root.style.setProperty("--cam-scale", scale.toFixed(4));
+        root.style.setProperty("--cam-x", cx.toFixed(1) + "px");
+        root.style.setProperty("--cam-y", cy.toFixed(1) + "px");
+        root.style.setProperty("--cam-rot", rot.toFixed(2) + "deg");
+        root.style.setProperty("--cam-rgb", rgb.toFixed(3));
+        root.style.setProperty("--cinema-bars", wantBars.toFixed(3));
+        root.style.setProperty("--grain-op", wantGrain.toFixed(3));
+        root.style.setProperty("--sub", vibeState.sub.toFixed(3));
+        root.style.setProperty("--high", vibeState.high.toFixed(3));
+        root.style.setProperty("--drop", vibeState.drop.toFixed(3));
+      }
+      if (!active || !cfg.stageFx || rm || !S.playing && !particles.length && !rings.length && !flares.length && flashAlpha <= 2e-3) {
+        if (bgDirty && bgCtx) {
+          bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+          bgDirty = false;
+        }
+        if (fgDirty && fgCtx) {
+          fgCtx.clearRect(0, 0, fgCanvas.width, fgCanvas.height);
+          fgDirty = false;
+        }
+        return;
+      }
+      const r1 = ac1[0], g1 = ac1[1], b1 = ac1[2];
+      const r2 = ac2[0], g2 = ac2[1], b2 = ac2[2];
+      const cxPx = W * cardCx;
+      const cyPx = H * cardCy;
+      if (canDrawBg) {
+        bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        bgCtx.clearRect(0, 0, W, H);
+        bgDirty = true;
+        bgCtx.save();
+        bgCtx.globalCompositeOperation = "screen";
+        const orbBoost = (isMono ? 0.34 : 0.24) * inten * (0.65 + vibeState.energy * 0.75 + vibeState.drop * 0.5);
+        const orb1X = W * (0.26 + Math.sin(timeSec * 0.42 * vibeMeta.motion) * 0.14);
+        const orb1Y = H * (0.34 + Math.cos(timeSec * 0.31 * vibeMeta.motion) * 0.14);
+        const orb1R = Math.max(W, H) * (0.36 + vibeState.bass * 0.16);
+        const grad1 = bgCtx.createRadialGradient(orb1X, orb1Y, 0, orb1X, orb1Y, orb1R);
+        grad1.addColorStop(0, `rgba(${r1},${g1},${b1},${clamp(orbBoost, 0, 0.55).toFixed(3)})`);
+        grad1.addColorStop(0.5, `rgba(${r1},${g1},${b1},${(orbBoost * 0.32).toFixed(3)})`);
+        grad1.addColorStop(1, "rgba(0,0,0,0)");
+        bgCtx.fillStyle = grad1;
+        bgCtx.fillRect(0, 0, W, H);
+        const orb2X = W * (0.76 + Math.cos(timeSec * 0.38 * vibeMeta.motion) * 0.13);
+        const orb2Y = H * (0.62 + Math.sin(timeSec * 0.48 * vibeMeta.motion) * 0.15);
+        const orb2R = Math.max(W, H) * (0.38 + vibeState.high * 0.16 + vibeState.drop * 0.12);
+        const grad2 = bgCtx.createRadialGradient(orb2X, orb2Y, 0, orb2X, orb2Y, orb2R);
+        grad2.addColorStop(0, `rgba(${r2},${g2},${b2},${clamp(orbBoost * (isMono ? 1.15 : 0.9), 0, 0.52).toFixed(3)})`);
+        grad2.addColorStop(0.55, `rgba(${r2},${g2},${b2},${(orbBoost * 0.28).toFixed(3)})`);
+        grad2.addColorStop(1, "rgba(0,0,0,0)");
+        bgCtx.fillStyle = grad2;
+        bgCtx.fillRect(0, 0, W, H);
+        if (vibeId === "neon" || vibeId === "hype" && vibeState.drop > 0.2) {
+          const beams = vibeId === "neon" ? 5 : 4;
+          const beamAlpha = clamp((0.08 + vibeState.mid * 0.16 + vibeState.drop * 0.18) * inten, 0, 0.34);
+          for (let i = 0; i < beams; i++) {
+            const fromLeft = i % 2 === 0;
+            const ox = fromLeft ? -W * 0.04 : W * 1.04;
+            const oy = H * 0.06;
+            const sweep = Math.sin(timeSec * (1.1 + i * 0.28) * vibeMeta.motion + i * 1.4);
+            const baseAngle = fromLeft ? 0.42 + sweep * 0.38 : Math.PI - 0.42 + sweep * 0.38;
+            const spread = 0.045 + vibeState.high * 0.04;
+            const len = Math.hypot(W, H) * 1.15;
+            const col = i % 2 === 0 ? `${r1},${g1},${b1}` : `${r2},${g2},${b2}`;
+            const lg = bgCtx.createLinearGradient(ox, oy, ox + Math.cos(baseAngle) * len, oy + Math.sin(baseAngle) * len);
+            lg.addColorStop(0, `rgba(${col},${beamAlpha.toFixed(3)})`);
+            lg.addColorStop(0.55, `rgba(${col},${(beamAlpha * 0.35).toFixed(3)})`);
+            lg.addColorStop(1, "rgba(0,0,0,0)");
+            bgCtx.fillStyle = lg;
+            bgCtx.beginPath();
+            bgCtx.moveTo(ox, oy);
+            bgCtx.lineTo(ox + Math.cos(baseAngle - spread) * len, oy + Math.sin(baseAngle - spread) * len);
+            bgCtx.lineTo(ox + Math.cos(baseAngle + spread) * len, oy + Math.sin(baseAngle + spread) * len);
+            bgCtx.closePath();
+            bgCtx.fill();
+          }
+        } else if (vibeId === "drift") {
+          const frames = 7;
+          const speed = timeSec * (0.75 + vibeState.energy * 0.9) % 1;
+          bgCtx.lineWidth = 1.6;
+          for (let i = 0; i < frames; i++) {
+            const z = (i / frames + speed / frames) % 1;
+            const scaleZ = Math.pow(z, 2.2);
+            const rad = cardR * 0.65 + scaleZ * Math.hypot(W, H) * 0.62;
+            const alpha = clamp(Math.sin(z * Math.PI) * (0.14 + vibeState.bass * 0.26) * inten, 0, 0.42);
+            const col = i % 2 === 0 ? `${r2},${g2},${b2}` : `${r1},${g1},${b1}`;
+            bgCtx.strokeStyle = `rgba(${col},${alpha.toFixed(3)})`;
+            bgCtx.save();
+            bgCtx.translate(cxPx, cyPx);
+            bgCtx.rotate(timeSec * 0.22 + z * 0.65);
+            bgCtx.beginPath();
+            const sides = 6;
+            for (let s = 0; s <= sides; s++) {
+              const a = s / sides * Math.PI * 2;
+              const px = Math.cos(a) * rad * 1.15;
+              const py = Math.sin(a) * rad * 0.85;
+              if (s === 0) bgCtx.moveTo(px, py);
+              else bgCtx.lineTo(px, py);
+            }
+            bgCtx.stroke();
+            bgCtx.restore();
+          }
+        } else if (vibeId === "chill") {
+          for (let band = 0; band < 3; band++) {
+            const col = band === 1 ? `${r2},${g2},${b2}` : `${r1},${g1},${b1}`;
+            const alpha = clamp((0.12 + vibeState.mid * 0.14) * inten, 0, 0.28);
+            bgCtx.strokeStyle = `rgba(${col},${alpha.toFixed(3)})`;
+            bgCtx.lineWidth = 28 + band * 14;
+            bgCtx.lineCap = "round";
+            bgCtx.beginPath();
+            const baseY = H * (0.28 + band * 0.22);
+            for (let x = -20; x <= W + 20; x += W / 16) {
+              const wave = Math.sin(x * 32e-4 + timeSec * (0.5 + band * 0.2) + band) * (32 + vibeState.bass * 54);
+              const y = baseY + wave;
+              if (x === -20) bgCtx.moveTo(x, y);
+              else bgCtx.lineTo(x, y);
+            }
+            bgCtx.stroke();
+          }
+        }
+        const pulseK = 1.03 + vibeState.sub * 0.065 * inten;
+        const rxBase = cardRx * pulseK;
+        const ryBase = cardRy * pulseK;
+        const baseR = Math.max(rxBase, ryBase);
+        const spokes = 68;
+        const rotBase = timeSec * (0.14 * vibeMeta.motion);
+        const haloGlow = bgCtx.createRadialGradient(cxPx, cyPx, baseR * 0.62, cxPx, cyPx, baseR * (1.85 + vibeState.beat * 0.55));
+        haloGlow.addColorStop(0, `rgba(${r1},${g1},${b1},${clamp((0.24 + vibeState.beat * 0.3) * inten, 0, 0.58).toFixed(3)})`);
+        haloGlow.addColorStop(0.55, `rgba(${r2},${g2},${b2},${clamp((0.12 + vibeState.high * 0.22) * inten, 0, 0.4).toFixed(3)})`);
+        haloGlow.addColorStop(1, "rgba(0,0,0,0)");
+        bgCtx.fillStyle = haloGlow;
+        bgCtx.beginPath();
+        bgCtx.arc(cxPx, cyPx, baseR * (1.85 + vibeState.beat * 0.55), 0, Math.PI * 2);
+        bgCtx.fill();
+        bgCtx.lineCap = "round";
+        for (let i = 0; i < spokes; i++) {
+          const halfIdx = i < spokes / 2 ? i : spokes - 1 - i;
+          let amp = 0;
+          if (freq && freq.length >= 32) {
+            const bin = Math.min(freq.length - 1, 1 + Math.floor(halfIdx / (spokes / 2) * Math.min(54, freq.length - 2)));
+            amp = Math.pow(freq[bin] / 255, 1.45);
+          } else {
+            amp = Math.pow(0.25 + 0.45 * vibeState.energy + 0.3 * Math.sin(halfIdx * 0.45 - timeSec * 5), 1.4);
+          }
+          const len = (7 + amp * (46 + vibeState.drop * 34) * inten) * (W < 1e3 ? 0.8 : 1);
+          const ang = i / spokes * Math.PI * 2 + rotBase;
+          const cos = Math.cos(ang), sin = Math.sin(ang);
+          const mix = halfIdx / (spokes / 2);
+          const rr = Math.round(r1 + (r2 - r1) * mix);
+          const gg = Math.round(g1 + (g2 - g1) * mix);
+          const bb = Math.round(b1 + (b2 - b1) * mix);
+          const al = clamp(0.2 + amp * 0.74, 0.16, 0.9);
+          bgCtx.strokeStyle = `rgba(${rr},${gg},${bb},${al.toFixed(3)})`;
+          bgCtx.lineWidth = 1.8 + amp * 2.2;
+          const x0 = cxPx + cos * rxBase;
+          const y0 = cyPx + sin * ryBase;
+          bgCtx.beginPath();
+          bgCtx.moveTo(x0, y0);
+          bgCtx.lineTo(x0 + cos * len, y0 + sin * len);
+          bgCtx.stroke();
+        }
+        for (let i = rings.length - 1; i >= 0; i--) {
+          const rg = rings[i];
+          rg.life -= dt * rg.speed;
+          if (rg.life <= 0) {
+            rings.splice(i, 1);
+            continue;
+          }
+          const prog = 1 - rg.life;
+          const curR = rg.r + (rg.maxR - rg.r) * (1 - Math.pow(1 - prog, 2.6));
+          const al = clamp(rg.life * rg.life * 0.72 * inten, 0, 0.82);
+          const [cr, cg, cb] = rg.color;
+          bgCtx.strokeStyle = `rgba(${cr},${cg},${cb},${(al * 0.28).toFixed(3)})`;
+          bgCtx.lineWidth = Math.max(4, rg.width * rg.life * 4.5);
+          bgCtx.beginPath();
+          bgCtx.arc(rg.x, rg.y, curR, 0, Math.PI * 2);
+          bgCtx.stroke();
+          bgCtx.strokeStyle = `rgba(255,255,255,${(al * 0.88).toFixed(3)})`;
+          bgCtx.lineWidth = Math.max(1, rg.width * rg.life * 0.75);
+          bgCtx.beginPath();
+          bgCtx.arc(rg.x, rg.y, curR, 0, Math.PI * 2);
+          bgCtx.stroke();
+        }
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.life -= dt * p.decay;
+          if (p.life <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+          const boost = 1 + vibeState.beat * 1.4;
+          p.x += p.vx * dt * boost;
+          p.y += p.vy * dt * boost;
+          const [pr, pg, pb] = p.color;
+          const al = clamp(Math.sin(p.life * Math.PI) * 0.85 * inten, 0, 0.9);
+          if (p.kind === "bokeh") {
+            const g = bgCtx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size);
+            g.addColorStop(0, `rgba(${pr},${pg},${pb},${(al * 0.34).toFixed(3)})`);
+            g.addColorStop(0.6, `rgba(${pr},${pg},${pb},${(al * 0.14).toFixed(3)})`);
+            g.addColorStop(1, "rgba(0,0,0,0)");
+            bgCtx.fillStyle = g;
+            bgCtx.beginPath();
+            bgCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            bgCtx.fill();
+          } else if (p.kind === "streak") {
+            bgCtx.strokeStyle = `rgba(${pr},${pg},${pb},${al.toFixed(3)})`;
+            bgCtx.lineWidth = p.size;
+            bgCtx.beginPath();
+            bgCtx.moveTo(p.x, p.y);
+            bgCtx.lineTo(p.x - p.vx * 0.055, p.y - p.vy * 0.055);
+            bgCtx.stroke();
+          } else if (p.kind === "shard") {
+            bgCtx.save();
+            bgCtx.translate(p.x, p.y);
+            bgCtx.rotate(p.rot + timeSec * 4);
+            bgCtx.fillStyle = `rgba(${pr},${pg},${pb},${al.toFixed(3)})`;
+            bgCtx.beginPath();
+            bgCtx.moveTo(0, -p.size);
+            bgCtx.lineTo(p.size * 0.55, 0);
+            bgCtx.lineTo(0, p.size);
+            bgCtx.lineTo(-p.size * 0.55, 0);
+            bgCtx.closePath();
+            bgCtx.fill();
+            bgCtx.restore();
+          } else {
+            bgCtx.fillStyle = `rgba(${pr},${pg},${pb},${al.toFixed(3)})`;
+            bgCtx.beginPath();
+            bgCtx.arc(p.x, p.y, p.size * (0.4 + p.life * 0.6), 0, Math.PI * 2);
+            bgCtx.fill();
+          }
+        }
+        bgCtx.restore();
+      }
+      if (canDrawFg) {
+        const hasFgWork = flares.length > 0 || bolts.length > 0 || flashAlpha > 2e-3 || vibeState.drop > 0.25 || camRgb > 0.22;
+        if (!hasFgWork) {
+          if (fgDirty) {
+            fgCtx.clearRect(0, 0, fgCanvas.width, fgCanvas.height);
+            fgDirty = false;
+          }
+        } else {
+          fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          fgCtx.clearRect(0, 0, W, H);
+          fgDirty = true;
+          fgCtx.save();
+          fgCtx.globalCompositeOperation = "screen";
+          for (let i = flares.length - 1; i >= 0; i--) {
+            const fl = flares[i];
+            fl.life -= dt * 2.2;
+            if (fl.life <= 0) {
+              flares.splice(i, 1);
+              continue;
+            }
+            const [fr, fg, fb] = fl.color;
+            const al = clamp(fl.life * fl.life * 0.55 * fl.strength, 0, 0.65);
+            const half = fl.span * (0.45 + (1 - fl.life) * 0.55);
+            const lg = fgCtx.createLinearGradient(fl.x - half, fl.y, fl.x + half, fl.y);
+            lg.addColorStop(0, "rgba(0,0,0,0)");
+            lg.addColorStop(0.35, `rgba(${fr},${fg},${fb},${(al * 0.45).toFixed(3)})`);
+            lg.addColorStop(0.5, `rgba(255,255,255,${al.toFixed(3)})`);
+            lg.addColorStop(0.65, `rgba(${fr},${fg},${fb},${(al * 0.45).toFixed(3)})`);
+            lg.addColorStop(1, "rgba(0,0,0,0)");
+            fgCtx.fillStyle = lg;
+            const h = 2.5 + fl.life * 6;
+            fgCtx.fillRect(fl.x - half, fl.y - h * 0.5, half * 2, h);
+          }
+          for (let i = bolts.length - 1; i >= 0; i--) {
+            const bt = bolts[i];
+            bt.life -= dt * 4.5;
+            if (bt.life <= 0) {
+              bolts.splice(i, 1);
+              continue;
+            }
+            const [br, bgC, bb] = bt.color;
+            fgCtx.strokeStyle = `rgba(${br},${bgC},${bb},${clamp(bt.life * 0.9, 0, 0.95).toFixed(3)})`;
+            fgCtx.lineWidth = 2.5 * bt.life;
+            fgCtx.beginPath();
+            bt.pts.forEach((pt, idx) => idx === 0 ? fgCtx.moveTo(pt.x, pt.y) : fgCtx.lineTo(pt.x, pt.y));
+            fgCtx.stroke();
+          }
+          if (vibeState.drop > 0.25 && (vibeId === "hype" || vibeId === "drift" || vibeId === "neon")) {
+            const lines = 22;
+            const dAl = clamp((vibeState.drop - 0.25) * 0.42 * inten, 0, 0.35);
+            fgCtx.strokeStyle = `rgba(${r2},${g2},${b2},${dAl.toFixed(3)})`;
+            fgCtx.lineWidth = 1.6;
+            for (let i = 0; i < lines; i++) {
+              const ang = i / lines * Math.PI * 2 + timeSec * 0.8;
+              const rIn = Math.min(W, H) * (0.42 + (i * 19 + Math.floor(timeSec * 30)) % 10 * 0.025);
+              const rOut = Math.hypot(W, H) * 0.68;
+              fgCtx.beginPath();
+              fgCtx.moveTo(cxPx + Math.cos(ang) * rIn, cyPx + Math.sin(ang) * rIn);
+              fgCtx.lineTo(cxPx + Math.cos(ang) * rOut, cyPx + Math.sin(ang) * rOut);
+              fgCtx.stroke();
+            }
+          }
+          if (camRgb > 0.38 && (vibeId === "drift" || vibeId === "hype")) {
+            const tears = 2;
+            for (let t = 0; t < tears; t++) {
+              const ty = (Math.sin(timeSec * 41 + t * 13) * 0.5 + 0.5) * H;
+              const th = 2 + t % 2 * 3;
+              fgCtx.fillStyle = t === 0 ? `rgba(255,30,90,${(camRgb * 0.22).toFixed(3)})` : `rgba(0,235,255,${(camRgb * 0.22).toFixed(3)})`;
+              fgCtx.fillRect(0, ty, W, th);
+            }
+          }
+          if (flashAlpha > 2e-3) {
+            const [fr, fg, fb] = flashColor;
+            fgCtx.fillStyle = `rgba(${fr},${fg},${fb},${clamp(flashAlpha, 0, 0.18).toFixed(3)})`;
+            fgCtx.fillRect(0, 0, W, H);
+          }
+          fgCtx.restore();
+        }
+      }
+    }
+    return {
+      bgCanvas,
+      fgCanvas,
+      syncSize,
+      setPalette,
+      triggerEvent,
+      render,
+      clear
+    };
+  }
+
   // skin/src/audio.mjs
   function createAudioController({
     V,
@@ -2831,10 +4026,13 @@
     glassRO,
     getSyncLyrics,
     getTick,
-    getTickClock
+    getTickClock,
+    getVisualStage,
+    onVibeChange
   }) {
     let capSrc = null, capStream = null, actx = null, analyser = null, aSrc = null, freq = null;
     let capFrames = -1, capStall = 0, capAudioT = 0, aTrack = null, aSilent = 0;
+    const vibeEngine = createVibeEngine();
     function hookAudio(s) {
       try {
         const at = s.getAudioTracks().filter((t) => t.readyState === "live").slice(0, 1);
@@ -2843,7 +4041,7 @@
           actx = new AudioContext();
           analyser = actx.createAnalyser();
           analyser.fftSize = 256;
-          analyser.smoothingTimeConstant = 0.6;
+          analyser.smoothingTimeConstant = 0.56;
           freq = new Uint8Array(analyser.frequencyBinCount);
         }
         if (aSrc) {
@@ -2926,8 +4124,8 @@
     };
     window.addEventListener("pointerdown", audioGesture, true);
     window.addEventListener("keydown", audioGesture, true);
-    let beat = 0, avg = 0.3, lastGlowB = "", lastLyrB = "", lastSig = "", pulseSyncN = 0, pulseId = 0;
-    let lastAcStr = "";
+    let lastGlowB = "", lastLyrB = "", lastSig = "", lastRootBeat = "", pulseSyncN = 0, pulseId = 0;
+    let lastAcStr = "", lastAc2Str = "", lastVibe = "", lastBpm = 0;
     const ring = el("div", "vt-ring");
     ring.append(el("i"));
     const spec = el("canvas", "vt-spec");
@@ -2965,8 +4163,9 @@
     const setAccentApplier = (fn) => {
       onAccentApply = fn;
     };
-    const setLastAcStr = (s) => {
+    const setLastAcStr = (s, s2) => {
       lastAcStr = s;
+      if (s2) lastAc2Str = s2;
     };
     let specW = 0, specH = 0, specGrad = null, specGradAc = "", specGradH = 0, specDirty = false;
     const syncSpecSize = () => {
@@ -2983,7 +4182,7 @@
       if (!specW || !specH) syncSpecSize();
       const w = specW, h = specH;
       if (!w || !h) return;
-      if (!analyser || !freq || !S.playing) {
+      if (!S.playing || !analyser && !SP) {
         if (specDirty) {
           sctx.clearRect(0, 0, w, h);
           specDirty = false;
@@ -2994,16 +4193,27 @@
       specDirty = true;
       const n = 64, bw = w / (n * 2), k = Math.min(2.2, cfg.glowAmount);
       const ac = lastAcStr || "255,96,170";
-      if (!specGrad || ac !== specGradAc || h !== specGradH) {
-        specGradAc = ac;
+      const ac2 = lastAc2Str || "0,224,255";
+      const gradKey = ac + "|" + ac2;
+      if (!specGrad || gradKey !== specGradAc || h !== specGradH) {
+        specGradAc = gradKey;
         specGradH = h;
         specGrad = sctx.createLinearGradient(0, h, 0, 0);
         specGrad.addColorStop(0, `rgba(${ac},.95)`);
-        specGrad.addColorStop(1, `rgba(${ac},0)`);
+        specGrad.addColorStop(0.55, `rgba(${ac2},.55)`);
+        specGrad.addColorStop(1, `rgba(${ac2},0)`);
       }
       sctx.fillStyle = specGrad;
+      const vs = vibeEngine.state;
+      const now = performance.now() * 4e-3;
       for (let i = 0; i < n; i++) {
-        const bh = Math.max(2, Math.pow(freq[i + 1] / 255, 1.6) * h * 0.8 * k);
+        let norm = 0;
+        if (analyser && freq) {
+          norm = Math.pow(freq[i + 1] / 255, 1.55);
+        } else {
+          norm = Math.pow(Math.max(0.06, (0.28 + vs.energy * 0.55) * (0.55 + 0.45 * Math.sin(i * 0.28 - now)) * (1 - i / (n * 1.25))), 1.3);
+        }
+        const bh = Math.max(2, norm * h * 0.82 * k);
         sctx.fillRect(w / 2 + i * bw + 1, h - bh, bw - 2, bh);
         sctx.fillRect(w / 2 - (i + 1) * bw + 1, h - bh, bw - 2, bh);
       }
@@ -3011,7 +4221,7 @@
     function pulseNeeded() {
       if (document.hidden || S.orig) return false;
       const fx = cfg.glow ? cfg.glowFx : "off";
-      return S.playing || fx === "respirar" || beat > 2e-3;
+      return S.playing || fx === "respirar" || vibeEngine.state.beat > 2e-3 || vibeEngine.state.drop > 5e-3;
     }
     function wakePulse() {
       if (!pulseId && pulseNeeded()) pulseId = requestAnimationFrame(pulse);
@@ -3022,22 +4232,36 @@
         pulseId = 0;
       }
     }
+    function onTrackChange(title, artist) {
+      vibeEngine.resetTrack(title, artist);
+      lastVibe = vibeEngine.state.activeVibe;
+      lastBpm = vibeEngine.state.bpm;
+      onVibeChange?.(vibeEngine.state);
+      getVisualStage?.()?.triggerEvent("track", 0.9);
+    }
     function pulse() {
       pulseId = 0;
       if (S.orig || document.hidden) return;
-      let target = 0;
-      if (analyser && S.playing) {
+      const nowMs = performance.now();
+      let liveFreq = null;
+      if (analyser && freq && S.playing) {
         analyser.getByteFrequencyData(freq);
-        let b2 = 0;
-        for (let i = 1; i < 7; i++) b2 += freq[i];
-        b2 /= 6 * 255;
-        avg += (b2 - avg) * 0.02;
-        target = Math.max(0, Math.min(1, (b2 - avg * 0.85) * 3.2));
+        let sum = 0;
+        for (let i = 0; i < 16; i++) sum += freq[i];
+        if (sum > 0) liveFreq = freq;
       }
-      beat += (target - beat) * (target > beat ? 0.5 : 0.12);
-      if (!S.playing && beat <= 2e-3) beat = 0;
+      const vs = vibeEngine.update(liveFreq, nowMs, {
+        playing: S.playing,
+        forcedVibe: cfg.vibe || "auto",
+        synthetic: SP || !liveFreq
+      });
+      if (vs.activeVibe !== lastVibe || Math.abs(vs.bpm - lastBpm) >= 4) {
+        lastVibe = vs.activeVibe;
+        lastBpm = vs.bpm;
+        onVibeChange?.(vs);
+      }
       const fx = cfg.glow ? cfg.glowFx : "off";
-      const b = fx === "fixa" || fx === "espectro" ? 0.3 : fx === "respirar" ? 0.5 + 0.5 * Math.sin(performance.now() / 900) : beat;
+      const b = fx === "fixa" || fx === "espectro" ? 0.3 : fx === "respirar" ? 0.5 + 0.5 * Math.sin(nowMs / 900) : fx === "palco" ? Math.min(1, vs.beat * 0.85 + vs.drop * 0.45) : vs.beat;
       if (fx !== "off" && fx !== "arco") {
         const bs = b.toFixed(3);
         if (bs !== lastGlowB) {
@@ -3045,28 +4269,29 @@
           glow.style.setProperty("--beat", bs);
         }
       }
+      const rbs = vs.beat.toFixed(3);
+      if (rbs !== lastRootBeat) {
+        lastRootBeat = rbs;
+        root.style.setProperty("--beat", rbs);
+      }
       const L = getL?.();
       if (S.lyrOn && L?.lines) {
-        const lbs = beat.toFixed(3);
-        if (lbs !== lastLyrB) {
-          lastLyrB = lbs;
-          lyrics.style.setProperty("--beat", lbs);
+        if (rbs !== lastLyrB) {
+          lastLyrB = rbs;
+          lyrics.style.setProperty("--beat", rbs);
         }
       }
+      const sig = vs.signal.toFixed(3);
+      if (sig !== lastSig) {
+        lastSig = sig;
+        lyrics.style.setProperty("--signal", sig);
+      }
+      getVisualStage?.()?.render(vs, liveFreq, nowMs);
       pulseSyncN++;
       if (MEDIDOS[S.id]?.song && !SP) {
-        if (cfg.editMode && analyser && S.playing) {
-          let energy = 0;
-          for (let i = 0; i < freq.length; i++) energy += freq[i];
-          const sig = Math.min(1, beat * 0.6 + energy / (255 * freq.length) * 0.9).toFixed(3);
-          if (sig !== lastSig) {
-            lastSig = sig;
-            lyrics.style.setProperty("--signal", sig);
-          }
-        }
         if (S.playing) getSyncLyrics?.();
       } else if (S.playing && S.lyrOn && L?.lines) {
-        if (SP ? pulseSyncN % 5 === 0 : pulseSyncN % 3 === 0) getSyncLyrics?.();
+        if (SP ? pulseSyncN % 4 === 0 : pulseSyncN % 2 === 0) getSyncLyrics?.();
       }
       if (fx === "espectro") drawSpec();
       if (++ambiN % 6 === 0) ambiSample();
@@ -3165,9 +4390,11 @@
       }
     }
     return {
+      vibeEngine,
       ensureCapture,
       wakePulse,
       stopPulse,
+      onTrackChange,
       EQ,
       eqHook,
       applyEq,
@@ -3270,15 +4497,168 @@
   }
 
   // skin/src/edit-director.mjs
-  function createEditDirector({ S, cfg, L, lyrics, lyrCol, editLayer, root, el, H, EditNLP: EditNLP2, syncLyrics }) {
+  var STAGE_WORD_FX = {
+    // Impacto / Clap / Drop
+    clap: "impact",
+    claps: "impact",
+    drop: "drop",
+    drops: "drop",
+    boom: "impact",
+    bang: "impact",
+    bass: "impact",
+    bounce: "impact",
+    jump: "impact",
+    hit: "impact",
+    slam: "impact",
+    break: "impact",
+    pop: "impact",
+    clapback: "impact",
+    bate: "impact",
+    estoura: "drop",
+    pulsa: "impact",
+    desce: "impact",
+    explodir: "drop",
+    explosao: "drop",
+    pancada: "impact",
+    grave: "impact",
+    // Fogo / Calor
+    fire: "fire",
+    burn: "fire",
+    burning: "fire",
+    flame: "fire",
+    flames: "fire",
+    hot: "fire",
+    lit: "fire",
+    blaze: "fire",
+    hell: "fire",
+    inferno: "fire",
+    fogo: "fire",
+    chama: "fire",
+    chamas: "fire",
+    quente: "fire",
+    queima: "fire",
+    brasa: "fire",
+    // Gelo / Diamante
+    ice: "ice",
+    iced: "ice",
+    icy: "ice",
+    cold: "ice",
+    freeze: "ice",
+    froze: "ice",
+    frozen: "ice",
+    diamond: "ice",
+    diamonds: "ice",
+    vvs: "ice",
+    gelo: "ice",
+    frio: "ice",
+    diamante: "ice",
+    cristal: "ice",
+    // Dinheiro / Luxo
+    million: "wealth",
+    millions: "wealth",
+    billion: "wealth",
+    milli: "wealth",
+    milly: "wealth",
+    cash: "wealth",
+    money: "wealth",
+    rich: "wealth",
+    bands: "wealth",
+    racks: "wealth",
+    gold: "wealth",
+    golden: "wealth",
+    crown: "wealth",
+    dinheiro: "wealth",
+    milhao: "wealth",
+    milhoes: "wealth",
+    bilhao: "wealth",
+    ouro: "wealth",
+    coroa: "wealth",
+    luxo: "wealth",
+    // Velocidade / Drift / Voo
+    fast: "speed",
+    speed: "speed",
+    drift: "speed",
+    race: "speed",
+    turbo: "speed",
+    nitro: "speed",
+    jet: "speed",
+    fly: "speed",
+    flying: "speed",
+    sky: "speed",
+    lambo: "speed",
+    ferrari: "speed",
+    porsche: "speed",
+    rocket: "speed",
+    correr: "speed",
+    voar: "speed",
+    velocidade: "speed",
+    foguete: "speed",
+    // Elétrico / Trovão
+    lightning: "electric",
+    thunder: "electric",
+    shock: "electric",
+    electric: "electric",
+    energy: "electric",
+    volt: "electric",
+    raio: "electric",
+    trovao: "electric",
+    choque: "electric",
+    energia: "electric",
+    relampago: "electric",
+    // Sonho / Noite / Céu
+    dream: "dream",
+    dreams: "dream",
+    moon: "dream",
+    star: "dream",
+    stars: "dream",
+    night: "dream",
+    angel: "dream",
+    heaven: "dream",
+    sonho: "dream",
+    lua: "dream",
+    estrela: "dream",
+    estrelas: "dream",
+    noite: "dream",
+    ceu: "dream",
+    anjo: "dream"
+  };
+  function stageLine(box, idx, words, { S, cfg, L, EditNLP: EditNLP2 }) {
+    const score = MEDIDOS[S.id];
+    if (!cfg.editMode || cfg.lyricStyle !== "edit" || !score?.song || !L.lines[idx]?.starts) return -1;
+    const art = TRACK_ART[score.song];
+    const part = art.sections.filter(([start]) => idx >= start).at(-1)[1];
+    const [motion, weight] = art.motions[part];
+    box.dataset.song = score.song;
+    box.dataset.motion = motion;
+    box.style.setProperty("--weight", weight);
+    return words.findIndex((w) => EditNLP2.clean(w) === art.accents[idx]);
+  }
+  function createEditDirector({
+    S,
+    cfg,
+    L,
+    lyrics,
+    lyrCol,
+    editLayer,
+    root,
+    el,
+    H,
+    EditNLP: EditNLP2,
+    syncLyrics,
+    getVisualStage,
+    getVibeEngine
+  }) {
     const logoState = /* @__PURE__ */ new Map();
     const reducedMotion = () => !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     const EditDirector = {
       line: void 0,
       cues: [],
+      stageCues: [],
       cursor: 0,
+      stageCursor: 0,
       lastT: 0,
       lastThing: 0,
+      lastStageFx: 0,
       side: 0,
       pre: /* @__PURE__ */ new Set(),
       recent: [],
@@ -3288,7 +4668,9 @@
       clear() {
         this.line = void 0;
         this.cues = [];
+        this.stageCues = [];
         this.cursor = 0;
+        this.stageCursor = 0;
         editLayer.replaceChildren();
         lyrics.querySelectorAll(".vt-edit-rain").forEach((n) => n.remove());
       },
@@ -3335,7 +4717,7 @@
       },
       drainPreload() {
         this.preTimer = 0;
-        if (!this.preQueue.length || document.hidden || !cfg.editMode) return;
+        if (!this.preQueue.length || document.hidden || !cfg.editMode || cfg.editObjects === false) return;
         const batch = this.preQueue.splice(0, 4);
         for (const u of batch) this.cachePre(u);
         if (this.preQueue.length) this.preTimer = setTimeout(() => this.drainPreload(), 140);
@@ -3346,6 +4728,7 @@
         this.preQueue = [];
         clearTimeout(this.preTimer);
         this.preTimer = 0;
+        if (cfg.editObjects === false) return;
         const queued = /* @__PURE__ */ new Set();
         const enqueue = (u) => {
           if (u && !this.pre.has(u) && !queued.has(u)) {
@@ -3369,6 +4752,15 @@
         }
         this.drainPreload();
       },
+      fireStageCue(kind, strength = 1) {
+        if (reducedMotion() || !cfg.editMode) return;
+        const now = performance.now();
+        const gap = kind === "drop" ? 1400 : 620;
+        if (now - this.lastStageFx < gap) return;
+        this.lastStageFx = now;
+        getVibeEngine?.()?.triggerCue(kind, strength);
+        getVisualStage?.()?.triggerEvent(kind, strength, "lyrics");
+      },
       syncLine(ln, idx, t) {
         if (!S.playing || document.hidden) return;
         this.preload();
@@ -3376,14 +4768,29 @@
         if (this.line !== ln || t < this.lastT - 0.3 || t - this.lastT > 1) {
           this.line = ln;
           this.cues = [];
+          this.stageCues = [];
           this.cursor = 0;
+          this.stageCursor = 0;
           const tm = ln && computeLineTiming(L.lines, idx);
           if (tm) {
             let lastCueTime = -99;
+            let lastStageTime = -99;
             const cleaned = tm.words.map((w) => EditNLP2.clean(w));
             const nlpOpts = measured ? { cleaned } : { cleaned, recent: this.recent };
+            if (tm.words.length <= 2 && ln.s.replace(/[^\p{L}\p{N}]/gu, "").length >= 2) {
+              const firstClean = cleaned[0] || "";
+              const kind = STAGE_WORD_FX[firstClean] || "impact";
+              this.stageCues.push({ time: tm.at(0), kind, strength: 1.05 });
+              lastStageTime = tm.at(0);
+            }
             for (let i = 0; i < tm.words.length; i++) {
               const time = tm.at(i);
+              const wClean = cleaned[i];
+              const stKind = STAGE_WORD_FX[wClean];
+              if (stKind && time - lastStageTime >= 0.7 && this.stageCues.length < 3) {
+                this.stageCues.push({ time, kind: stKind, strength: stKind === "drop" ? 1.15 : 0.92 });
+                lastStageTime = time;
+              }
               const th = EditNLP2.thingAt(tm.words, i, nlpOpts);
               const key = th && (th.fx || th.slug || th.icon);
               if (th && !this.cues.some((q) => q.key === key)) {
@@ -3397,6 +4804,11 @@
           }
         }
         this.lastT = t;
+        while (this.stageCursor < this.stageCues.length && this.stageCues[this.stageCursor].time <= t) {
+          const sc = this.stageCues[this.stageCursor++];
+          if (t - sc.time > 0.5) continue;
+          this.fireStageCue(sc.kind, sc.strength);
+        }
         while (this.cursor < this.cues.length && this.cues[this.cursor].time <= t) {
           const cue = this.cues[this.cursor++];
           if (t - cue.time > 0.5) continue;
@@ -3405,6 +4817,8 @@
       },
       spawnRain() {
         if (reducedMotion()) return;
+        this.fireStageCue("wealth", 1);
+        if (cfg.editObjects === false) return;
         const now = performance.now();
         if (now - (this.lastRain || 0) < 6e3) return;
         this.lastRain = now;
@@ -3426,8 +4840,9 @@
         setTimeout(() => box.remove(), 5200);
       },
       spawnThing(th) {
-        const now = performance.now();
         if (th.fx === "rain") return this.spawnRain();
+        if (cfg.editObjects === false) return;
+        const now = performance.now();
         const measured = !!MEDIDOS[S.id]?.song;
         if (!measured && now - this.lastThing < (th.brand ? 550 : 1800)) return;
         if (!th.slug && !th.icon) return;
@@ -3436,7 +4851,7 @@
           this.recent.push(th.icon);
           if (this.recent.length > 5) this.recent.shift();
         }
-        const lineBox = [...lyrCol.children].reverse().find((n) => !n.classList.contains("out"));
+        const lineBox = [...lyrCol.children].reverse().find((n) => !n.classList.contains("out") && !n.classList.contains("vt-lyr-next"));
         if (!lineBox) return;
         let row = lineBox.querySelector(".vt-edit-row");
         if (!row) {
@@ -3516,10 +4931,16 @@
       }
     };
     function setEditMode(on) {
-      if (root.classList.contains("vt-edit-on") === on) return;
-      root.classList.toggle("vt-edit-on", !!on);
-      if (!on) EditDirector.clear();
-      else EditDirector.onTrackChange(S.id, S.title);
+      const next = !!on;
+      const changed = root.classList.contains("vt-edit-on") !== next;
+      root.classList.toggle("vt-edit-on", next);
+      if (!changed) return;
+      if (!next) {
+        EditDirector.clear();
+        getVisualStage?.()?.clear();
+      } else {
+        EditDirector.onTrackChange(S.id, S.title);
+      }
       L.idx = -2;
       if (!S.playing) syncLyrics();
     }
@@ -3543,7 +4964,8 @@
     EditNLP: EditNLP2,
     getEditDirector,
     getSpTime,
-    getWakePulse
+    getWakePulse,
+    getVibeState
   }) {
     const L = { lines: null, idx: -1, forKey: "", offset: 0, intro: 0, source: "", pendingDurKey: "", durRetriedFor: "" };
     const lyrCache = createLruCache(32);
@@ -3570,6 +4992,10 @@
     }
     function showLine(idx, time) {
       for (const old of [...lyrCol.children]) {
+        if (old.classList.contains("vt-lyr-next")) {
+          old.remove();
+          continue;
+        }
         if (old.classList.contains("out")) continue;
         old.classList.add("out");
         setTimeout(() => old.remove(), 420);
@@ -3587,20 +5013,29 @@
         }
       });
       const len = ln.s.length;
-      const box = el("div", "vt-lyr-line v" + idx % 4);
+      const isHero = words.length <= 2 && len <= 16;
+      const vs = getVibeState?.();
+      const box = el("div", "vt-lyr-line v" + idx % 4 + (isHero ? " vt-hero-punch" : ""));
+      if (vs?.sectionIntensity) box.dataset.energy = vs.sectionIntensity;
+      if (isHero) box.dataset.punch = "hero";
+      const stagedAccent = stageLine(box, idx, words, { S, cfg, L, EditNLP: EditNLP2 });
       const art = TRACK_ART[MEDIDOS[S.id]?.song];
-      const accent = art?.accents ? words.findIndex((w) => EditNLP2.clean(w) === art.accents[idx]) : -1;
+      const accent = stagedAccent >= 0 ? stagedAccent : art?.accents ? words.findIndex((w) => EditNLP2.clean(w) === art.accents[idx]) : -1;
       if (accent >= 0) emph = accent;
-      box.style.fontSize = "calc(" + (len < 12 ? "6em" : len < 22 ? "4.8em" : len < 40 ? "3.8em" : len < 64 ? "3em" : "2.4em") + " * var(--lyr-k, 1))";
-      box.style.setProperty("--rot", (idx * 37 % 5 - 2) * 0.7 + "deg");
+      const baseSize = isHero ? len <= 7 ? "7.2em" : "6.1em" : len < 12 ? "5.8em" : len < 22 ? "4.8em" : len < 40 ? "3.8em" : len < 64 ? "3em" : "2.4em";
+      box.style.fontSize = "calc(" + baseSize + " * var(--lyr-k, 1))";
+      box.style.setProperty("--rot", (idx * 37 % 5 - 2) * (isHero ? 1.15 : 0.7) + "deg");
       let fxCount = 0;
       words.forEach((w, i) => {
-        const s = el("span", "vt-w" + (i === emph ? " em" : ""), w);
+        const isEm = i === emph || isHero && words.length === 1;
+        const s = el("span", "vt-w" + (isEm && words.length > 1 ? " em" : "") + (isHero ? " hero-w" : ""), w);
+        s.dataset.text = w;
         s.style.animationDelay = Math.max(0, tm.at(i) - ln.t - elapsed).toFixed(2) + "s";
         const fx = cfg.editMode && fxCount < 2 && WORD_FX[EditNLP2.clean(w)];
         if (fx) {
           fxCount++;
           const inner = el("span", "vt-fx", w);
+          inner.dataset.text = w;
           s.textContent = "";
           s.append(inner);
           s.classList.add("fx-" + fx);
@@ -3609,6 +5044,19 @@
         box.append(s, " ");
       });
       lyrCol.append(box);
+      if (cfg.nextLinePreview !== false && L.lines) {
+        let nextLn = null;
+        for (let j = idx + 1; j < L.lines.length && j <= idx + 3; j++) {
+          if (L.lines[j]?.s?.trim()) {
+            nextLn = L.lines[j];
+            break;
+          }
+        }
+        if (nextLn && nextLn.t - ln.t <= 10) {
+          const nxt = el("div", "vt-lyr-next", nextLn.s);
+          lyrCol.append(nxt);
+        }
+      }
     }
     function syncLyrics() {
       if (document.hidden || S.orig || !S.lyrOn || !L.lines || L.forKey !== S.key) return;
@@ -4225,6 +5673,7 @@
         clearTimeout(V.lyrT);
         V.lyrT = setTimeout(() => lyrics.loadLyrics(), 900);
         ui.resetQueueSig();
+        audio.onTrackChange(title, artist);
         if (cfg.editMode) edit.EditDirector.onTrackChange(id, title);
       } else if (S.dur > 0 && L.pendingDurKey === S.key && L.durRetriedFor !== S.key) {
         L.pendingDurKey = "";
@@ -4575,6 +6024,7 @@
         clearTimeout(V.lyrT);
         V.lyrT = setTimeout(() => lyrics.loadLyrics(), 900);
         ui.resetQueueSig();
+        audio.onTrackChange(title, artist);
         if (cfg.editMode) edit.EditDirector.onTrackChange(id, title);
       } else if (S.dur > 0 && L.pendingDurKey === S.key && L.durRetriedFor !== S.key) {
         L.pendingDurKey = "";
@@ -4722,31 +6172,67 @@
     audio,
     lyrics,
     edit,
+    visualStage,
     SOURCES,
     saveCfg,
     setLyr
   }) {
-    const { el, btn, root, bFull, glow, lyrics: lyrEl, toast, setClean, cleanSyncers, setHelpOpen } = ui;
-    let lastAcStr = "", lastAclStr = "";
+    const { el, btn, root, bFull, bEdit, editPill, vibePill, lyrics: lyrEl, toast, setClean, cleanSyncers, setHelpOpen } = ui;
+    let lastAcStr = "", lastAclStr = "", lastAc2Str = "", lastMono = null;
     function applyAccent() {
       let col = V.ambiOn && V.vidAc ? { ac: V.vidAc.ac.map(Math.round), acl: V.vidAc.acl.map(Math.round) } : V.autoAc;
       if (cfg.colorMode === "fixa") {
         const ac = hexRgb(cfg.color);
         col = { ac, acl: ac.map((v) => Math.round(v + (255 - v) * 0.45)) };
       }
-      if (!col) return;
-      const acStr = col.ac.join(","), aclStr = col.acl.join(",");
+      if (!col) col = { ac: [225, 225, 235], acl: [245, 245, 250] };
+      const activeVibe = audio.vibeEngine.state.activeVibe || (cfg.vibe !== "auto" ? cfg.vibe : "hype");
+      const sec = deriveSecondaryAccent(col, activeVibe);
+      const acStr = col.ac.join(",");
+      const aclStr = col.acl.join(",");
+      const ac2Str = sec.ac2.join(",");
       if (acStr !== lastAcStr) {
         lastAcStr = acStr;
-        audio.setLastAcStr(acStr);
         root.style.setProperty("--ac", acStr);
       }
       if (aclStr !== lastAclStr) {
         lastAclStr = aclStr;
         root.style.setProperty("--acl", aclStr);
       }
+      if (ac2Str !== lastAc2Str) {
+        lastAc2Str = ac2Str;
+        root.style.setProperty("--ac2", ac2Str);
+      }
+      if (sec.monochrome !== lastMono) {
+        lastMono = sec.monochrome;
+        root.classList.toggle("vt-mono", sec.monochrome);
+      }
+      audio.setLastAcStr(acStr, ac2Str);
+      visualStage?.setPalette(acStr, ac2Str, sec.monochrome);
     }
     audio.setAccentApplier(applyAccent);
+    let vibeHintEl = null;
+    function syncVibeReadout(vs) {
+      const cur = vs || audio.vibeEngine.state;
+      const activeMeta = VIBES[cur.activeVibe] || VIBES.hype;
+      const pillSpan = vibePill?.querySelector?.("span");
+      if (pillSpan) {
+        pillSpan.textContent = cfg.vibe === "auto" ? `AUTO · ${activeMeta.badge}` : activeMeta.badge;
+      }
+      vibePill?.classList?.toggle("on", !!cfg.editMode);
+      if (vibeHintEl) {
+        vibeHintEl.textContent = cfg.vibe === "auto" ? `Detectado ao vivo: ${activeMeta.label} · ~${cur.bpm} BPM` : `Vibe travada em ${activeMeta.label} · ~${cur.bpm} BPM`;
+      }
+      applyAccent();
+    }
+    function syncQuickControls() {
+      const on = !!cfg.editMode;
+      bEdit?.classList?.toggle("on", on);
+      bEdit?.setAttribute?.("aria-pressed", String(on));
+      editPill?.classList?.toggle("on", on);
+      editPill?.setAttribute?.("aria-pressed", String(on));
+      vibePill?.classList?.toggle("on", on);
+    }
     function applyCfg() {
       root.dataset.tema = cfg.theme;
       Object.assign(glass.GT, THEMES[cfg.theme] || THEMES.claro);
@@ -4756,8 +6242,11 @@
       root.style.setProperty("--lyr-k", cfg.lyricSize);
       root.style.setProperty("--bg-dim", cfg.bgDim);
       root.style.setProperty("--bg-blur", cfg.bgBlur + "px");
+      root.style.setProperty("--fx-k", cfg.fxIntensity ?? 1);
       root.classList.toggle("vt-bgblur", cfg.bgBlur > 0);
       root.classList.toggle("vt-noclock", !cfg.clock);
+      root.classList.toggle("vt-cam-on", !!(cfg.editMode && cfg.cameraFx));
+      root.classList.toggle("vt-cinema-on", !!(cfg.editMode && cfg.cinemaFx));
       if (cfg.clock) clock.tickClock(true);
       if (lyrEl.dataset.estilo !== cfg.lyricStyle) {
         lyrEl.dataset.estilo = cfg.lyricStyle;
@@ -4765,8 +6254,10 @@
         if (!S.playing) lyrics.syncLyrics();
       }
       edit.setEditMode(!!cfg.editMode);
+      if (!cfg.editMode || !cfg.stageFx) visualStage?.clear();
       root.classList.toggle("vt-autohide", !!cfg.autoHide);
-      applyAccent();
+      syncQuickControls();
+      syncVibeReadout();
       audio.applyEq();
       audio.setGlowBeatFallback();
       audio.wakePulse();
@@ -4876,8 +6367,26 @@
     bX.onclick = () => bCfg.click();
     head.prepend(bX);
     cfgScroll.append(head);
-    let s = section("Modo Edit");
-    line(s, "Modo Edit", toggle("editMode"), "Mostra a logo da marca ou o desenho do objeto embaixo da letra, na hora da palavra");
+    let s = section("Cena Viva & Edit 2.0");
+    line(s, "Modo Edit & Cena Viva (E)", toggle("editMode"), "Motor visual completo: palco 60fps, câmera Edit, drops, flares e efeitos na letra");
+    const vibeRow = line(s, "Vibe da Cena (V)", chips("vibe", [
+      ["auto", "Auto"],
+      ["hype", "Hype / Trap"],
+      ["neon", "Club / Neon"],
+      ["cinema", "Cinema"],
+      ["drift", "Phonk / Drift"],
+      ["chill", "Sonho / Chill"]
+    ], () => {
+      if (cfg.vibe !== "auto") audio.vibeEngine.state.activeVibe = cfg.vibe;
+      visualStage?.triggerEvent("impact", 0.8);
+      syncVibeReadout();
+    }), "Detecta automaticamente a energia, BPM e clima da música", true);
+    vibeHintEl = vibeRow.querySelector(".vt-cl span");
+    line(s, "Intensidade dos efeitos", slider("fxIntensity", 0.25, 1.8, 0.05, pct), "Controla a força do palco, câmera, partículas e flares");
+    line(s, "Palco Visual 60fps", toggle("stageFx"), "Halo radial na capa, lasers, aurora, túnel, partículas e ondas de choque");
+    line(s, "Câmera Edit (B)", toggle("cameraFx"), "Punch-zoom na batida, micro-shake, split cromático RGB e flash nos drops");
+    line(s, "Cinema & Granulação", toggle("cinemaFx"), "Granulação orgânica de filme e barras anamórficas reativas");
+    line(s, "Objetos 3D & Logos", toggle("editObjects"), "Logos cromadas 3D e ícones saltando embaixo da letra");
     line(s, "Esconder controles sozinho", toggle("autoHide"), "Sem mexer o mouse, somem a fila e a barra: ficam só o clipe, o relógio e os efeitos");
     const tgClean = el("button", "vt-tg");
     tgClean.setAttribute("role", "switch");
@@ -4890,10 +6399,18 @@
     cleanSyncers.push(syncClean);
     line(s, "Modo limpo (C)", tgClean, "Oculta barra, fila e botões até você sair com C ou Esc");
     s = section("Tema");
-    line(s, "Vidro", chips("theme", [["claro", "Claro"], ["cristal", "Cristal"], ["fume", "Fumê"], ["noite", "Noite"], ["aurora", "Aurora"]]), null, true);
+    line(s, "Vidro", chips("theme", [
+      ["claro", "Claro"],
+      ["cristal", "Cristal"],
+      ["fume", "Fumê"],
+      ["noite", "Noite"],
+      ["aurora", "Aurora"],
+      ["prisma", "Prisma"],
+      ["cinema", "Cinema"]
+    ]), null, true);
     line(s, "Relógio", toggle("clock"));
     s = section("Cor");
-    line(s, "Cor de destaque", chips("colorMode", [["auto", "Automática (capa ou vídeo)"], ["fixa", "Fixa"]]), "Com vídeo, a luz copia as cores da cena (ambilight); sem vídeo, usa a capa", true);
+    line(s, "Cor de destaque", chips("colorMode", [["auto", "Automática (capa ou vídeo)"], ["fixa", "Fixa"]]), "Com vídeo, a luz copia as cores da cena (ambilight); sem vídeo, usa a capa + cor secundária", true);
     const sw = el("div", "vt-sw");
     const pick = el("input");
     pick.type = "color";
@@ -4920,7 +6437,16 @@
     line(s, "Cor fixa", sw, null, true);
     s = section("Luz da borda");
     line(s, "Luz em volta da tela", toggle("glow"));
-    line(s, "Efeito", chips("glowFx", [["pulso", "Pulso na batida"], ["respirar", "Respirar"], ["fixa", "Fixa"], ["orbita", "Órbita"], ["arco", "Arco-íris"], ["espectro", "Espectro"]]), null, true);
+    line(s, "Efeito", chips("glowFx", [
+      ["palco", "Palco (2.0)"],
+      ["pulso", "Pulso na batida"],
+      ["laser", "Laser duplo"],
+      ["respirar", "Respirar"],
+      ["fixa", "Fixa"],
+      ["orbita", "Órbita"],
+      ["arco", "Arco-íris"],
+      ["espectro", "Espectro"]
+    ]), null, true);
     line(s, "Intensidade", slider("glowAmount", 0.2, 2.5, 0.05, pct));
     s = section("Fundo");
     line(s, "Vídeo ao fundo", toggle("bgVideo"), "Desligado: capa desfocada em movimento");
@@ -4937,8 +6463,22 @@
     syncLyr();
     lyrics.lyrSyncers.push(syncLyr);
     line(s, "Mostrar a letra", tgLyr, "Ajuste fino do tempo: controles abaixo ou teclas [ e ]");
-    line(s, "Estilo", chips("lyricStyle", [["edit", "Edit"], ["impacto", "Impacto"], ["cinema", "Cinema"], ["cartaz", "Cartaz"], ["editorial", "Editorial"], ["neon", "Neon"], ["karaoke", "Karaokê"], ["limpo", "Limpo"], ["maquina", "Máquina"]]), null, true);
+    line(s, "Estilo", chips("lyricStyle", [
+      ["edit", "Edit"],
+      ["clipe", "Clipe"],
+      ["chrome", "Cromo 3D"],
+      ["glitch", "Glitch"],
+      ["impacto", "Impacto"],
+      ["cinema", "Cinema"],
+      ["cartaz", "Cartaz"],
+      ["editorial", "Editorial"],
+      ["neon", "Neon"],
+      ["karaoke", "Karaokê"],
+      ["limpo", "Limpo"],
+      ["maquina", "Máquina"]
+    ]), null, true);
     line(s, "Tamanho", slider("lyricSize", 0.6, 1.6, 0.05, pct));
+    line(s, "Prévia da próxima linha", toggle("nextLinePreview"), "Mostra o próximo verso suave embaixo da linha atual");
     const lyrReloadBtn = el("button", "vt-chip", "Recarregar letra");
     lyrReloadBtn.onclick = () => {
       if (S.id) lyrics.loadLyrics({ force: true });
@@ -5052,18 +6592,52 @@
     helpBtn.onclick = () => setHelpOpen(true);
     foot.append(reset, helpBtn, el("span", "", "Vitral " + (host.version || APP_VERSION)));
     cfgScroll.append(foot);
-    return { bCfg, applyAccent, applyCfg };
+    const quickActions = {
+      toggleEdit() {
+        cfg.editMode = !cfg.editMode;
+        syncers.forEach((f) => f());
+        changed();
+        if (cfg.editMode) visualStage?.triggerEvent("impact", 0.9);
+        toast(cfg.editMode ? "Cena Viva & Edit FX ligados" : "Cena Viva & Edit FX desligados");
+      },
+      cycleVibe() {
+        if (!cfg.editMode) cfg.editMode = true;
+        const curIdx = VIBE_LIST.indexOf(cfg.vibe || "auto");
+        const next = VIBE_LIST[(curIdx + 1) % VIBE_LIST.length];
+        cfg.vibe = next;
+        if (next !== "auto") audio.vibeEngine.state.activeVibe = next;
+        syncers.forEach((f) => f());
+        changed();
+        visualStage?.triggerEvent("impact", 0.85);
+        const label = VIBES[next]?.label || next;
+        toast("Vibe da Cena: " + label);
+      },
+      toggleCamera() {
+        cfg.cameraFx = !cfg.cameraFx;
+        syncers.forEach((f) => f());
+        changed();
+        toast(cfg.cameraFx ? "Câmera Edit ligada" : "Câmera Edit desligada");
+      }
+    };
+    return { bCfg, applyAccent, applyCfg, syncVibeReadout, quickActions };
   }
 
   // skin/src/index.mjs
   (() => {
     if (window.__vitral) return;
     const host = window.vitralHost || {};
-    const V = window.__vitral = { v: 1, version: host.version || APP_VERSION };
+    const V = window.__vitral = { v: 2, version: host.version || APP_VERSION };
     const SP = location.hostname === "open.spotify.com";
     const store = createStore();
-    const cfg = Object.assign({}, CFG_DEF, store.get("cfg", {}));
+    const savedCfg = store.get("cfg", {});
+    const cfg = Object.assign({}, CFG_DEF, savedCfg);
     if (!Array.isArray(cfg.eq) || cfg.eq.length !== 10) cfg.eq = [...CFG_DEF.eq];
+    if (store.get("v2-migrated", false) !== true) {
+      if (savedCfg && savedCfg.editMode === false) cfg.editMode = true;
+      if (savedCfg && savedCfg.glowFx === "pulso") cfg.glowFx = "palco";
+      store.set("v2-migrated", true);
+      store.set("cfg", cfg);
+    }
     const S = {
       id: "",
       key: "",
@@ -5105,9 +6679,22 @@
       onAccentApplyRef
     });
     ui.icon = icon;
+    const visualStage = createVisualStage({
+      root: ui.root,
+      bg: ui.bg,
+      stage: ui.stage,
+      card: ui.card,
+      glow: ui.glow,
+      editLayer: ui.editLayer,
+      el: dom.el,
+      cfg,
+      S,
+      glassBuilds: glass.glassBuilds,
+      glassRO: glass.glassRO
+    });
     const ytmBase = createYtmDriver(dom.$, dom.$$);
     const EditNLP2 = createEditNLP({ isMeasuredTrack: () => !!MEDIDOS[S.id]?.song });
-    const refs = { lyrics: null, edit: null, audio: null, ytm: null, sp: null };
+    const refs = { lyrics: null, edit: null, audio: null, ytm: null, sp: null, settings: null };
     const audio = createAudioController({
       V,
       S,
@@ -5127,7 +6714,9 @@
       glassRO: glass.glassRO,
       getSyncLyrics: () => refs.lyrics?.syncLyrics(),
       getTick: () => refs.ytm?.tick(),
-      getTickClock: (force) => clock.tickClock(force)
+      getTickClock: (force) => clock.tickClock(force),
+      getVisualStage: () => visualStage,
+      onVibeChange: (vs) => refs.settings?.syncVibeReadout?.(vs)
     });
     refs.audio = audio;
     const goRef = { go: () => {
@@ -5151,7 +6740,8 @@
       EditNLP: EditNLP2,
       getEditDirector: () => refs.edit?.EditDirector,
       getSpTime: () => refs.sp?.spTime() ?? 0,
-      getWakePulse: () => audio.wakePulse
+      getWakePulse: () => audio.wakePulse,
+      getVibeState: () => audio.vibeEngine.state
     });
     refs.lyrics = lyricsCtrl;
     const editCtrl = createEditDirector({
@@ -5165,7 +6755,9 @@
       el: dom.el,
       H: dom.H,
       EditNLP: EditNLP2,
-      syncLyrics: lyricsCtrl.syncLyrics
+      syncLyrics: lyricsCtrl.syncLyrics,
+      getVisualStage: () => visualStage,
+      getVibeEngine: () => audio.vibeEngine
     });
     refs.edit = editCtrl;
     const ytmCtrl = createYtmController({
@@ -5196,6 +6788,7 @@
     });
     refs.sp = spCtrl;
     const bCfgRef = { btn: null };
+    const quickActionsRef = { toggleEdit: null, cycleVibe: null, toggleCamera: null };
     const actions = ui.wireUiInteractions({
       ytmDriver: refs.ytm,
       audioCtrl: audio,
@@ -5205,7 +6798,8 @@
       showLibrary: SP ? spCtrl.spLibrary : ytmCtrl.ytShowLibrary,
       doSearch: SP ? spCtrl.spSearch : ytmCtrl.ytDoSearch,
       openPage: SP ? spCtrl.spPage : ytmCtrl.ytOpenPage,
-      bCfgRef
+      bCfgRef,
+      quickActionsRef
     });
     if (SP) spCtrl.wireSpotifyControls();
     const SOURCES = {
@@ -5238,11 +6832,14 @@
       audio,
       lyrics: lyricsCtrl,
       edit: editCtrl,
+      visualStage,
       SOURCES,
       saveCfg: () => store.set("cfg", cfg),
       setLyr: actions.setLyr
     });
+    refs.settings = settings;
     bCfgRef.btn = settings.bCfg;
+    Object.assign(quickActionsRef, settings.quickActions);
     onAccentApplyRef.applyAccent = settings.applyAccent;
     clock.tickClock(true);
     setInterval(clock.tickClock, 5e3);
@@ -5270,6 +6867,8 @@
     V.EQ = audio.EQ;
     V.edit = editCtrl.EditDirector;
     V.nlp = EditNLP2;
+    V.vibe = audio.vibeEngine.state;
+    V.stage = visualStage;
     V.cleanMeta = lyricsCtrl.cleanMeta;
     V.parseLrc = lyricsCtrl.parseLrc;
     V.distributePlainLyrics = lyricsCtrl.distributePlainLyrics;

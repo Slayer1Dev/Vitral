@@ -13,6 +13,10 @@
   user-select: none; cursor: default;
   --ac: 255, 96, 170;      /* cor tirada da capa */
   --acl: 255, 190, 222;    /* versão clara, para texto */
+  --ac2: 0, 224, 255;      /* cor secundária harmônica / vibe 2.0 */
+  --beat: 0; --sub: 0; --high: 0; --drop: 0;
+  --cam-scale: 1; --cam-x: 0px; --cam-y: 0px; --cam-rot: 0deg; --cam-rgb: 0;
+  --cinema-bars: 0; --grain-op: 0; --fx-k: 1;
   --cw: clamp(190px, 27vh, 370px);
   --dock-b: 5.2vh;
 }
@@ -865,14 +869,280 @@ OTHER DEALINGS IN THE FONT SOFTWARE. */
   filter: drop-shadow(0 0 .1em rgba(255,205,65,.85)) drop-shadow(0 .03em .06em rgba(0,0,0,.6));
   animation: vt-fx-ouro 1.7s ease-in-out infinite alternate; }
 @keyframes vt-fx-ouro { from { background-position: 0 0; } to { background-position: 100% 0; } }
+/* ================= VITRAL 2.0 — CENA VIVA, CÂMERA EDIT & ESTILOS 2.0 ================= */
+
+/* Canvases do palco visual 60fps e overlays de cinema */
+.vt-stage-bg {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  z-index: 2; pointer-events: none; contain: strict;
+}
+.vt-stage-fg {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  z-index: 7; pointer-events: none; contain: strict;
+}
+
+/* Granulação orgânica de filme (0% CPU por frame) */
+.vt-film-grain {
+  position: absolute; inset: -6%; z-index: 7; pointer-events: none;
+  background-repeat: repeat; background-size: 160px 160px;
+  mix-blend-mode: overlay; opacity: var(--grain-op, 0);
+  transition: opacity .5s ease;
+  animation: vt-grain-step .32s steps(4) infinite;
+}
+#vt-root:not(.vt-playing) .vt-film-grain { animation-play-state: paused; }
+@keyframes vt-grain-step {
+  0%   { transform: translate3d(0, 0, 0); }
+  25%  { transform: translate3d(-2%, 1.5%, 0); }
+  50%  { transform: translate3d(1.5%, -2%, 0); }
+  75%  { transform: translate3d(-1.5%, -1%, 0); }
+  100% { transform: translate3d(2%, 1%, 0); }
+}
+
+/* Barras anamórficas de cinema (2.39:1 reativas à vibe e drops) */
+.vt-cinema-bar {
+  position: absolute; left: 0; right: 0; height: 4.4vh; z-index: 6; pointer-events: none;
+  background: linear-gradient(180deg, rgba(0,0,0,.92), rgba(0,0,0,.72) 78%, transparent);
+  transform: scaleY(var(--cinema-bars, 0));
+  transition: transform .55s cubic-bezier(.2, .85, .25, 1);
+  will-change: transform;
+}
+.vt-cinema-bar.top { top: 0; transform-origin: top center; }
+.vt-cinema-bar.bot {
+  bottom: 0; transform-origin: bottom center;
+  background: linear-gradient(0deg, rgba(0,0,0,.92), rgba(0,0,0,.72) 78%, transparent);
+}
+
+/* Câmera Edit real: punch-zoom, micro-shake e inclinação dinâmica no fundo e no palco */
+#vt-root.vt-cam-on .vt-bg {
+  transform: translate3d(var(--cam-x, 0px), var(--cam-y, 0px), 0) scale(var(--cam-scale, 1)) rotate(var(--cam-rot, 0deg));
+  will-change: transform;
+}
+
+/* Resgate de contraste para capas monocromáticas / brancas (ex: carros brancos em estúdio) */
+#vt-root.vt-mono .vt-artbg {
+  filter: blur(58px) contrast(1.42) brightness(.44) saturate(1.1);
+}
+#vt-root.vt-mono .vt-artbg.b {
+  filter: blur(88px) contrast(1.3) brightness(.38);
+  opacity: .42;
+}
+#vt-root.vt-mono .vt-shade {
+  background:
+    radial-gradient(115% 88% at 50% 48%, rgba(var(--ac2), .10) 0%, rgba(0,0,0,.46) 58%, rgba(0,0,0,.84) 100%),
+    linear-gradient(180deg, rgba(0,0,0,.42), transparent 28%, transparent 66%, rgba(0,0,0,.64));
+}
+
+/* Novos efeitos de luz na borda: Palco 2.0 (dual-color multi-banda) e Laser duplo */
+[data-luz="palco"] .vt-glow {
+  box-shadow:
+    inset 0 0 0 1.5px rgba(var(--ac), .78),
+    inset 0 -18px calc(38px * var(--k)) calc(4px * var(--k)) rgba(var(--ac), .52),
+    inset 0 14px calc(34px * var(--k)) calc(3px * var(--k)) rgba(var(--ac2), .44),
+    inset 0 0 calc(110px * var(--k)) calc(8px * var(--k)) rgba(var(--ac), .18);
+}
+[data-luz="palco"] .vt-glow::after {
+  box-shadow:
+    inset 0 0 calc(52px * var(--k)) calc(8px * var(--k)) rgba(var(--ac2), .64),
+    inset 0 0 calc(195px * var(--k)) calc(26px * var(--k)) rgba(var(--ac), .30);
+}
+[data-luz="laser"] .vt-glow { opacity: .35; }
+[data-luz="laser"] .vt-ring {
+  display: block; animation-duration: 2.8s;
+  filter: drop-shadow(0 0 calc(10px * var(--glow-k, 1)) rgba(var(--ac2), .95)) drop-shadow(0 0 calc(28px * var(--glow-k, 1)) rgba(var(--ac), .8));
+}
+[data-luz="laser"] .vt-ring i {
+  background: conic-gradient(
+    from var(--vt-ang),
+    transparent 0 12%, rgba(var(--ac), .95) 18%, #fff 21%, rgba(var(--ac), .25) 26%, transparent 32% 62%,
+    rgba(var(--ac2), .95) 68%, #fff 71%, rgba(var(--ac2), .25) 76%, transparent 82% 100%
+  );
+}
+
+/* Novos temas de vidro: Prisma e Cinema */
+[data-tema="prisma"] .vt-glass, [data-tema="prisma"] .vt-glass.vt-smoke {
+  background: linear-gradient(142deg, rgba(var(--ac), .24) 0%, rgba(255,255,255,.08) 48%, rgba(var(--ac2), .24) 100%);
+  box-shadow:
+    0 .12em .3em rgba(0,0,0,.28), 0 1.2em 3em rgba(0,0,0,.4),
+    inset 0 0 0 .5px rgba(255,255,255,.32),
+    inset 0 1.4em 1.8em -1.5em rgba(var(--acl), .42),
+    inset 0 -1.2em 1.6em -1.4em rgba(var(--ac2), .34);
+}
+[data-tema="prisma"] .vt-glass::before {
+  background: linear-gradient(135deg, rgba(var(--acl), .98) 0%, rgba(255,255,255,.28) 32%, rgba(var(--ac2), .9) 68%, rgba(255,255,255,.85) 100%);
+}
+[data-tema="cinema"] .vt-glass, [data-tema="cinema"] .vt-glass.vt-smoke {
+  background: linear-gradient(180deg, rgba(16,16,22,.82), rgba(7,7,11,.90));
+  box-shadow:
+    0 .2em .5em rgba(0,0,0,.45), 0 1.4em 3.2em rgba(0,0,0,.62),
+    inset 0 0 0 .5px rgba(255,255,255,.16),
+    inset 0 1px 0 rgba(255,255,255,.32);
+}
+
+/* Cartão da capa reativo ao grave & pílulas rápidas (Letra / Edit FX / Vibe) */
+#vt-root.vt-edit-on.vt-playing .vt-card:not(.vt-tilting) {
+  transform: scale(calc(1 + var(--beat, 0) * .026 + var(--drop, 0) * .024));
+  box-shadow:
+    0 .12em .3em rgba(0,0,0,.32),
+    0 1.2em 3.2em rgba(0,0,0,.48),
+    0 0 calc(26px + var(--beat, 0) * 44px) rgba(var(--ac), calc(.18 + var(--beat, 0) * .28)),
+    0 0 calc(14px + var(--drop, 0) * 56px) rgba(var(--ac2), calc(.08 + var(--drop, 0) * .36)),
+    inset 0 0 0 .5px rgba(255,255,255,.28);
+}
+.vt-stage-pills {
+  display: flex; align-items: center; justify-content: center; gap: .42em; flex-wrap: wrap;
+}
+.vt-stage-pills .vt-pill { height: 2em; padding: 0 .78em; font-size: .76em; letter-spacing: .01em; }
+.vt-pill.on {
+  color: #fff;
+  background: linear-gradient(135deg, rgba(var(--ac), .52), rgba(var(--ac2), .36));
+  box-shadow:
+    0 .2em 1em rgba(var(--ac), .32),
+    inset 0 0 0 .5px rgba(255,255,255,.45),
+    inset 0 .8em 1em -.9em rgba(255,255,255,.6);
+}
+.vt-vibe-pill span { font-size: .92em; font-weight: 750; letter-spacing: .05em; }
+.vt-vibe-pill.on::after {
+  content: ""; width: .42em; height: .42em; border-radius: 50%; margin-left: .1em;
+  background: rgb(var(--ac2)); box-shadow: 0 0 8px rgb(var(--ac2));
+  animation: vt-vibe-pulse 1.2s ease-in-out infinite alternate;
+}
+#vt-root:not(.vt-playing) .vt-vibe-pill.on::after { animation-play-state: paused; opacity: .5; }
+@keyframes vt-vibe-pulse { from { opacity: .45; transform: scale(.82); } to { opacity: 1; transform: scale(1.15); } }
+.vt-bedit.on { color: rgb(var(--ac2)); filter: drop-shadow(0 0 6px rgba(var(--ac2), .75)); }
+.vt-dock-bars { margin-left: 0; margin-right: .15em; opacity: 0; transition: opacity .3s; }
+#vt-root.vt-playing .vt-dock-bars { opacity: .92; }
+
+/* Relógio de vidro sutilmente reativo ao sub-grave */
+#vt-root.vt-edit-on.vt-playing .vt-time-txt {
+  filter:
+    drop-shadow(0 .025em .04em rgba(0,0,0,.74))
+    drop-shadow(0 .006em .012em rgba(0,0,0,.88))
+    drop-shadow(0 0 calc(.06em + var(--beat, 0) * .08em) rgba(var(--ac2), calc(.32 + var(--beat, 0) * .45)));
+}
+
+/* Modo limpo / AutoHide esconde também o container de pílulas do palco */
+.vt-autohide.vt-idle:not(.vt-cfg-open):not(.vt-searching):not(.vt-help-open) .vt-stage-pills,
+#vt-root.vt-clean:not(.vt-cfg-open):not(.vt-searching):not(.vt-help-open) .vt-stage-pills {
+  opacity: 0 !important; pointer-events: none;
+}
+
+/* ================= TIPOGRAFIA CINÉTICA 2.0 ================= */
+/* Split cromático RGB dinâmico na letra quando o beat/snare/drop bate */
+#vt-root.vt-cam-on .vt-lyr-col {
+  scale: calc(1 + var(--beat, 0) * .055 + var(--drop, 0) * .04);
+}
+#vt-root.vt-cam-on .vt-lyr-line:not(.out) {
+  text-shadow:
+    calc(var(--cam-rgb, 0) * -0.048em) 0 0 rgba(255, 24, 96, calc(var(--cam-rgb, 0) * .88)),
+    calc(var(--cam-rgb, 0) * 0.048em) 0 0 rgba(0, 232, 255, calc(var(--cam-rgb, 0) * .88)),
+    0 .035em 0 rgba(0,0,0,.55),
+    0 0 .18em rgba(0,0,0,.8),
+    0 0 .55em rgba(0,0,0,.64),
+    0 0 1.25em rgba(var(--ac), .58);
+}
+
+/* Hero Punch (palavras curtas explosivas como "CLAP", "DROP", "FE!N"): impacto de clipe + eco cinético */
+#vt-root.vt-edit-on .vt-lyr-line.vt-hero-punch .vt-w {
+  position: relative;
+  animation: vt-hero-slam .52s cubic-bezier(.16, 1.35, .28, 1) both;
+}
+#vt-root.vt-edit-on .vt-lyr-line.vt-hero-punch .vt-w::before {
+  content: attr(data-text);
+  position: absolute; inset: 0; pointer-events: none; z-index: -1;
+  color: transparent;
+  -webkit-text-stroke: .022em rgba(var(--ac2), .85);
+  text-shadow: 0 0 .35em rgba(var(--ac2), .75);
+  animation: vt-hero-echo .68s cubic-bezier(.12, .8, .22, 1) both;
+}
+@keyframes vt-hero-slam {
+  0%   { opacity: 0; transform: scale(2.35) skewX(-10deg) translateZ(0); filter: blur(18px) brightness(2); }
+  45%  { opacity: 1; transform: scale(.93) skewX(3deg); filter: blur(0) brightness(1.35); }
+  72%  { transform: scale(1.05) skewX(-1deg); filter: brightness(1.08); }
+  100% { opacity: 1; transform: none; filter: none; }
+}
+@keyframes vt-hero-echo {
+  0%   { opacity: .95; transform: scale(1); filter: blur(0); }
+  100% { opacity: 0; transform: scale(1.48) translate(.04em, -.03em); filter: blur(8px); }
+}
+
+/* Prévia suave da próxima linha */
+.vt-lyr-next {
+  position: absolute; left: 0; right: 0; top: calc(50% + 5.2em);
+  font-family: "Vitral UI", sans-serif; font-size: clamp(.9rem, 1.7vh, 1.28rem);
+  font-weight: 600; letter-spacing: .015em; line-height: 1.25;
+  color: rgba(255,255,255,.52);
+  text-shadow: 0 1px 10px rgba(0,0,0,.85);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  animation: vt-next-in .45s ease-out both;
+}
+@keyframes vt-next-in { from { opacity: 0; transform: translateY(.5em); } to { opacity: 1; transform: none; } }
+
+/* Novo estilo: CLIPE (editorial de videoclipe com linha de energia) */
+[data-estilo="clipe"] .vt-lyr-line {
+  font-family: "Barlow Condensed Vitral", "Vitral Edit", sans-serif; font-weight: 800;
+  text-transform: uppercase; rotate: 0deg; line-height: .9; letter-spacing: -.015em;
+  padding-left: .22em; border-left: .07em solid rgb(var(--ac2));
+  box-shadow: -.12em 0 .4em -.08em rgba(var(--ac2), .55);
+}
+[data-estilo="clipe"] .vt-w { animation: vt-clipe-w .36s cubic-bezier(.16, 1.18, .26, 1) both; }
+[data-estilo="clipe"] .vt-w.em {
+  font-family: "Vitral Serif", Georgia, serif; text-transform: lowercase; font-size: 1.24em;
+  color: rgb(var(--ac2));
+  text-shadow: 0 0 .32em rgba(var(--ac2), .92), 0 0 .85em rgba(var(--ac), .6), 0 .03em .12em rgba(0,0,0,.7);
+}
+@keyframes vt-clipe-w {
+  0%   { opacity: 0; transform: translateX(-.45em) skewX(-12deg) scale(1.12); filter: blur(8px); }
+  100% { opacity: 1; transform: none; filter: blur(0); }
+}
+
+/* Novo estilo: CROMO 3D (tipografia metálica espelhada com reflexo animado) */
+[data-estilo="chrome"] .vt-lyr-line {
+  font-family: "Archivo Black Vitral", "Vitral Edit", sans-serif; text-transform: uppercase;
+  rotate: 0deg; line-height: .94; letter-spacing: -.025em;
+}
+[data-estilo="chrome"] .vt-w {
+  color: transparent;
+  background: linear-gradient(155deg, #ffffff 0%, #c8d2df 20%, #4b5563 38%, #f8fbff 52%, #7c8796 68%, #1e242c 84%, #eef4ff 100%) 0 0 / 220% 100%;
+  -webkit-background-clip: text; background-clip: text;
+  filter: drop-shadow(0 .045em .03em rgba(0,0,0,.82)) drop-shadow(0 0 .14em rgba(var(--ac2), .68));
+  animation: vt-w0 .46s cubic-bezier(.2, 1.2, .3, 1) both, vt-chrome-glint 2.6s ease-in-out infinite alternate;
+}
+[data-estilo="chrome"] .vt-w.em {
+  font-family: inherit; text-transform: uppercase; font-size: 1.12em;
+  background: linear-gradient(125deg, #fff 0%, rgb(var(--acl)) 32%, rgb(var(--ac2)) 65%, #fff 100%) 0 0 / 220% 100%;
+  -webkit-background-clip: text; background-clip: text;
+  filter: drop-shadow(0 .05em .04em rgba(0,0,0,.85)) drop-shadow(0 0 .25em rgba(var(--ac), .88));
+}
+@keyframes vt-chrome-glint { from { background-position: 0% 0%; } to { background-position: 100% 0%; } }
+
+/* Novo estilo: GLITCH / VHS (separação cibernética de canais RGB) */
+[data-estilo="glitch"] .vt-lyr-line {
+  font-family: "Archivo Black Vitral", "Vitral Edit", sans-serif; text-transform: uppercase;
+  rotate: 0deg; line-height: .94; letter-spacing: .01em;
+  text-shadow: -.045em 0 rgba(255, 20, 90, .92), .045em 0 rgba(0, 232, 255, .92), 0 0 .28em rgba(var(--ac), .65);
+}
+[data-estilo="glitch"] .vt-w { animation: vt-glitch-in .34s steps(5) both; }
+[data-estilo="glitch"] .vt-w.em {
+  font-family: inherit; text-transform: uppercase; font-size: 1.14em; color: rgb(var(--ac2));
+  text-shadow: -.06em -.01em rgba(255, 0, 80, .95), .06em .01em rgba(255, 255, 255, .9), 0 0 .45em rgba(var(--ac2), .85);
+}
+@keyframes vt-glitch-in {
+  0%   { opacity: 0; transform: translateX(-.28em) skewX(-24deg); clip-path: inset(38% 0 28% 0); }
+  40%  { opacity: 1; transform: translateX(.16em) skewX(14deg); clip-path: inset(8% 0 54% 0); }
+  70%  { transform: translateX(-.08em) skewX(-6deg); clip-path: inset(0 0 0 0); }
+  100% { opacity: 1; transform: none; clip-path: inset(0); }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .vt-artbg, .vt-ring, .vt-qbars i, .vt-edit-obj, .vt-edit-flare,
-  .vt-lyr-line, .vt-lyr-line.out, .vt-w, .vt-stage.vt-pop .vt-card,
+  .vt-artbg, .vt-ring, .vt-qbars i, .vt-edit-obj, .vt-edit-flare, .vt-film-grain,
+  .vt-lyr-line, .vt-lyr-line.out, .vt-w, .vt-w::before, .vt-lyr-next, .vt-stage.vt-pop .vt-card,
   .fx-fogo .vt-fx, .fx-fogo .vt-fx::before, .fx-fumaca .vt-fx, .fx-flash .vt-fx, .fx-gelo .vt-fx, .fx-choque .vt-fx, .fx-ouro .vt-fx {
     animation: none !important;
   }
   .vt-w { opacity: 1 !important; }
-  .vt-edit-rain, .vt-edit-flash, .vt-edit-ring, .vt-edit-spark { display: none; }
+  .vt-w::before, .vt-stage-bg, .vt-stage-fg, .vt-film-grain, .vt-cinema-bar,
+  .vt-edit-rain, .vt-edit-flash, .vt-edit-ring, .vt-edit-spark { display: none !important; }
+  #vt-root.vt-cam-on .vt-bg { transform: none !important; }
   .vt-flip, .vt-card, .vt-glass { transition-duration: .01s; }
   .vt-lyrics [data-song]:not(.out), .vt-lyrics [data-song] .vt-w { animation-duration: .01s; }
   @keyframes vt-edit-still { from, 80% { opacity: 1; } to { opacity: 0; } }

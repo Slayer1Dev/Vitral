@@ -2,6 +2,28 @@
 
 Todas as mudanças notáveis da versão de PC do Vitral (App Desktop Windows em Electron + Extensão MV3 para Chrome/Edge/Brave) são documentadas aqui.
 
+## [2.0.0] - 2026-12-23
+
+### Cena Viva & Edit Engine 2.0 (Maior atualização visual do Vitral)
+- **Vibe Engine DSP em tempo real (`skin/src/vibe-engine.mjs`)**: análise espectral de 5 bandas (`sub`, `bass`, `mid`, `high`, `air`), fluxo espectral, detecção real de **Kick**, **Snare/Clap** e **Drop explosivo** (build-up → clímax), estimativa dinâmica de **BPM** e classificação automática de **Vibe da Cena** (`Auto`, `Hype / Trap`, `Club / Neon`, `Cinema / Noir`, `Phonk / Drift`, `Sonho / Chill`), com modo sintético orgânico para Spotify Web.
+- **Palco Visual 60fps (`skin/src/visual-stage.mjs`)**: compositor Canvas2D em duas camadas (backdrop atmosférico + foreground Edit/Clipe) com:
+  - Spotlights volumétricos vivos e paleta dual-color (`--ac` + `--ac2`) com **resgate cinematográfico de capas monocromáticas** (capas brancas/P&B ganham contraste editorial + brilho da vibe).
+  - Assinatura visual própria por Vibe: feixes/lasers volumétricos de palco (`Club / Neon` e drops `Hype`), túnel geométrico em perspectiva (`Phonk / Drift`), fitas de aurora líquida (`Sonho / Chill`), bokeh anamórfico (`Cinema / Noir`) e partículas físicas (brasas, faíscas, cristais de gelo, speed-lines e raios elétricos).
+  - **Halo Radial de Áudio** elíptico de 68 raios abraçando simetricamente o cartão da capa no ritmo do espectro.
+  - **Ondas de choque (Shockwaves)** estilo After Effects Saber com aura + núcleo especular e **Anamorphic Horizontal Lens Flares**.
+- **Câmera Edit Real & Pós-FX de Clipe**: punch-zoom na batida, micro-roll/micro-shake nos drops, **split cromático RGB** em tempo real nos snares e palavras de impacto, **granulação orgânica de filme** (pré-renderizada em textura 128×128 sem custo de CPU) e **barras anamórficas 2.39:1** reativas.
+- **Tipografia Cinética 2.0 & Gatilhos de Palco**:
+  - Detecção automática de **Hero Punch** em linhas curtas explosivas (1–2 palavras, como `"CLAP"`, `"DROP"`, `"FE!N"`): impacto ampliado + eco cinético + shockwave + lens flare.
+  - Prévia suave da próxima linha (`nextLinePreview`) abaixo do verso atual.
+  - 3 novos estilos de letra: **Clipe**, **Cromo 3D** (metálico com reflexo animado) e **Glitch / VHS** (totalizando 12 estilos).
+  - Gatilhos semânticos EN/PT-BR no palco (`STAGE_WORD_FX`) para impacto, fogo, gelo/diamante, dinheiro/ouro, velocidade/drift, elétrico e sonho.
+- **Novos Temas, Luzes de Borda & Controles Rápidos**:
+  - 2 novos temas de vidro: **Prisma** (iridescente dual-accent) e **Cinema** (obsidiana de estúdio).
+  - 2 novos efeitos de luz na borda: **Palco (2.0)** (dual-color multi-banda, novo padrão) e **Laser duplo**.
+  - Pílulas rápidas sob a capa (**Letra**, **Edit FX**, **Vibe ao vivo com LED**) e botão **Edit FX** + mini barras equalizadoras vivas na barra inferior.
+  - Novos atalhos de teclado: `E` (Cena Viva & Edit FX), `V` (trocar Vibe) e `B` (Câmera Edit), documentados no modal `?`.
+  - Migração automática v1.x → v2.0 ativando Cena Viva & luz Palco na primeira abertura, com suíte expandida para 29 testes automatizados.
+
 ## [1.2.1] - 2026-12-10
 
 ### Controle pelo Nexus

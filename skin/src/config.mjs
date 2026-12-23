@@ -4,8 +4,8 @@ export const CFG_DEF = {
   colorMode: 'auto',
   color: '#ff4fa3',
   glow: true,
-  glowFx: 'pulso',
-  glowAmount: 1,
+  glowFx: 'palco',
+  glowAmount: 1.1,
   autoHide: false,
   bgVideo: true,
   bgDim: 0,
@@ -16,7 +16,14 @@ export const CFG_DEF = {
   eqPreset: 'plano',
   eq: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
   source: 'ytmusic',
-  editMode: false,
+  editMode: true,
+  vibe: 'auto',
+  fxIntensity: 1.0,
+  stageFx: true,
+  cameraFx: true,
+  cinemaFx: true,
+  editObjects: true,
+  nextLinePreview: true,
 };
 
 export const THEMES = {
@@ -25,6 +32,8 @@ export const THEMES = {
   fume: { blur: 1.5, sat: 0.9, bright: 0.92 },
   noite: { blur: 2.2, sat: 0.8, bright: 0.8 },
   aurora: { blur: 1.2, sat: 1.3, bright: 1.02 },
+  prisma: { blur: 0.95, sat: 1.45, bright: 1.08 },
+  cinema: { blur: 1.85, sat: 0.95, bright: 0.86 },
 };
 
 export const EQ_F = [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];

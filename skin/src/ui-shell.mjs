@@ -85,15 +85,31 @@ export function createUiShell({ V, S, cfg, SP, host, glass, defs, clock, dom, on
   const titleEl = el('div', 'vt-title', 'Nada tocando');
   const artistEl = el('div', 'vt-artist', 'Escolha uma música');
   card.append(art, titleEl, artistEl);
+
+  const stagePills = el('div', 'vt-stage-pills');
   const lyrPill = glass(el('button', 'vt-pill vt-smoke'), { bezel: 14, scale: 40 });
   H(lyrPill).h = icon('lyrics') + '<span>Letra</span>';
   lyrPill.setAttribute('aria-label', 'Alternar letra');
+
+  const editPill = glass(el('button', 'vt-pill vt-smoke vt-edit-pill'), { bezel: 14, scale: 40 });
+  H(editPill).h = icon('spark') + '<span>Edit FX</span>';
+  editPill.title = 'Alternar Cena Viva & Edit FX (E)';
+  editPill.setAttribute('aria-label', 'Alternar Cena Viva & Edit FX');
+  editPill.setAttribute('aria-pressed', String(!!cfg.editMode));
+
+  const vibePill = glass(el('button', 'vt-pill vt-smoke vt-vibe-pill'), { bezel: 14, scale: 40 });
+  H(vibePill).h = icon('vibe') + '<span>AUTO</span>';
+  vibePill.title = 'Trocar Vibe da Cena (V)';
+  vibePill.setAttribute('aria-label', 'Trocar Vibe da Cena');
+
   const adPill = glass(el('button', 'vt-pill vt-smoke'), { bezel: 14, scale: 40 });
   H(adPill).h = icon('next') + '<span>Pular anúncio</span>';
   adPill.style.display = 'none';
   adPill.setAttribute('aria-label', 'Pular anúncio');
   adPill.onclick = () => V.skipBtn?.click();
-  stage.append(card, lyrPill, adPill);
+
+  stagePills.append(lyrPill, editPill, vibePill);
+  stage.append(card, stagePills, adPill);
 
   const flip = el('div', 'vt-flip');
   let back = null;
@@ -104,7 +120,7 @@ export function createUiShell({ V, S, cfg, SP, host, glass, defs, clock, dom, on
     flip.setAttribute('aria-label', 'Ver créditos da faixa');
     flip.setAttribute('aria-expanded', 'false');
     flip.append(card, back);
-    stage.insertBefore(flip, lyrPill);
+    stage.insertBefore(flip, stagePills);
     back.setAttribute('aria-hidden', 'true');
   }
 
@@ -131,14 +147,18 @@ export function createUiShell({ V, S, cfg, SP, host, glass, defs, clock, dom, on
   const nowT = el('b', '', 'Nada tocando');
   const nowA = el('span', '', 'Busque algo para ouvir');
   nowTx.append(nowT, nowA);
+  const dockBars = el('span', 'vt-qbars vt-dock-bars');
+  dockBars.append(el('i'), el('i'), el('i'));
   const timeLbl = el('span', 'vt-timeLbl');
-  now.append(nowImg, nowTx, timeLbl);
+  now.append(nowImg, nowTx, dockBars, timeLbl);
   const bLike = btn('', 'heart', 'Gostei');
   bLike.setAttribute('aria-pressed', 'false');
   const bLib = btn('', 'lib', 'Biblioteca');
   const bSearch = btn('', 'search', 'Buscar (Ctrl+K)');
   const bLyr = btn('', 'lyrics', 'Letra (L)');
   bLyr.setAttribute('aria-pressed', 'false');
+  const bEdit = btn('vt-bedit', 'spark', 'Cena Viva & Edit FX (E)');
+  bEdit.setAttribute('aria-pressed', String(!!cfg.editMode));
   const vol = el('div', 'vt-vol');
   const bVol = btn('', 'vol', 'Volume (M silencia)');
   bVol.setAttribute('aria-label', 'Silenciar');
@@ -162,7 +182,7 @@ export function createUiShell({ V, S, cfg, SP, host, glass, defs, clock, dom, on
   seekBar.append(seekFill);
   const seekTip = el('span', 'vt-seek-tip');
   seek.append(seekBar, seekTip);
-  dock.append(srcBtn, bPrev, bPlay, bNext, bShuf, bRep, now, bLike, bLib, bSearch, bLyr, vol, bFull, seek);
+  dock.append(srcBtn, bPrev, bPlay, bNext, bShuf, bRep, now, bLike, bLib, bSearch, bLyr, bEdit, vol, bFull, seek);
 
   const search = glass(el('div', 'vt-search vt-smoke'), { blur: 8, scale: 70, bezel: 20 });
   H(search).h = icon('search');
@@ -216,6 +236,9 @@ export function createUiShell({ V, S, cfg, SP, host, glass, defs, clock, dom, on
     ['↑ / ↓', 'Aumentar / diminuir volume'],
     ['M', 'Silenciar / ativar som'],
     ['L', 'Mostrar / ocultar letra'],
+    ['E', 'Ligar / desligar Cena Viva & Edit FX'],
+    ['V', 'Alternar Vibe da Cena'],
+    ['B', 'Câmera Edit (punch & RGB)'],
     ['[ / ]', 'Sincronia da letra (±0,25 s)'],
     ['C', 'Modo limpo'],
     ['Ctrl+K ou /', 'Buscar música'],
@@ -543,7 +566,7 @@ export function createUiShell({ V, S, cfg, SP, host, glass, defs, clock, dom, on
 
   function wireUiInteractions({
     ytmDriver, audioCtrl, lyricsCtrl, editCtrl, spCtrl,
-    showLibrary, doSearch, openPage, bCfgRef,
+    showLibrary, doSearch, openPage, bCfgRef, quickActionsRef,
   }) {
     const { mp, bar, ytLikeRenderer } = ytmDriver;
     readQueueFn = SP ? spCtrl.spQueue : ytmDriver.ytReadQueue;
@@ -586,6 +609,9 @@ export function createUiShell({ V, S, cfg, SP, host, glass, defs, clock, dom, on
     bLyr.onclick = lyrPill.onclick = () => setLyr(!S.lyrOn);
     bLyr.classList.toggle('on', S.lyrOn); bLyr.setAttribute('aria-pressed', String(S.lyrOn));
     lyrPill.classList.toggle('on', S.lyrOn); lyrPill.setAttribute('aria-pressed', String(S.lyrOn));
+
+    bEdit.onclick = editPill.onclick = () => quickActionsRef?.toggleEdit?.();
+    vibePill.onclick = () => quickActionsRef?.cycleVibe?.();
 
     const seekFrac = (e) => { const r = seekBar.getBoundingClientRect(); return r.width ? Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) : 0; };
     const updateSeekTip = (f) => {
@@ -716,6 +742,9 @@ export function createUiShell({ V, S, cfg, SP, host, glass, defs, clock, dom, on
           lyricsCtrl.adjustLyricOffset(e.key === ']' ? 0.25 : -0.25, false);
           break;
         }
+        case 'e': case 'E': if (isEditable) return; stop(); quickActionsRef?.toggleEdit?.(); break;
+        case 'v': case 'V': if (isEditable) return; stop(); quickActionsRef?.cycleVibe?.(); break;
+        case 'b': case 'B': if (isEditable) return; stop(); quickActionsRef?.toggleCamera?.(); break;
         case 'c': case 'C': if (isEditable) return; stop(); setClean(!S.clean); break;
         case 'l': case 'L': stop(); setLyr(!S.lyrOn); break;
         case 'm': case 'M': stop(); bVol.click(); break;
@@ -732,10 +761,10 @@ export function createUiShell({ V, S, cfg, SP, host, glass, defs, clock, dom, on
 
   return {
     H, $, $$, el, btn, fmt, host,
-    root, video, glow, loginPill, queue, qList,
-    titleEl, artistEl, lyrPill, adPill, lyrics, lyrCol,
+    root, bg, stage, card, video, glow, loginPill, queue, qList,
+    titleEl, artistEl, lyrPill, editPill, vibePill, adPill, lyrics, lyrCol,
     srcBtn, bPrev, bPlay, bNext, bShuf, bRep, nowT, nowA, timeLbl,
-    bLike, bLib, bSearch, bLyr, volIn, bVol, bFull, seekFill,
+    bLike, bLib, bSearch, bLyr, bEdit, volIn, bVol, bFull, seekFill,
     editLayer,
     toast, setArt, accentFrom, setFlipped, renderQueue, resetQueueSig: () => { qSig = ''; },
     isSeeking: () => seeking, updateSeekAria, isOpen,

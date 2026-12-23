@@ -332,6 +332,7 @@ export function createYtmController({
       clearTimeout(V.lyrT);
       V.lyrT = setTimeout(() => lyrics.loadLyrics(), 900);
       ui.resetQueueSig();
+      audio.onTrackChange(title, artist);
       if (cfg.editMode) edit.EditDirector.onTrackChange(id, title);
     } else if (S.dur > 0 && L.pendingDurKey === S.key && L.durRetriedFor !== S.key) {
       L.pendingDurKey = '';

@@ -1,13 +1,16 @@
 import { EQ_F, EQ_PRE } from './config.mjs';
 import { MEDIDOS } from './catalog.mjs';
+import { createVibeEngine } from './vibe-engine.mjs';
 
 export function createAudioController({
   V, S, cfg, getL, SP, root, video, glow, lyrics, el,
   ytVideo, mp, toast, accentFrom, glassBuilds, glassRO,
-  getSyncLyrics, getTick, getTickClock,
+  getSyncLyrics, getTick, getTickClock, getVisualStage, onVibeChange,
 }) {
   let capSrc = null, capStream = null, actx = null, analyser = null, aSrc = null, freq = null;
   let capFrames = -1, capStall = 0, capAudioT = 0, aTrack = null, aSilent = 0;
+
+  const vibeEngine = createVibeEngine();
 
   function hookAudio(s) {
     try {
@@ -17,7 +20,7 @@ export function createAudioController({
         actx = new AudioContext();
         analyser = actx.createAnalyser();
         analyser.fftSize = 256;
-        analyser.smoothingTimeConstant = 0.6;
+        analyser.smoothingTimeConstant = 0.56;
         freq = new Uint8Array(analyser.frequencyBinCount);
       }
       if (aSrc) { try { aSrc.disconnect(); } catch {} }
@@ -70,8 +73,8 @@ export function createAudioController({
   window.addEventListener('pointerdown', audioGesture, true);
   window.addEventListener('keydown', audioGesture, true);
 
-  let beat = 0, avg = 0.3, lastGlowB = '', lastLyrB = '', lastSig = '', pulseSyncN = 0, pulseId = 0;
-  let lastAcStr = '';
+  let lastGlowB = '', lastLyrB = '', lastSig = '', lastRootBeat = '', pulseSyncN = 0, pulseId = 0;
+  let lastAcStr = '', lastAc2Str = '', lastVibe = '', lastBpm = 0;
 
   const ring = el('div', 'vt-ring');
   ring.append(el('i'));
@@ -107,7 +110,10 @@ export function createAudioController({
 
   let onAccentApply = null;
   const setAccentApplier = (fn) => { onAccentApply = fn; };
-  const setLastAcStr = (s) => { lastAcStr = s; };
+  const setLastAcStr = (s, s2) => {
+    lastAcStr = s;
+    if (s2) lastAc2Str = s2;
+  };
 
   let specW = 0, specH = 0, specGrad = null, specGradAc = '', specGradH = 0, specDirty = false;
   const syncSpecSize = () => {
@@ -121,7 +127,7 @@ export function createAudioController({
     if (!specW || !specH) syncSpecSize();
     const w = specW, h = specH;
     if (!w || !h) return;
-    if (!analyser || !freq || !S.playing) {
+    if (!S.playing || (!analyser && !SP)) {
       if (specDirty) { sctx.clearRect(0, 0, w, h); specDirty = false; }
       return;
     }
@@ -129,15 +135,27 @@ export function createAudioController({
     specDirty = true;
     const n = 64, bw = w / (n * 2), k = Math.min(2.2, cfg.glowAmount);
     const ac = lastAcStr || '255,96,170';
-    if (!specGrad || ac !== specGradAc || h !== specGradH) {
-      specGradAc = ac; specGradH = h;
+    const ac2 = lastAc2Str || '0,224,255';
+    const gradKey = ac + '|' + ac2;
+    if (!specGrad || gradKey !== specGradAc || h !== specGradH) {
+      specGradAc = gradKey; specGradH = h;
       specGrad = sctx.createLinearGradient(0, h, 0, 0);
       specGrad.addColorStop(0, `rgba(${ac},.95)`);
-      specGrad.addColorStop(1, `rgba(${ac},0)`);
+      specGrad.addColorStop(0.55, `rgba(${ac2},.55)`);
+      specGrad.addColorStop(1, `rgba(${ac2},0)`);
     }
     sctx.fillStyle = specGrad;
+    const vs = vibeEngine.state;
+    const now = performance.now() * 0.004;
     for (let i = 0; i < n; i++) {
-      const bh = Math.max(2, Math.pow(freq[i + 1] / 255, 1.6) * h * 0.8 * k);
+      let norm = 0;
+      if (analyser && freq) {
+        norm = Math.pow(freq[i + 1] / 255, 1.55);
+      } else {
+        // Fallback sintético elegante no Spotify Web
+        norm = Math.pow(Math.max(0.06, (0.28 + vs.energy * 0.55) * (0.55 + 0.45 * Math.sin(i * 0.28 - now)) * (1 - i / (n * 1.25))), 1.3);
+      }
+      const bh = Math.max(2, norm * h * 0.82 * k);
       sctx.fillRect(w / 2 + i * bw + 1, h - bh, bw - 2, bh);
       sctx.fillRect(w / 2 - (i + 1) * bw + 1, h - bh, bw - 2, bh);
     }
@@ -146,7 +164,7 @@ export function createAudioController({
   function pulseNeeded() {
     if (document.hidden || S.orig) return false;
     const fx = cfg.glow ? cfg.glowFx : 'off';
-    return S.playing || fx === 'respirar' || beat > 0.002;
+    return S.playing || fx === 'respirar' || vibeEngine.state.beat > 0.002 || vibeEngine.state.drop > 0.005;
   }
 
   function wakePulse() {
@@ -157,42 +175,74 @@ export function createAudioController({
     if (pulseId) { cancelAnimationFrame(pulseId); pulseId = 0; }
   }
 
+  function onTrackChange(title, artist) {
+    vibeEngine.resetTrack(title, artist);
+    lastVibe = vibeEngine.state.activeVibe;
+    lastBpm = vibeEngine.state.bpm;
+    onVibeChange?.(vibeEngine.state);
+    getVisualStage?.()?.triggerEvent('track', 0.9);
+  }
+
   function pulse() {
     pulseId = 0;
     if (S.orig || document.hidden) return;
-    let target = 0;
-    if (analyser && S.playing) {
+    const nowMs = performance.now();
+    let liveFreq = null;
+    if (analyser && freq && S.playing) {
       analyser.getByteFrequencyData(freq);
-      let b = 0;
-      for (let i = 1; i < 7; i++) b += freq[i];
-      b /= 6 * 255;
-      avg += (b - avg) * 0.02;
-      target = Math.max(0, Math.min(1, (b - avg * 0.85) * 3.2));
+      let sum = 0;
+      for (let i = 0; i < 16; i++) sum += freq[i];
+      if (sum > 0) liveFreq = freq;
     }
-    beat += (target - beat) * (target > beat ? 0.5 : 0.12);
-    if (!S.playing && beat <= 0.002) beat = 0;
+
+    const vs = vibeEngine.update(liveFreq, nowMs, {
+      playing: S.playing,
+      forcedVibe: cfg.vibe || 'auto',
+      synthetic: SP || !liveFreq,
+    });
+
+    if (vs.activeVibe !== lastVibe || Math.abs(vs.bpm - lastBpm) >= 4) {
+      lastVibe = vs.activeVibe;
+      lastBpm = vs.bpm;
+      onVibeChange?.(vs);
+    }
+
     const fx = cfg.glow ? cfg.glowFx : 'off';
-    const b = fx === 'fixa' || fx === 'espectro' ? 0.3 : fx === 'respirar' ? 0.5 + 0.5 * Math.sin(performance.now() / 900) : beat;
+    const b = fx === 'fixa' || fx === 'espectro'
+      ? 0.3
+      : fx === 'respirar'
+        ? 0.5 + 0.5 * Math.sin(nowMs / 900)
+        : fx === 'palco'
+          ? Math.min(1, vs.beat * 0.85 + vs.drop * 0.45)
+          : vs.beat;
+
     if (fx !== 'off' && fx !== 'arco') {
       const bs = b.toFixed(3);
       if (bs !== lastGlowB) { lastGlowB = bs; glow.style.setProperty('--beat', bs); }
     }
+
+    const rbs = vs.beat.toFixed(3);
+    if (rbs !== lastRootBeat) {
+      lastRootBeat = rbs;
+      root.style.setProperty('--beat', rbs);
+    }
+
     const L = getL?.();
     if (S.lyrOn && L?.lines) {
-      const lbs = beat.toFixed(3);
-      if (lbs !== lastLyrB) { lastLyrB = lbs; lyrics.style.setProperty('--beat', lbs); }
+      if (rbs !== lastLyrB) { lastLyrB = rbs; lyrics.style.setProperty('--beat', rbs); }
     }
+
+    const sig = vs.signal.toFixed(3);
+    if (sig !== lastSig) { lastSig = sig; lyrics.style.setProperty('--signal', sig); }
+
+    // Renderiza o Palco Visual Cena Viva + Câmera Edit
+    getVisualStage?.()?.render(vs, liveFreq, nowMs);
+
     pulseSyncN++;
     if (MEDIDOS[S.id]?.song && !SP) {
-      if (cfg.editMode && analyser && S.playing) {
-        let energy = 0;
-        for (let i = 0; i < freq.length; i++) energy += freq[i];
-        const sig = Math.min(1, beat * .6 + energy / (255 * freq.length) * .9).toFixed(3);
-        if (sig !== lastSig) { lastSig = sig; lyrics.style.setProperty('--signal', sig); }
-      }
       if (S.playing) getSyncLyrics?.();
     } else if (S.playing && S.lyrOn && L?.lines) {
-      if (SP ? (pulseSyncN % 5 === 0) : (pulseSyncN % 3 === 0)) getSyncLyrics?.();
+      if (SP ? (pulseSyncN % 4 === 0) : (pulseSyncN % 2 === 0)) getSyncLyrics?.();
     }
     if (fx === 'espectro') drawSpec();
     if (++ambiN % 6 === 0) ambiSample();
@@ -273,9 +323,11 @@ export function createAudioController({
   }
 
   return {
+    vibeEngine,
     ensureCapture,
     wakePulse,
     stopPulse,
+    onTrackChange,
     EQ,
     eqHook,
     applyEq,

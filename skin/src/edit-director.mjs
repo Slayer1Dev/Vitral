@@ -11,6 +11,38 @@ import {
 } from './catalog.mjs';
 import { computeLineTiming } from './lyrics-core.mjs';
 
+export const STAGE_WORD_FX = {
+  // Impacto / Clap / Drop
+  clap: 'impact', claps: 'impact', drop: 'drop', drops: 'drop', boom: 'impact', bang: 'impact',
+  bass: 'impact', bounce: 'impact', jump: 'impact', hit: 'impact', slam: 'impact', break: 'impact',
+  pop: 'impact', clapback: 'impact', bate: 'impact', estoura: 'drop', pulsa: 'impact',
+  desce: 'impact', explodir: 'drop', explosao: 'drop', pancada: 'impact', grave: 'impact',
+  // Fogo / Calor
+  fire: 'fire', burn: 'fire', burning: 'fire', flame: 'fire', flames: 'fire', hot: 'fire',
+  lit: 'fire', blaze: 'fire', hell: 'fire', inferno: 'fire', fogo: 'fire', chama: 'fire',
+  chamas: 'fire', quente: 'fire', queima: 'fire', brasa: 'fire',
+  // Gelo / Diamante
+  ice: 'ice', iced: 'ice', icy: 'ice', cold: 'ice', freeze: 'ice', froze: 'ice', frozen: 'ice',
+  diamond: 'ice', diamonds: 'ice', vvs: 'ice', gelo: 'ice', frio: 'ice', diamante: 'ice', cristal: 'ice',
+  // Dinheiro / Luxo
+  million: 'wealth', millions: 'wealth', billion: 'wealth', milli: 'wealth', milly: 'wealth',
+  cash: 'wealth', money: 'wealth', rich: 'wealth', bands: 'wealth', racks: 'wealth',
+  gold: 'wealth', golden: 'wealth', crown: 'wealth', dinheiro: 'wealth', milhao: 'wealth',
+  milhoes: 'wealth', bilhao: 'wealth', ouro: 'wealth', coroa: 'wealth', luxo: 'wealth',
+  // Velocidade / Drift / Voo
+  fast: 'speed', speed: 'speed', drift: 'speed', race: 'speed', turbo: 'speed', nitro: 'speed',
+  jet: 'speed', fly: 'speed', flying: 'speed', sky: 'speed', lambo: 'speed', ferrari: 'speed',
+  porsche: 'speed', rocket: 'speed', correr: 'speed', voar: 'speed', velocidade: 'speed', foguete: 'speed',
+  // Elétrico / Trovão
+  lightning: 'electric', thunder: 'electric', shock: 'electric', electric: 'electric',
+  energy: 'electric', volt: 'electric', raio: 'electric', trovao: 'electric', choque: 'electric',
+  energia: 'electric', relampago: 'electric',
+  // Sonho / Noite / Céu
+  dream: 'dream', dreams: 'dream', moon: 'dream', star: 'dream', stars: 'dream',
+  night: 'dream', angel: 'dream', heaven: 'dream', sonho: 'dream', lua: 'dream',
+  estrela: 'dream', estrelas: 'dream', noite: 'dream', ceu: 'dream', anjo: 'dream',
+};
+
 export function stageLine(box, idx, words, { S, cfg, L, EditNLP }) {
   const score = MEDIDOS[S.id];
   if (!cfg.editMode || cfg.lyricStyle !== 'edit' || !score?.song || !L.lines[idx]?.starts) return -1;
@@ -23,16 +55,22 @@ export function stageLine(box, idx, words, { S, cfg, L, EditNLP }) {
   return words.findIndex((w) => EditNLP.clean(w) === art.accents[idx]);
 }
 
-export function createEditDirector({ S, cfg, L, lyrics, lyrCol, editLayer, root, el, H, EditNLP, syncLyrics }) {
+export function createEditDirector({
+  S, cfg, L, lyrics, lyrCol, editLayer, root, el, H, EditNLP, syncLyrics,
+  getVisualStage, getVibeEngine,
+}) {
   const logoState = new Map();
   const reducedMotion = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
   const EditDirector = {
     line: undefined,
     cues: [],
+    stageCues: [],
     cursor: 0,
+    stageCursor: 0,
     lastT: 0,
     lastThing: 0,
+    lastStageFx: 0,
     side: 0,
     pre: new Set(),
     recent: [],
@@ -43,7 +81,9 @@ export function createEditDirector({ S, cfg, L, lyrics, lyrCol, editLayer, root,
     clear() {
       this.line = undefined;
       this.cues = [];
+      this.stageCues = [];
       this.cursor = 0;
+      this.stageCursor = 0;
       editLayer.replaceChildren();
       lyrics.querySelectorAll('.vt-edit-rain').forEach((n) => n.remove());
     },
@@ -76,7 +116,7 @@ export function createEditDirector({ S, cfg, L, lyrics, lyrCol, editLayer, root,
 
     drainPreload() {
       this.preTimer = 0;
-      if (!this.preQueue.length || document.hidden || !cfg.editMode) return;
+      if (!this.preQueue.length || document.hidden || !cfg.editMode || cfg.editObjects === false) return;
       const batch = this.preQueue.splice(0, 4);
       for (const u of batch) this.cachePre(u);
       if (this.preQueue.length) this.preTimer = setTimeout(() => this.drainPreload(), 140);
@@ -88,6 +128,7 @@ export function createEditDirector({ S, cfg, L, lyrics, lyrCol, editLayer, root,
       this.preQueue = [];
       clearTimeout(this.preTimer);
       this.preTimer = 0;
+      if (cfg.editObjects === false) return;
       const queued = new Set();
       const enqueue = (u) => { if (u && !this.pre.has(u) && !queued.has(u)) { queued.add(u); this.preQueue.push(u); } };
       for (const ln of L.lines || []) {
@@ -107,6 +148,16 @@ export function createEditDirector({ S, cfg, L, lyrics, lyrCol, editLayer, root,
       this.drainPreload();
     },
 
+    fireStageCue(kind, strength = 1) {
+      if (reducedMotion() || !cfg.editMode) return;
+      const now = performance.now();
+      const gap = kind === 'drop' ? 1400 : 620;
+      if (now - this.lastStageFx < gap) return;
+      this.lastStageFx = now;
+      getVibeEngine?.()?.triggerCue(kind, strength);
+      getVisualStage?.()?.triggerEvent(kind, strength, 'lyrics');
+    },
+
     syncLine(ln, idx, t) {
       if (!S.playing || document.hidden) return;
       this.preload();
@@ -114,14 +165,32 @@ export function createEditDirector({ S, cfg, L, lyrics, lyrCol, editLayer, root,
       if (this.line !== ln || t < this.lastT - 0.3 || t - this.lastT > 1) {
         this.line = ln;
         this.cues = [];
+        this.stageCues = [];
         this.cursor = 0;
+        this.stageCursor = 0;
         const tm = ln && computeLineTiming(L.lines, idx);
         if (tm) {
           let lastCueTime = -99;
+          let lastStageTime = -99;
           const cleaned = tm.words.map((w) => EditNLP.clean(w));
           const nlpOpts = measured ? { cleaned } : { cleaned, recent: this.recent };
+
+          // Linha curta de impacto (1-2 palavras fortes como "CLAP", "DROP", "FE!N") dispara impacto real no palco!
+          if (tm.words.length <= 2 && ln.s.replace(/[^\p{L}\p{N}]/gu, '').length >= 2) {
+            const firstClean = cleaned[0] || '';
+            const kind = STAGE_WORD_FX[firstClean] || 'impact';
+            this.stageCues.push({ time: tm.at(0), kind, strength: 1.05 });
+            lastStageTime = tm.at(0);
+          }
+
           for (let i = 0; i < tm.words.length; i++) {
             const time = tm.at(i);
+            const wClean = cleaned[i];
+            const stKind = STAGE_WORD_FX[wClean];
+            if (stKind && time - lastStageTime >= 0.7 && this.stageCues.length < 3) {
+              this.stageCues.push({ time, kind: stKind, strength: stKind === 'drop' ? 1.15 : 0.92 });
+              lastStageTime = time;
+            }
             const th = EditNLP.thingAt(tm.words, i, nlpOpts);
             const key = th && (th.fx || th.slug || th.icon);
             if (th && !this.cues.some((q) => q.key === key)) {
@@ -135,6 +204,11 @@ export function createEditDirector({ S, cfg, L, lyrics, lyrCol, editLayer, root,
         }
       }
       this.lastT = t;
+      while (this.stageCursor < this.stageCues.length && this.stageCues[this.stageCursor].time <= t) {
+        const sc = this.stageCues[this.stageCursor++];
+        if (t - sc.time > 0.5) continue;
+        this.fireStageCue(sc.kind, sc.strength);
+      }
       while (this.cursor < this.cues.length && this.cues[this.cursor].time <= t) {
         const cue = this.cues[this.cursor++];
         if (t - cue.time > 0.5) continue;
@@ -144,6 +218,8 @@ export function createEditDirector({ S, cfg, L, lyrics, lyrCol, editLayer, root,
 
     spawnRain() {
       if (reducedMotion()) return;
+      this.fireStageCue('wealth', 1.0);
+      if (cfg.editObjects === false) return;
       const now = performance.now();
       if (now - (this.lastRain || 0) < 6000) return;
       this.lastRain = now;
@@ -166,8 +242,9 @@ export function createEditDirector({ S, cfg, L, lyrics, lyrCol, editLayer, root,
     },
 
     spawnThing(th) {
-      const now = performance.now();
       if (th.fx === 'rain') return this.spawnRain();
+      if (cfg.editObjects === false) return;
+      const now = performance.now();
       const measured = !!MEDIDOS[S.id]?.song;
       if (!measured && now - this.lastThing < (th.brand ? 550 : 1800)) return;
       if (!th.slug && !th.icon) return;
@@ -176,7 +253,7 @@ export function createEditDirector({ S, cfg, L, lyrics, lyrCol, editLayer, root,
         this.recent.push(th.icon);
         if (this.recent.length > 5) this.recent.shift();
       }
-      const lineBox = [...lyrCol.children].reverse().find((n) => !n.classList.contains('out'));
+      const lineBox = [...lyrCol.children].reverse().find((n) => !n.classList.contains('out') && !n.classList.contains('vt-lyr-next'));
       if (!lineBox) return;
       let row = lineBox.querySelector('.vt-edit-row');
       if (!row) { row = el('div', 'vt-edit-row'); lineBox.append(row); }
@@ -243,10 +320,16 @@ export function createEditDirector({ S, cfg, L, lyrics, lyrCol, editLayer, root,
   };
 
   function setEditMode(on) {
-    if (root.classList.contains('vt-edit-on') === on) return;
-    root.classList.toggle('vt-edit-on', !!on);
-    if (!on) EditDirector.clear();
-    else EditDirector.onTrackChange(S.id, S.title);
+    const next = !!on;
+    const changed = root.classList.contains('vt-edit-on') !== next;
+    root.classList.toggle('vt-edit-on', next);
+    if (!changed) return;
+    if (!next) {
+      EditDirector.clear();
+      getVisualStage?.()?.clear();
+    } else {
+      EditDirector.onTrackChange(S.id, S.title);
+    }
     L.idx = -2;
     if (!S.playing) syncLyrics();
   }

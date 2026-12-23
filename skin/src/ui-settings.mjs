@@ -1,24 +1,63 @@
 import { APP_VERSION } from './version.mjs';
 import { CFG_DEF, THEMES, EQ_F, EQ_PRE, hexRgb } from './config.mjs';
+import { deriveSecondaryAccent } from './glass-core.mjs';
+import { VIBES, VIBE_LIST } from './vibe-engine.mjs';
 
 export function createSettingsPanel({
-  V, S, cfg, SP, host, ui, glass, clock, audio, lyrics, edit, SOURCES, saveCfg, setLyr,
+  V, S, cfg, SP, host, ui, glass, clock, audio, lyrics, edit, visualStage, SOURCES, saveCfg, setLyr,
 }) {
-  const { el, btn, root, bFull, glow, lyrics: lyrEl, toast, setClean, cleanSyncers, setHelpOpen } = ui;
+  const { el, btn, root, bFull, bEdit, editPill, vibePill, lyrics: lyrEl, toast, setClean, cleanSyncers, setHelpOpen } = ui;
 
-  let lastAcStr = '', lastAclStr = '';
+  let lastAcStr = '', lastAclStr = '', lastAc2Str = '', lastMono = null;
   function applyAccent() {
     let col = V.ambiOn && V.vidAc ? { ac: V.vidAc.ac.map(Math.round), acl: V.vidAc.acl.map(Math.round) } : V.autoAc;
     if (cfg.colorMode === 'fixa') {
       const ac = hexRgb(cfg.color);
       col = { ac, acl: ac.map((v) => Math.round(v + (255 - v) * 0.45)) };
     }
-    if (!col) return;
-    const acStr = col.ac.join(','), aclStr = col.acl.join(',');
-    if (acStr !== lastAcStr) { lastAcStr = acStr; audio.setLastAcStr(acStr); root.style.setProperty('--ac', acStr); }
+    if (!col) col = { ac: [225, 225, 235], acl: [245, 245, 250] };
+    const activeVibe = audio.vibeEngine.state.activeVibe || (cfg.vibe !== 'auto' ? cfg.vibe : 'hype');
+    const sec = deriveSecondaryAccent(col, activeVibe);
+    const acStr = col.ac.join(',');
+    const aclStr = col.acl.join(',');
+    const ac2Str = sec.ac2.join(',');
+    if (acStr !== lastAcStr) { lastAcStr = acStr; root.style.setProperty('--ac', acStr); }
     if (aclStr !== lastAclStr) { lastAclStr = aclStr; root.style.setProperty('--acl', aclStr); }
+    if (ac2Str !== lastAc2Str) { lastAc2Str = ac2Str; root.style.setProperty('--ac2', ac2Str); }
+    if (sec.monochrome !== lastMono) {
+      lastMono = sec.monochrome;
+      root.classList.toggle('vt-mono', sec.monochrome);
+    }
+    audio.setLastAcStr(acStr, ac2Str);
+    visualStage?.setPalette(acStr, ac2Str, sec.monochrome);
   }
   audio.setAccentApplier(applyAccent);
+
+  let vibeHintEl = null;
+  function syncVibeReadout(vs) {
+    const cur = vs || audio.vibeEngine.state;
+    const activeMeta = VIBES[cur.activeVibe] || VIBES.hype;
+    const pillSpan = vibePill?.querySelector?.('span');
+    if (pillSpan) {
+      pillSpan.textContent = cfg.vibe === 'auto' ? `AUTO · ${activeMeta.badge}` : activeMeta.badge;
+    }
+    vibePill?.classList?.toggle('on', !!cfg.editMode);
+    if (vibeHintEl) {
+      vibeHintEl.textContent = cfg.vibe === 'auto'
+        ? `Detectado ao vivo: ${activeMeta.label} · ~${cur.bpm} BPM`
+        : `Vibe travada em ${activeMeta.label} · ~${cur.bpm} BPM`;
+    }
+    applyAccent();
+  }
+
+  function syncQuickControls() {
+    const on = !!cfg.editMode;
+    bEdit?.classList?.toggle('on', on);
+    bEdit?.setAttribute?.('aria-pressed', String(on));
+    editPill?.classList?.toggle('on', on);
+    editPill?.setAttribute?.('aria-pressed', String(on));
+    vibePill?.classList?.toggle('on', on);
+  }
 
   function applyCfg() {
     root.dataset.tema = cfg.theme;
@@ -29,8 +68,11 @@ export function createSettingsPanel({
     root.style.setProperty('--lyr-k', cfg.lyricSize);
     root.style.setProperty('--bg-dim', cfg.bgDim);
     root.style.setProperty('--bg-blur', cfg.bgBlur + 'px');
+    root.style.setProperty('--fx-k', cfg.fxIntensity ?? 1);
     root.classList.toggle('vt-bgblur', cfg.bgBlur > 0);
     root.classList.toggle('vt-noclock', !cfg.clock);
+    root.classList.toggle('vt-cam-on', !!(cfg.editMode && cfg.cameraFx));
+    root.classList.toggle('vt-cinema-on', !!(cfg.editMode && cfg.cinemaFx));
     if (cfg.clock) clock.tickClock(true);
     if (lyrEl.dataset.estilo !== cfg.lyricStyle) {
       lyrEl.dataset.estilo = cfg.lyricStyle;
@@ -38,8 +80,10 @@ export function createSettingsPanel({
       if (!S.playing) lyrics.syncLyrics();
     }
     edit.setEditMode(!!cfg.editMode);
+    if (!cfg.editMode || !cfg.stageFx) visualStage?.clear();
     root.classList.toggle('vt-autohide', !!cfg.autoHide);
-    applyAccent();
+    syncQuickControls();
+    syncVibeReadout();
     audio.applyEq();
     audio.setGlowBeatFallback();
     audio.wakePulse();
@@ -123,8 +167,26 @@ export function createSettingsPanel({
   head.prepend(bX);
   cfgScroll.append(head);
 
-  let s = section('Modo Edit');
-  line(s, 'Modo Edit', toggle('editMode'), 'Mostra a logo da marca ou o desenho do objeto embaixo da letra, na hora da palavra');
+  let s = section('Cena Viva & Edit 2.0');
+  line(s, 'Modo Edit & Cena Viva (E)', toggle('editMode'), 'Motor visual completo: palco 60fps, câmera Edit, drops, flares e efeitos na letra');
+  const vibeRow = line(s, 'Vibe da Cena (V)', chips('vibe', [
+    ['auto', 'Auto'],
+    ['hype', 'Hype / Trap'],
+    ['neon', 'Club / Neon'],
+    ['cinema', 'Cinema'],
+    ['drift', 'Phonk / Drift'],
+    ['chill', 'Sonho / Chill'],
+  ], () => {
+    if (cfg.vibe !== 'auto') audio.vibeEngine.state.activeVibe = cfg.vibe;
+    visualStage?.triggerEvent('impact', 0.8);
+    syncVibeReadout();
+  }), 'Detecta automaticamente a energia, BPM e clima da música', true);
+  vibeHintEl = vibeRow.querySelector('.vt-cl span');
+  line(s, 'Intensidade dos efeitos', slider('fxIntensity', 0.25, 1.8, 0.05, pct), 'Controla a força do palco, câmera, partículas e flares');
+  line(s, 'Palco Visual 60fps', toggle('stageFx'), 'Halo radial na capa, lasers, aurora, túnel, partículas e ondas de choque');
+  line(s, 'Câmera Edit (B)', toggle('cameraFx'), 'Punch-zoom na batida, micro-shake, split cromático RGB e flash nos drops');
+  line(s, 'Cinema & Granulação', toggle('cinemaFx'), 'Granulação orgânica de filme e barras anamórficas reativas');
+  line(s, 'Objetos 3D & Logos', toggle('editObjects'), 'Logos cromadas 3D e ícones saltando embaixo da letra');
   line(s, 'Esconder controles sozinho', toggle('autoHide'), 'Sem mexer o mouse, somem a fila e a barra: ficam só o clipe, o relógio e os efeitos');
   const tgClean = el('button', 'vt-tg');
   tgClean.setAttribute('role', 'switch');
@@ -135,11 +197,14 @@ export function createSettingsPanel({
   line(s, 'Modo limpo (C)', tgClean, 'Oculta barra, fila e botões até você sair com C ou Esc');
 
   s = section('Tema');
-  line(s, 'Vidro', chips('theme', [['claro', 'Claro'], ['cristal', 'Cristal'], ['fume', 'Fumê'], ['noite', 'Noite'], ['aurora', 'Aurora']]), null, true);
+  line(s, 'Vidro', chips('theme', [
+    ['claro', 'Claro'], ['cristal', 'Cristal'], ['fume', 'Fumê'], ['noite', 'Noite'],
+    ['aurora', 'Aurora'], ['prisma', 'Prisma'], ['cinema', 'Cinema'],
+  ]), null, true);
   line(s, 'Relógio', toggle('clock'));
 
   s = section('Cor');
-  line(s, 'Cor de destaque', chips('colorMode', [['auto', 'Automática (capa ou vídeo)'], ['fixa', 'Fixa']]), 'Com vídeo, a luz copia as cores da cena (ambilight); sem vídeo, usa a capa', true);
+  line(s, 'Cor de destaque', chips('colorMode', [['auto', 'Automática (capa ou vídeo)'], ['fixa', 'Fixa']]), 'Com vídeo, a luz copia as cores da cena (ambilight); sem vídeo, usa a capa + cor secundária', true);
   const sw = el('div', 'vt-sw');
   const pick = el('input');
   pick.type = 'color'; pick.value = cfg.color; pick.title = 'Escolher outra cor'; pick.setAttribute('aria-label', 'Escolher cor personalizada');
@@ -156,7 +221,10 @@ export function createSettingsPanel({
 
   s = section('Luz da borda');
   line(s, 'Luz em volta da tela', toggle('glow'));
-  line(s, 'Efeito', chips('glowFx', [['pulso', 'Pulso na batida'], ['respirar', 'Respirar'], ['fixa', 'Fixa'], ['orbita', 'Órbita'], ['arco', 'Arco-íris'], ['espectro', 'Espectro']]), null, true);
+  line(s, 'Efeito', chips('glowFx', [
+    ['palco', 'Palco (2.0)'], ['pulso', 'Pulso na batida'], ['laser', 'Laser duplo'],
+    ['respirar', 'Respirar'], ['fixa', 'Fixa'], ['orbita', 'Órbita'], ['arco', 'Arco-íris'], ['espectro', 'Espectro'],
+  ]), null, true);
   line(s, 'Intensidade', slider('glowAmount', 0.2, 2.5, 0.05, pct));
 
   s = section('Fundo');
@@ -172,8 +240,13 @@ export function createSettingsPanel({
   syncLyr();
   lyrics.lyrSyncers.push(syncLyr);
   line(s, 'Mostrar a letra', tgLyr, 'Ajuste fino do tempo: controles abaixo ou teclas [ e ]');
-  line(s, 'Estilo', chips('lyricStyle', [['edit', 'Edit'], ['impacto', 'Impacto'], ['cinema', 'Cinema'], ['cartaz', 'Cartaz'], ['editorial', 'Editorial'], ['neon', 'Neon'], ['karaoke', 'Karaokê'], ['limpo', 'Limpo'], ['maquina', 'Máquina']]), null, true);
+  line(s, 'Estilo', chips('lyricStyle', [
+    ['edit', 'Edit'], ['clipe', 'Clipe'], ['chrome', 'Cromo 3D'], ['glitch', 'Glitch'],
+    ['impacto', 'Impacto'], ['cinema', 'Cinema'], ['cartaz', 'Cartaz'], ['editorial', 'Editorial'],
+    ['neon', 'Neon'], ['karaoke', 'Karaokê'], ['limpo', 'Limpo'], ['maquina', 'Máquina'],
+  ]), null, true);
   line(s, 'Tamanho', slider('lyricSize', 0.6, 1.6, 0.05, pct));
+  line(s, 'Prévia da próxima linha', toggle('nextLinePreview'), 'Mostra o próximo verso suave embaixo da linha atual');
   const lyrReloadBtn = el('button', 'vt-chip', 'Recarregar letra');
   lyrReloadBtn.onclick = () => { if (S.id) lyrics.loadLyrics({ force: true }); };
   const lyrSourceRow = line(s, 'Fonte da letra', lyrReloadBtn, 'Nenhuma faixa tocando');
@@ -259,5 +332,33 @@ export function createSettingsPanel({
   foot.append(reset, helpBtn, el('span', '', 'Vitral ' + (host.version || APP_VERSION)));
   cfgScroll.append(foot);
 
-  return { bCfg, applyAccent, applyCfg };
+  const quickActions = {
+    toggleEdit() {
+      cfg.editMode = !cfg.editMode;
+      syncers.forEach((f) => f());
+      changed();
+      if (cfg.editMode) visualStage?.triggerEvent('impact', 0.9);
+      toast(cfg.editMode ? 'Cena Viva & Edit FX ligados' : 'Cena Viva & Edit FX desligados');
+    },
+    cycleVibe() {
+      if (!cfg.editMode) cfg.editMode = true;
+      const curIdx = VIBE_LIST.indexOf(cfg.vibe || 'auto');
+      const next = VIBE_LIST[(curIdx + 1) % VIBE_LIST.length];
+      cfg.vibe = next;
+      if (next !== 'auto') audio.vibeEngine.state.activeVibe = next;
+      syncers.forEach((f) => f());
+      changed();
+      visualStage?.triggerEvent('impact', 0.85);
+      const label = VIBES[next]?.label || next;
+      toast('Vibe da Cena: ' + label);
+    },
+    toggleCamera() {
+      cfg.cameraFx = !cfg.cameraFx;
+      syncers.forEach((f) => f());
+      changed();
+      toast(cfg.cameraFx ? 'Câmera Edit ligada' : 'Câmera Edit desligada');
+    },
+  };
+
+  return { bCfg, applyAccent, applyCfg, syncVibeReadout, quickActions };
 }

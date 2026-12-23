@@ -6,14 +6,16 @@ Player desktop **Liquid Glass** para o YouTube Music (Windows x64, Electron) e e
 
 ## Recursos
 
-- **Liquid Glass** com refração nas bordas e 5 temas: Claro, Cristal, Fumê, Noite e Aurora.
-- **Relógio de vidro refratado**, **Ambilight** dinâmico da capa/vídeo e **6 modos de luz de borda**, incluindo espectro de áudio de 64 barras no YouTube Music.
-- **Letras sincronizadas** (LRCLIB + YouTube Music, com fallback para letra estática), 9 estilos animados (Edit, Impacto, Cinema, Cartaz, Editorial, Neon, Karaokê, Limpo e Máquina) e ajuste fino de sincronia.
-- **Modo Edit 3D**: tipografia cinematográfica, análise de texto EN/PT-BR, emojis 3D, logos cromados e efeitos por palavra.
-- **Cartão 3D giratório** com os créditos da faixa.
+- **Cena Viva & Edit Engine 2.0**: motor visual em tempo real a 60fps com detecção de **Vibe** (`Auto`, `Hype / Trap`, `Club / Neon`, `Cinema / Noir`, `Phonk / Drift`, `Sonho / Chill`), análise espectral de 5 bandas, detecção de **Kick / Snare / Drop** e estimativa dinâmica de **BPM**.
+- **Palco Visual & Câmera Edit real**: halo radial elíptico abraçando a capa, ondas de choque estilo Saber, lens flares anamórficos, lasers de palco, túnel em perspectiva, fitas de aurora, partículas físicas, punch-zoom na batida, micro-shake, split cromático RGB, granulação de filme e barras anamórficas 2.39:1.
+- **Liquid Glass** com refração nas bordas e 7 temas: Claro, Cristal, Fumê, Noite, Aurora, **Prisma** e **Cinema**, com paleta dual-color e resgate cinematográfico para capas monocromáticas.
+- **Relógio de vidro refratado**, **Ambilight** dinâmico da capa/vídeo e **8 modos de luz de borda** (incluindo **Palco 2.0**, **Laser duplo** e espectro de áudio de 64 barras).
+- **Letras sincronizadas** (LRCLIB + YouTube Music, com fallback para letra estática), **12 estilos animados** (Edit, **Clipe**, **Cromo 3D**, **Glitch**, Impacto, Cinema, Cartaz, Editorial, Neon, Karaokê, Limpo e Máquina), Hero Punch com eco cinético, prévia da próxima linha e ajuste fino de sincronia.
+- **Modo Edit 3D**: análise semântica EN/PT-BR com gatilhos de palco, emojis 3D, logos cromados e efeitos por palavra.
+- **Cartão 3D giratório** com os créditos da faixa e pílulas rápidas (**Letra**, **Edit FX**, **Vibe ao vivo**).
 - **Equalizador de 10 bandas** via Web Audio (no Spotify Web fica desativado, com aviso, por causa do DRM).
-- **Modo Limpo** (`C`), guia de atalhos (`?`) e botão para alternar em 1 clique para o site original.
-- **Integração com o Windows**: bandeja do sistema, controles de mídia na prévia da barra de tarefas (Thumbar), ícone oficial e tela de recuperação offline.
+- **Modo Limpo** (`C`), atalhos rápidos (`E` Edit FX, `V` Vibe, `B` Câmera Edit, `?` guia completo) e botão para alternar em 1 clique para o site original.
+- **Integração com o Windows**: bandeja do sistema, controles de mídia na prévia da barra de tarefas (Thumbar), comando `--tocar` (Nexus), ícone oficial e tela de recuperação offline.
 
 ## Download
 
@@ -21,9 +23,9 @@ Os arquivos ficam na página de [Releases](../../releases/latest):
 
 | Arquivo | Descrição |
 | --- | --- |
-| `Vitral-Setup-1.2.0-x64.exe` | Instalador Windows x64 |
-| `Vitral-Portable-1.2.0-x64.exe` | Versão portátil Windows x64 |
-| `vitral-extensao-v1.2.0.zip` | Extensão MV3 para Chrome, Edge e Brave |
+| `Vitral-Setup-2.0.0-x64.exe` | Instalador Windows x64 |
+| `Vitral-Portable-2.0.0-x64.exe` | Versão portátil Windows x64 |
+| `vitral-extensao-v2.0.0.zip` | Extensão MV3 para Chrome, Edge e Brave |
 | `SHA256SUMS.txt` | Hashes SHA-256 dos arquivos acima |
 
 ### Aviso do Windows SmartScreen
@@ -33,18 +35,18 @@ Os executáveis **não têm assinatura digital paga (OV/EV)**. Na primeira execu
 Para conferir a integridade, compare o hash com o do `SHA256SUMS.txt`:
 
 ```powershell
-Get-FileHash .\Vitral-Setup-1.2.0-x64.exe -Algorithm SHA256
+Get-FileHash .\Vitral-Setup-2.0.0-x64.exe -Algorithm SHA256
 ```
 
 ```
-43e749675291a18849656c06c5cc24bfadd36f2881fd4810d630ea2c3d9e5dc7  Vitral-Setup-1.2.0-x64.exe
-75b56ddce8b6404d8afa0639c1067021542c49470a3509a21bc7f68573550f97  Vitral-Portable-1.2.0-x64.exe
-c7d1ce1fda0213a114db7afeb84e1a573f060a6fc111828d3b680080e97ee368  vitral-extensao-v1.2.0.zip
+9d18ff9b9b3a408ac9c914a487a5d5b08177f905d7e9b350fd3ecd4468054466  Vitral-Setup-2.0.0-x64.exe
+d6bdc6d210cf7fe69de745f1cb567efc9bb5e3be6877b9b3202430c2241178a8  Vitral-Portable-2.0.0-x64.exe
+0312e143c641de04360b873bcce328617cf2a604c775836e5970083506a54613  vitral-extensao-v2.0.0.zip
 ```
 
 ### Extensão (instalação manual)
 
-1. Baixe e extraia `vitral-extensao-v1.2.0.zip`.
+1. Baixe e extraia `vitral-extensao-v2.0.0.zip`.
 2. Abra `chrome://extensions` (ou `edge://extensions`) e ative o **Modo do desenvolvedor**.
 3. Clique em **Carregar sem compactação** e escolha a pasta extraída.
 

@@ -1,7 +1,7 @@
 {
   "name": "vitral",
-  "version": "1.2.1",
-  "description": "Player liquid glass para o YouTube Music",
+  "version": "2.0.0",
+  "description": "Player liquid glass + Cena Viva 2.0 para o YouTube Music",
   "main": "main.js",
   "scripts": {
     "start": "electron .",

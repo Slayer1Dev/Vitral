@@ -1,4 +1,5 @@
 import { MEDIDOS, WORD_SCORE, TRACK_ART, WORD_FX } from './catalog.mjs';
+import { stageLine } from './edit-director.mjs';
 import {
   createLruCache,
   cleanMeta as cleanMetaPure,
@@ -10,7 +11,7 @@ import {
 
 export function createLyricsController({
   S, cfg, root, lyrCol, el, store, toast, SP, mp, api, findDeep, txt,
-  EditNLP, getEditDirector, getSpTime, getWakePulse,
+  EditNLP, getEditDirector, getSpTime, getWakePulse, getVibeState,
 }) {
   const L = { lines: null, idx: -1, forKey: '', offset: 0, intro: 0, source: '', pendingDurKey: '', durRetriedFor: '' };
   const lyrCache = createLruCache(32);
@@ -42,6 +43,7 @@ export function createLyricsController({
 
   function showLine(idx, time) {
     for (const old of [...lyrCol.children]) {
+      if (old.classList.contains('vt-lyr-next')) { old.remove(); continue; }
       if (old.classList.contains('out')) continue;
       old.classList.add('out');
       setTimeout(() => old.remove(), 420);
@@ -56,20 +58,34 @@ export function createLyricsController({
       if (n >= best && words.length > 1) { best = n; emph = i; }
     });
     const len = ln.s.length;
-    const box = el('div', 'vt-lyr-line v' + (idx % 4));
+    const isHero = words.length <= 2 && len <= 16;
+    const vs = getVibeState?.();
+    const box = el('div', 'vt-lyr-line v' + (idx % 4) + (isHero ? ' vt-hero-punch' : ''));
+    if (vs?.sectionIntensity) box.dataset.energy = vs.sectionIntensity;
+    if (isHero) box.dataset.punch = 'hero';
+
+    const stagedAccent = stageLine(box, idx, words, { S, cfg, L, EditNLP });
     const art = TRACK_ART[MEDIDOS[S.id]?.song];
-    const accent = art?.accents ? words.findIndex((w) => EditNLP.clean(w) === art.accents[idx]) : -1;
+    const accent = stagedAccent >= 0 ? stagedAccent : (art?.accents ? words.findIndex((w) => EditNLP.clean(w) === art.accents[idx]) : -1);
     if (accent >= 0) emph = accent;
-    box.style.fontSize = 'calc(' + (len < 12 ? '6em' : len < 22 ? '4.8em' : len < 40 ? '3.8em' : len < 64 ? '3em' : '2.4em') + ' * var(--lyr-k, 1))';
-    box.style.setProperty('--rot', (((idx * 37) % 5) - 2) * 0.7 + 'deg');
+
+    const baseSize = isHero
+      ? (len <= 7 ? '7.2em' : '6.1em')
+      : (len < 12 ? '5.8em' : len < 22 ? '4.8em' : len < 40 ? '3.8em' : len < 64 ? '3em' : '2.4em');
+    box.style.fontSize = 'calc(' + baseSize + ' * var(--lyr-k, 1))';
+    box.style.setProperty('--rot', (((idx * 37) % 5) - 2) * (isHero ? 1.15 : 0.7) + 'deg');
+
     let fxCount = 0;
     words.forEach((w, i) => {
-      const s = el('span', 'vt-w' + (i === emph ? ' em' : ''), w);
+      const isEm = i === emph || (isHero && words.length === 1);
+      const s = el('span', 'vt-w' + (isEm && words.length > 1 ? ' em' : '') + (isHero ? ' hero-w' : ''), w);
+      s.dataset.text = w;
       s.style.animationDelay = Math.max(0, tm.at(i) - ln.t - elapsed).toFixed(2) + 's';
       const fx = cfg.editMode && fxCount < 2 && WORD_FX[EditNLP.clean(w)];
       if (fx) {
         fxCount++;
         const inner = el('span', 'vt-fx', w);
+        inner.dataset.text = w;
         s.textContent = '';
         s.append(inner);
         s.classList.add('fx-' + fx);
@@ -78,6 +94,18 @@ export function createLyricsController({
       box.append(s, ' ');
     });
     lyrCol.append(box);
+
+    // Prévia cinematográfica da próxima linha (estilo clipe / Apple Music / CapCut)
+    if (cfg.nextLinePreview !== false && L.lines) {
+      let nextLn = null;
+      for (let j = idx + 1; j < L.lines.length && j <= idx + 3; j++) {
+        if (L.lines[j]?.s?.trim()) { nextLn = L.lines[j]; break; }
+      }
+      if (nextLn && nextLn.t - ln.t <= 10) {
+        const nxt = el('div', 'vt-lyr-next', nextLn.s);
+        lyrCol.append(nxt);
+      }
+    }
   }
 
   function syncLyrics() {

@@ -5,6 +5,7 @@ import { MEDIDOS } from './catalog.mjs';
 import { createEditNLP } from './edit-nlp.mjs';
 import { createGlassSystem, createClockController } from './glass-dom.mjs';
 import { createDomHelpers, createUiShell } from './ui-shell.mjs';
+import { createVisualStage } from './visual-stage.mjs';
 import { createAudioController } from './audio.mjs';
 import { createEditDirector } from './edit-director.mjs';
 import { createLyricsController } from './lyrics.mjs';
@@ -12,15 +13,23 @@ import { createYtmDriver, createYtmController } from './ytm.mjs';
 import { createSpotifyController } from './spotify.mjs';
 import { createSettingsPanel } from './ui-settings.mjs';
 
-// Vitral — interface injetada em music.youtube.com e open.spotify.com (roda no contexto da página).
+// Vitral 2.0 — interface liquid glass + Cena Viva injetada em music.youtube.com e open.spotify.com.
 (() => {
   if (window.__vitral) return;
   const host = window.vitralHost || {};
-  const V = (window.__vitral = { v: 1, version: host.version || APP_VERSION });
+  const V = (window.__vitral = { v: 2, version: host.version || APP_VERSION });
   const SP = location.hostname === 'open.spotify.com';
   const store = createStore();
-  const cfg = Object.assign({}, CFG_DEF, store.get('cfg', {}));
+  const savedCfg = store.get('cfg', {});
+  const cfg = Object.assign({}, CFG_DEF, savedCfg);
   if (!Array.isArray(cfg.eq) || cfg.eq.length !== 10) cfg.eq = [...CFG_DEF.eq];
+  // Migração suave de v1.x -> v2.0: ativa Cena Viva & Edit 2.0 na primeira abertura da v2
+  if (store.get('v2-migrated', false) !== true) {
+    if (savedCfg && savedCfg.editMode === false) cfg.editMode = true;
+    if (savedCfg && savedCfg.glowFx === 'pulso') cfg.glowFx = 'palco';
+    store.set('v2-migrated', true);
+    store.set('cfg', cfg);
+  }
 
   const S = {
     id: '', key: '', title: '', artist: '', art: '',
@@ -40,10 +49,24 @@ import { createSettingsPanel } from './ui-settings.mjs';
   });
   ui.icon = icon;
 
+  const visualStage = createVisualStage({
+    root: ui.root,
+    bg: ui.bg,
+    stage: ui.stage,
+    card: ui.card,
+    glow: ui.glow,
+    editLayer: ui.editLayer,
+    el: dom.el,
+    cfg,
+    S,
+    glassBuilds: glass.glassBuilds,
+    glassRO: glass.glassRO,
+  });
+
   const ytmBase = createYtmDriver(dom.$, dom.$$);
   const EditNLP = createEditNLP({ isMeasuredTrack: () => !!MEDIDOS[S.id]?.song });
 
-  const refs = { lyrics: null, edit: null, audio: null, ytm: null, sp: null };
+  const refs = { lyrics: null, edit: null, audio: null, ytm: null, sp: null, settings: null };
 
   const audio = createAudioController({
     V, S, cfg,
@@ -56,6 +79,8 @@ import { createSettingsPanel } from './ui-settings.mjs';
     getSyncLyrics: () => refs.lyrics?.syncLyrics(),
     getTick: () => refs.ytm?.tick(),
     getTickClock: (force) => clock.tickClock(force),
+    getVisualStage: () => visualStage,
+    onVibeChange: (vs) => refs.settings?.syncVibeReadout?.(vs),
   });
   refs.audio = audio;
 
@@ -71,12 +96,15 @@ import { createSettingsPanel } from './ui-settings.mjs';
     getEditDirector: () => refs.edit?.EditDirector,
     getSpTime: () => refs.sp?.spTime() ?? 0,
     getWakePulse: () => audio.wakePulse,
+    getVibeState: () => audio.vibeEngine.state,
   });
   refs.lyrics = lyricsCtrl;
 
   const editCtrl = createEditDirector({
     S, cfg, L: lyricsCtrl.L, lyrics: ui.lyrics, lyrCol: ui.lyrCol, editLayer: ui.editLayer,
     root: ui.root, el: dom.el, H: dom.H, EditNLP, syncLyrics: lyricsCtrl.syncLyrics,
+    getVisualStage: () => visualStage,
+    getVibeEngine: () => audio.vibeEngine,
   });
   refs.edit = editCtrl;
 
@@ -91,6 +119,7 @@ import { createSettingsPanel } from './ui-settings.mjs';
   refs.sp = spCtrl;
 
   const bCfgRef = { btn: null };
+  const quickActionsRef = { toggleEdit: null, cycleVibe: null, toggleCamera: null };
   const actions = ui.wireUiInteractions({
     ytmDriver: refs.ytm,
     audioCtrl: audio,
@@ -101,6 +130,7 @@ import { createSettingsPanel } from './ui-settings.mjs';
     doSearch: SP ? spCtrl.spSearch : ytmCtrl.ytDoSearch,
     openPage: SP ? spCtrl.spPage : ytmCtrl.ytOpenPage,
     bCfgRef,
+    quickActionsRef,
   });
 
   if (SP) spCtrl.wireSpotifyControls();
@@ -118,10 +148,12 @@ import { createSettingsPanel } from './ui-settings.mjs';
   };
 
   const settings = createSettingsPanel({
-    V, S, cfg, SP, host, ui, glass, clock, audio, lyrics: lyricsCtrl, edit: editCtrl,
+    V, S, cfg, SP, host, ui, glass, clock, audio, lyrics: lyricsCtrl, edit: editCtrl, visualStage,
     SOURCES, saveCfg: () => store.set('cfg', cfg), setLyr: actions.setLyr,
   });
+  refs.settings = settings;
   bCfgRef.btn = settings.bCfg;
+  Object.assign(quickActionsRef, settings.quickActions);
   onAccentApplyRef.applyAccent = settings.applyAccent;
 
   clock.tickClock(true);
@@ -149,6 +181,8 @@ import { createSettingsPanel } from './ui-settings.mjs';
   V.EQ = audio.EQ;
   V.edit = editCtrl.EditDirector;
   V.nlp = EditNLP;
+  V.vibe = audio.vibeEngine.state;
+  V.stage = visualStage;
   V.cleanMeta = lyricsCtrl.cleanMeta;
   V.parseLrc = lyricsCtrl.parseLrc;
   V.distributePlainLyrics = lyricsCtrl.distributePlainLyrics;

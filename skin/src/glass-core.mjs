@@ -91,6 +91,46 @@ export function accentFromImageData(d, bins = Array.from({ length: 12 }, () => (
   return { ac, acl };
 }
 
+function hslToRgb(h, s, l) {
+  const c = (1 - Math.abs(2 * l - 1)) * s;
+  const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+  const m = l - c / 2;
+  let r = 0, g = 0, b = 0;
+  if (h < 60) { r = c; g = x; }
+  else if (h < 120) { r = x; g = c; }
+  else if (h < 180) { g = c; b = x; }
+  else if (h < 240) { g = x; b = c; }
+  else if (h < 300) { r = x; b = c; }
+  else { r = c; b = x; }
+  return [Math.round((r + m) * 255), Math.round((g + m) * 255), Math.round((b + m) * 255)];
+}
+
+const VIBE_MONO_ACCENT2 = {
+  hype: [255, 58, 118],
+  neon: [0, 232, 255],
+  cinema: [255, 194, 112],
+  drift: [188, 66, 255],
+  chill: [120, 215, 255],
+};
+
+// Deriva cor secundária harmônica (--ac2) e identifica capas monocromáticas (ex: branco/prata/preto).
+export function deriveSecondaryAccent(col, vibeId = 'hype') {
+  const ac = col?.ac || [225, 225, 235];
+  const r = ac[0] / 255, g = ac[1] / 255, b = ac[2] / 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), dl = mx - mn;
+  if (dl < 0.09) {
+    return {
+      ac2: [...(VIBE_MONO_ACCENT2[vibeId] || VIBE_MONO_ACCENT2.hype)],
+      monochrome: true,
+    };
+  }
+  let hue = mx === r ? ((g - b) / dl) % 6 : mx === g ? (b - r) / dl + 2 : (r - g) / dl + 4;
+  hue = (hue * 60 + 360) % 360;
+  const shift = vibeId === 'cinema' || vibeId === 'chill' ? 42 : 148;
+  const ac2 = hslToRgb((hue + shift) % 360, 0.88, 0.62);
+  return { ac2, monochrome: false };
+}
+
 export function createAccentExtractor(doc = globalThis.document) {
   let accentCanvas = null;
   let accentCtx = null;
