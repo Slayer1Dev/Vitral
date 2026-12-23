@@ -54,7 +54,11 @@ test('createVibeEngine analisa bandas, detecta kick, drop e suporta modo sintét
 test('deriveSecondaryAccent gera contraste harmônico e resgata capas monocromáticas', () => {
   const mono = deriveSecondaryAccent({ ac: [225, 225, 235], acl: [245, 245, 250] }, 'hype');
   assert.equal(mono.monochrome, true);
-  assert.deepEqual(mono.ac2, [255, 58, 118]);
+  assert.deepEqual(mono.ac2, [155, 205, 255]);
+
+  const monoDrift = deriveSecondaryAccent({ ac: [225, 225, 235], acl: [245, 245, 250] }, 'drift');
+  assert.equal(monoDrift.monochrome, true);
+  assert.deepEqual(monoDrift.ac2, [255, 58, 92]);
 
   const monoNeon = deriveSecondaryAccent({ ac: [225, 225, 235], acl: [245, 245, 250] }, 'neon');
   assert.equal(monoNeon.monochrome, true);

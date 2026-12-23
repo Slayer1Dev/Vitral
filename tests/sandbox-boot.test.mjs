@@ -213,15 +213,16 @@ test('boot sandbox YTM com Trusted Types rigoroso, ARIA completo e alternância 
   assert.ok(root.querySelectorAll('[role="dialog"]').length >= 3);
   assert.ok(root.querySelector('[role="status"]'));
 
-  // Versão no rodapé e API v2.0 (Vibe + Palco Visual + pílulas rápidas)
+  // Versão no rodapé e API v2.0 (Vibe + Palco Visual + controles na barra inferior)
   const footText = root.querySelector('.vt-cfg-foot')?.children.map((c) => c.textContent).join(' | ') || '';
   assert.ok(footText.includes(`Vitral ${pkg.version}`));
   assert.ok(V.vibe && V.stage);
   assert.ok(root.querySelector('.vt-stage-bg'));
   assert.ok(root.querySelector('.vt-stage-fg'));
-  assert.ok(root.querySelector('.vt-edit-pill'));
-  assert.ok(root.querySelector('.vt-vibe-pill'));
-  assert.ok(root.querySelector('.vt-bedit'));
+  assert.ok(root.querySelector('.vt-dock .vt-bedit'));
+  assert.ok(root.querySelector('.vt-dock .vt-dock-vibe'));
+  assert.equal(root.querySelector('.vt-stage .vt-edit-pill'), null);
+  assert.equal(root.querySelector('.vt-stage .vt-vibe-pill'), null);
 
   // Modo original via srcBtn e backPill
   root.querySelector('.vt-src').click();

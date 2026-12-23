@@ -76,6 +76,7 @@ export function createLyricsController({
     box.style.setProperty('--rot', (((idx * 37) % 5) - 2) * (isHero ? 1.15 : 0.7) + 'deg');
 
     let fxCount = 0;
+    const textWrap = el('div', 'vt-lyr-text');
     words.forEach((w, i) => {
       const isEm = i === emph || (isHero && words.length === 1);
       const s = el('span', 'vt-w' + (isEm && words.length > 1 ? ' em' : '') + (isHero ? ' hero-w' : ''), w);
@@ -91,11 +92,17 @@ export function createLyricsController({
         s.classList.add('fx-' + fx);
         inner.style.animationDelay = (parseFloat(s.style.animationDelay) + (fx === 'fumaca' ? 0.6 : 0)).toFixed(2) + 's';
       }
-      box.append(s, ' ');
+      textWrap.append(s, ' ');
     });
-    lyrCol.append(box);
+    box.append(textWrap);
 
-    // Prévia cinematográfica da próxima linha (estilo clipe / Apple Music / CapCut)
+    // Eco gigante cinematográfico atrás da letra em versos curtos explosivos ou drops
+    if (cfg.editMode && (isHero || vs?.sectionIntensity === 'drop')) {
+      const ghost = el('div', 'vt-lyr-ghost', ln.s);
+      box.prepend(ghost);
+    }
+
+    // Prévia da próxima linha em fluxo normal dentro da caixa (ZERO sobreposição com qualquer tamanho de fonte!)
     if (cfg.nextLinePreview !== false && L.lines) {
       let nextLn = null;
       for (let j = idx + 1; j < L.lines.length && j <= idx + 3; j++) {
@@ -103,9 +110,10 @@ export function createLyricsController({
       }
       if (nextLn && nextLn.t - ln.t <= 10) {
         const nxt = el('div', 'vt-lyr-next', nextLn.s);
-        lyrCol.append(nxt);
+        box.append(nxt);
       }
     }
+    lyrCol.append(box);
   }
 
   function syncLyrics() {

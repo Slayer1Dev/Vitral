@@ -2,6 +2,13 @@
 
 Todas as mudanças notáveis da versão de PC do Vitral (App Desktop Windows em Electron + Extensão MV3 para Chrome/Edge/Brave) são documentadas aqui.
 
+## [2.0.1] - 2026-12-23
+
+### Correções & Evolução Visual
+- **Correção definitiva de sobreposição na letra**: a prévia da próxima linha (`.vt-lyr-next`) agora flui em pilha vertical abaixo do verso atual (e dos objetos 3D), com respiro garantido (26 px+), borda de destaque lateral e corte elegante sem colidir com letras de múltiplas linhas ou serifas itálicas.
+- **Controles 2.0 movidos para a barra inferior**: removidas as pílulas extras debaixo do álbum (mantendo apenas o botão limpo **Letra** sob a capa); o botão **Edit FX** e o seletor compacto de **Vibe** (`HYPE` / `NEON` / `CINEMA` / `DRIFT` / `CHILL` com LED vivo) agora vivem integrados na barra inferior.
+- **Refino visual do Palco Cena Viva**: substituídos os raios circulares atrás da capa por **ecos cristalinos na silhueta exata do cartão**, **campo 3D Hyperspace Warp** em profundidade Z, **god-rays volumétricos de show**, **onda líquida dual-layer** no horizonte inferior e **resgate editorial obsidiana/platina** para capas monocromáticas (sem colorir artificialmente capas preto e branco).
+
 ## [2.0.0] - 2026-12-23
 
 ### Cena Viva & Edit Engine 2.0 (Maior atualização visual do Vitral)

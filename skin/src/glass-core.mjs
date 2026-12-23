@@ -105,15 +105,16 @@ function hslToRgb(h, s, l) {
   return [Math.round((r + m) * 255), Math.round((g + m) * 255), Math.round((b + m) * 255)];
 }
 
+// Capas monocromáticas (branco/prata/preto) mantêm estética luxuosa de estúdio (platina/gelo/aço), nunca rosa artificial!
 const VIBE_MONO_ACCENT2 = {
-  hype: [255, 58, 118],
+  hype: [155, 205, 255],
   neon: [0, 232, 255],
-  cinema: [255, 194, 112],
-  drift: [188, 66, 255],
-  chill: [120, 215, 255],
+  cinema: [248, 204, 138],
+  drift: [255, 58, 92],
+  chill: [165, 215, 255],
 };
 
-// Deriva cor secundária harmônica (--ac2) e identifica capas monocromáticas (ex: branco/prata/preto).
+// Deriva cor secundária harmônica (--ac2) e identifica capas monocromáticas.
 export function deriveSecondaryAccent(col, vibeId = 'hype') {
   const ac = col?.ac || [225, 225, 235];
   const r = ac[0] / 255, g = ac[1] / 255, b = ac[2] / 255;
@@ -126,8 +127,8 @@ export function deriveSecondaryAccent(col, vibeId = 'hype') {
   }
   let hue = mx === r ? ((g - b) / dl) % 6 : mx === g ? (b - r) / dl + 2 : (r - g) / dl + 4;
   hue = (hue * 60 + 360) % 360;
-  const shift = vibeId === 'cinema' || vibeId === 'chill' ? 42 : 148;
-  const ac2 = hslToRgb((hue + shift) % 360, 0.88, 0.62);
+  const shift = vibeId === 'cinema' || vibeId === 'chill' ? 38 : 136;
+  const ac2 = hslToRgb((hue + shift) % 360, 0.82, 0.62);
   return { ac2, monochrome: false };
 }
 

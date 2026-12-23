@@ -86,21 +86,9 @@ export function createUiShell({ V, S, cfg, SP, host, glass, defs, clock, dom, on
   const artistEl = el('div', 'vt-artist', 'Escolha uma música');
   card.append(art, titleEl, artistEl);
 
-  const stagePills = el('div', 'vt-stage-pills');
   const lyrPill = glass(el('button', 'vt-pill vt-smoke'), { bezel: 14, scale: 40 });
   H(lyrPill).h = icon('lyrics') + '<span>Letra</span>';
   lyrPill.setAttribute('aria-label', 'Alternar letra');
-
-  const editPill = glass(el('button', 'vt-pill vt-smoke vt-edit-pill'), { bezel: 14, scale: 40 });
-  H(editPill).h = icon('spark') + '<span>Edit FX</span>';
-  editPill.title = 'Alternar Cena Viva & Edit FX (E)';
-  editPill.setAttribute('aria-label', 'Alternar Cena Viva & Edit FX');
-  editPill.setAttribute('aria-pressed', String(!!cfg.editMode));
-
-  const vibePill = glass(el('button', 'vt-pill vt-smoke vt-vibe-pill'), { bezel: 14, scale: 40 });
-  H(vibePill).h = icon('vibe') + '<span>AUTO</span>';
-  vibePill.title = 'Trocar Vibe da Cena (V)';
-  vibePill.setAttribute('aria-label', 'Trocar Vibe da Cena');
 
   const adPill = glass(el('button', 'vt-pill vt-smoke'), { bezel: 14, scale: 40 });
   H(adPill).h = icon('next') + '<span>Pular anúncio</span>';
@@ -108,8 +96,7 @@ export function createUiShell({ V, S, cfg, SP, host, glass, defs, clock, dom, on
   adPill.setAttribute('aria-label', 'Pular anúncio');
   adPill.onclick = () => V.skipBtn?.click();
 
-  stagePills.append(lyrPill, editPill, vibePill);
-  stage.append(card, stagePills, adPill);
+  stage.append(card, lyrPill, adPill);
 
   const flip = el('div', 'vt-flip');
   let back = null;
@@ -120,7 +107,7 @@ export function createUiShell({ V, S, cfg, SP, host, glass, defs, clock, dom, on
     flip.setAttribute('aria-label', 'Ver créditos da faixa');
     flip.setAttribute('aria-expanded', 'false');
     flip.append(card, back);
-    stage.insertBefore(flip, stagePills);
+    stage.insertBefore(flip, lyrPill);
     back.setAttribute('aria-hidden', 'true');
   }
 
@@ -159,6 +146,10 @@ export function createUiShell({ V, S, cfg, SP, host, glass, defs, clock, dom, on
   bLyr.setAttribute('aria-pressed', 'false');
   const bEdit = btn('vt-bedit', 'spark', 'Cena Viva & Edit FX (E)');
   bEdit.setAttribute('aria-pressed', String(!!cfg.editMode));
+  const vibePill = el('button', 'vt-dock-vibe');
+  H(vibePill).h = icon('vibe') + '<span>AUTO</span>';
+  vibePill.title = 'Trocar Vibe da Cena (V)';
+  vibePill.setAttribute('aria-label', 'Trocar Vibe da Cena');
   const vol = el('div', 'vt-vol');
   const bVol = btn('', 'vol', 'Volume (M silencia)');
   bVol.setAttribute('aria-label', 'Silenciar');
@@ -182,7 +173,7 @@ export function createUiShell({ V, S, cfg, SP, host, glass, defs, clock, dom, on
   seekBar.append(seekFill);
   const seekTip = el('span', 'vt-seek-tip');
   seek.append(seekBar, seekTip);
-  dock.append(srcBtn, bPrev, bPlay, bNext, bShuf, bRep, now, bLike, bLib, bSearch, bLyr, bEdit, vol, bFull, seek);
+  dock.append(srcBtn, bPrev, bPlay, bNext, bShuf, bRep, now, bLike, bLib, bSearch, bLyr, bEdit, vibePill, vol, bFull, seek);
 
   const search = glass(el('div', 'vt-search vt-smoke'), { blur: 8, scale: 70, bezel: 20 });
   H(search).h = icon('search');
@@ -610,7 +601,7 @@ export function createUiShell({ V, S, cfg, SP, host, glass, defs, clock, dom, on
     bLyr.classList.toggle('on', S.lyrOn); bLyr.setAttribute('aria-pressed', String(S.lyrOn));
     lyrPill.classList.toggle('on', S.lyrOn); lyrPill.setAttribute('aria-pressed', String(S.lyrOn));
 
-    bEdit.onclick = editPill.onclick = () => quickActionsRef?.toggleEdit?.();
+    bEdit.onclick = () => quickActionsRef?.toggleEdit?.();
     vibePill.onclick = () => quickActionsRef?.cycleVibe?.();
 
     const seekFrac = (e) => { const r = seekBar.getBoundingClientRect(); return r.width ? Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) : 0; };
@@ -762,7 +753,7 @@ export function createUiShell({ V, S, cfg, SP, host, glass, defs, clock, dom, on
   return {
     H, $, $$, el, btn, fmt, host,
     root, bg, stage, card, video, glow, loginPill, queue, qList,
-    titleEl, artistEl, lyrPill, editPill, vibePill, adPill, lyrics, lyrCol,
+    titleEl, artistEl, lyrPill, vibePill, adPill, lyrics, lyrCol,
     srcBtn, bPrev, bPlay, bNext, bShuf, bRep, nowT, nowA, timeLbl,
     bLike, bLib, bSearch, bLyr, bEdit, volIn, bVol, bFull, seekFill,
     editLayer,

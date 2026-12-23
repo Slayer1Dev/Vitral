@@ -6,7 +6,7 @@ import { VIBES, VIBE_LIST } from './vibe-engine.mjs';
 export function createSettingsPanel({
   V, S, cfg, SP, host, ui, glass, clock, audio, lyrics, edit, visualStage, SOURCES, saveCfg, setLyr,
 }) {
-  const { el, btn, root, bFull, bEdit, editPill, vibePill, lyrics: lyrEl, toast, setClean, cleanSyncers, setHelpOpen } = ui;
+  const { el, btn, root, bFull, bEdit, vibePill, lyrics: lyrEl, toast, setClean, cleanSyncers, setHelpOpen } = ui;
 
   let lastAcStr = '', lastAclStr = '', lastAc2Str = '', lastMono = null;
   function applyAccent() {
@@ -39,9 +39,14 @@ export function createSettingsPanel({
     const activeMeta = VIBES[cur.activeVibe] || VIBES.hype;
     const pillSpan = vibePill?.querySelector?.('span');
     if (pillSpan) {
-      pillSpan.textContent = cfg.vibe === 'auto' ? `AUTO · ${activeMeta.badge}` : activeMeta.badge;
+      pillSpan.textContent = cfg.vibe === 'auto' ? activeMeta.badge : activeMeta.badge;
     }
-    vibePill?.classList?.toggle('on', !!cfg.editMode);
+    if (vibePill) {
+      vibePill.classList.toggle('on', !!cfg.editMode);
+      vibePill.title = cfg.vibe === 'auto'
+        ? `Vibe: Auto (${activeMeta.label} · ~${cur.bpm} BPM) — clique ou aperte V`
+        : `Vibe: ${activeMeta.label} (~${cur.bpm} BPM) — clique ou aperte V`;
+    }
     if (vibeHintEl) {
       vibeHintEl.textContent = cfg.vibe === 'auto'
         ? `Detectado ao vivo: ${activeMeta.label} · ~${cur.bpm} BPM`
@@ -54,8 +59,6 @@ export function createSettingsPanel({
     const on = !!cfg.editMode;
     bEdit?.classList?.toggle('on', on);
     bEdit?.setAttribute?.('aria-pressed', String(on));
-    editPill?.classList?.toggle('on', on);
-    editPill?.setAttribute?.('aria-pressed', String(on));
     vibePill?.classList?.toggle('on', on);
   }
 

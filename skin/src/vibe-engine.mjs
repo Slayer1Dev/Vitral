@@ -8,7 +8,7 @@ export const VIBES = {
   },
   hype: {
     id: 'hype', label: 'Hype / Trap', badge: 'HYPE',
-    accent2: [255, 58, 118], bpmPrior: 140,
+    accent2: [155, 205, 255], bpmPrior: 140,
     motion: 1.28, camera: 1.25, grain: 0.14, bars: 0.35,
   },
   neon: {

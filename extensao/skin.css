@@ -235,7 +235,7 @@
 @keyframes vt-lyr-out { to { opacity: 0; transform: translateY(-.45em) scale(1.08); filter: blur(14px); } }
 
 /* ---------- barra de controle ---------- */
-.vt-dock { --r: 1.8em; position: absolute; left: 50%; bottom: var(--dock-b); transform: translateX(-50%); height: 3.6em; width: min(50em, 92vw); display: flex; align-items: center; gap: .1em; padding: 0 .8em; z-index: 10; }
+.vt-dock { --r: 1.8em; position: absolute; left: 50%; bottom: var(--dock-b); transform: translateX(-50%); height: 3.6em; width: min(55.5em, 94vw); display: flex; align-items: center; gap: .1em; padding: 0 .8em; z-index: 10; }
 .vt-btn { width: 2.3em; height: 2.3em; flex: none; display: grid; place-items: center; border-radius: 50%; color: rgba(255,255,255,.92); transition: background .15s, transform .15s, color .2s; position: relative; z-index: 4; }
 .vt-btn:hover { background: rgba(255,255,255,.15); }
 .vt-btn:active { transform: scale(.88); }
@@ -918,18 +918,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE. */
   will-change: transform;
 }
 
-/* Resgate de contraste para capas monocromáticas / brancas (ex: carros brancos em estúdio) */
+/* Resgate de contraste editorial para capas monocromáticas / brancas (obsidiana + platina, sem cor artificial) */
 #vt-root.vt-mono .vt-artbg {
-  filter: blur(58px) contrast(1.42) brightness(.44) saturate(1.1);
+  filter: blur(62px) contrast(1.55) brightness(.32) saturate(0.2);
 }
 #vt-root.vt-mono .vt-artbg.b {
-  filter: blur(88px) contrast(1.3) brightness(.38);
-  opacity: .42;
+  filter: blur(92px) contrast(1.35) brightness(.26) saturate(0.2);
+  opacity: .38;
 }
 #vt-root.vt-mono .vt-shade {
   background:
-    radial-gradient(115% 88% at 50% 48%, rgba(var(--ac2), .10) 0%, rgba(0,0,0,.46) 58%, rgba(0,0,0,.84) 100%),
-    linear-gradient(180deg, rgba(0,0,0,.42), transparent 28%, transparent 66%, rgba(0,0,0,.64));
+    radial-gradient(115% 88% at 50% 48%, rgba(var(--ac2), .08) 0%, rgba(0,0,0,.52) 56%, rgba(0,0,0,.88) 100%),
+    linear-gradient(180deg, rgba(0,0,0,.46), transparent 28%, transparent 66%, rgba(0,0,0,.68));
 }
 
 /* Novos efeitos de luz na borda: Palco 2.0 (dual-color multi-banda) e Laser duplo */
@@ -978,37 +978,49 @@ OTHER DEALINGS IN THE FONT SOFTWARE. */
     inset 0 1px 0 rgba(255,255,255,.32);
 }
 
-/* Cartão da capa reativo ao grave & pílulas rápidas (Letra / Edit FX / Vibe) */
+/* Cartão da capa reativo ao grave & controles 2.0 integrados na barra inferior */
 #vt-root.vt-edit-on.vt-playing .vt-card:not(.vt-tilting) {
   transform: scale(calc(1 + var(--beat, 0) * .026 + var(--drop, 0) * .024));
   box-shadow:
-    0 .12em .3em rgba(0,0,0,.32),
-    0 1.2em 3.2em rgba(0,0,0,.48),
-    0 0 calc(26px + var(--beat, 0) * 44px) rgba(var(--ac), calc(.18 + var(--beat, 0) * .28)),
-    0 0 calc(14px + var(--drop, 0) * 56px) rgba(var(--ac2), calc(.08 + var(--drop, 0) * .36)),
-    inset 0 0 0 .5px rgba(255,255,255,.28);
+    0 .12em .3em rgba(0,0,0,.35),
+    0 1.2em 3.2em rgba(0,0,0,.52),
+    0 0 calc(22px + var(--beat, 0) * 40px) rgba(var(--ac), calc(.16 + var(--beat, 0) * .24)),
+    0 0 calc(12px + var(--drop, 0) * 48px) rgba(var(--ac2), calc(.1 + var(--drop, 0) * .34)),
+    inset 0 0 0 .5px rgba(255,255,255,.32);
 }
-.vt-stage-pills {
-  display: flex; align-items: center; justify-content: center; gap: .42em; flex-wrap: wrap;
-}
-.vt-stage-pills .vt-pill { height: 2em; padding: 0 .78em; font-size: .76em; letter-spacing: .01em; }
 .vt-pill.on {
   color: #fff;
-  background: linear-gradient(135deg, rgba(var(--ac), .52), rgba(var(--ac2), .36));
+  background: linear-gradient(135deg, rgba(var(--ac), .42), rgba(var(--ac2), .3));
   box-shadow:
-    0 .2em 1em rgba(var(--ac), .32),
-    inset 0 0 0 .5px rgba(255,255,255,.45),
-    inset 0 .8em 1em -.9em rgba(255,255,255,.6);
+    0 .2em 1em rgba(var(--ac), .26),
+    inset 0 0 0 .5px rgba(255,255,255,.42),
+    inset 0 .8em 1em -.9em rgba(255,255,255,.55);
 }
-.vt-vibe-pill span { font-size: .92em; font-weight: 750; letter-spacing: .05em; }
-.vt-vibe-pill.on::after {
-  content: ""; width: .42em; height: .42em; border-radius: 50%; margin-left: .1em;
-  background: rgb(var(--ac2)); box-shadow: 0 0 8px rgb(var(--ac2));
+.vt-bedit.on { color: rgb(var(--ac2)); filter: drop-shadow(0 0 6px rgba(var(--ac2), .75)); }
+.vt-dock-vibe {
+  position: relative; z-index: 4; flex: none;
+  height: 1.95em; padding: 0 .62em; margin: 0 .18em; border-radius: 1em;
+  display: inline-flex; align-items: center; gap: .34em;
+  font-size: .72em; font-weight: 760; letter-spacing: .06em;
+  color: rgba(255,255,255,.78); background: rgba(255,255,255,.09);
+  box-shadow: inset 0 0 0 .5px rgba(255,255,255,.22);
+  transition: background .2s, color .2s, transform .15s, box-shadow .2s;
+}
+.vt-dock-vibe:hover { background: rgba(255,255,255,.18); color: #fff; }
+.vt-dock-vibe:active { transform: scale(.93); }
+.vt-dock-vibe svg { width: 1.05em; height: 1.05em; flex: none; }
+.vt-dock-vibe.on {
+  color: #fff;
+  background: linear-gradient(135deg, rgba(var(--ac), .34), rgba(var(--ac2), .32));
+  box-shadow: inset 0 0 0 .5px rgba(255,255,255,.38), 0 0 12px rgba(var(--ac2), .25);
+}
+.vt-dock-vibe.on::after {
+  content: ""; width: .44em; height: .44em; border-radius: 50%; flex: none;
+  background: rgb(var(--ac2)); box-shadow: 0 0 7px rgb(var(--ac2));
   animation: vt-vibe-pulse 1.2s ease-in-out infinite alternate;
 }
-#vt-root:not(.vt-playing) .vt-vibe-pill.on::after { animation-play-state: paused; opacity: .5; }
+#vt-root:not(.vt-playing) .vt-dock-vibe.on::after { animation-play-state: paused; opacity: .45; }
 @keyframes vt-vibe-pulse { from { opacity: .45; transform: scale(.82); } to { opacity: 1; transform: scale(1.15); } }
-.vt-bedit.on { color: rgb(var(--ac2)); filter: drop-shadow(0 0 6px rgba(var(--ac2), .75)); }
 .vt-dock-bars { margin-left: 0; margin-right: .15em; opacity: 0; transition: opacity .3s; }
 #vt-root.vt-playing .vt-dock-bars { opacity: .92; }
 
@@ -1020,25 +1032,41 @@ OTHER DEALINGS IN THE FONT SOFTWARE. */
     drop-shadow(0 0 calc(.06em + var(--beat, 0) * .08em) rgba(var(--ac2), calc(.32 + var(--beat, 0) * .45)));
 }
 
-/* Modo limpo / AutoHide esconde também o container de pílulas do palco */
-.vt-autohide.vt-idle:not(.vt-cfg-open):not(.vt-searching):not(.vt-help-open) .vt-stage-pills,
-#vt-root.vt-clean:not(.vt-cfg-open):not(.vt-searching):not(.vt-help-open) .vt-stage-pills {
-  opacity: 0 !important; pointer-events: none;
+/* ================= TIPOGRAFIA CINÉTICA 2.0 ================= */
+.vt-lyr-line {
+  position: relative;
+  display: flex; flex-direction: column; align-items: flex-start;
+  min-width: 0; max-width: 100%;
+}
+.vt-lyr-text { position: relative; z-index: 2; }
+
+/* Eco cinematográfico gigante atrás do verso nos drops e Hero Punch */
+.vt-lyr-ghost {
+  position: absolute; left: -.05em; top: 50%; transform: translateY(-52%) scale(1.06);
+  pointer-events: none; z-index: 0; white-space: nowrap;
+  font-size: 1.55em; line-height: .88; letter-spacing: .02em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(var(--ac2), .32);
+  opacity: 0;
+  animation: vt-ghost-boom .85s cubic-bezier(.12, .78, .2, 1) both;
+}
+@keyframes vt-ghost-boom {
+  0%   { opacity: .55; transform: translateY(-52%) scale(.96); filter: blur(0); }
+  100% { opacity: 0; transform: translateY(-52%) scale(1.34); filter: blur(10px); }
 }
 
-/* ================= TIPOGRAFIA CINÉTICA 2.0 ================= */
 /* Split cromático RGB dinâmico na letra quando o beat/snare/drop bate */
 #vt-root.vt-cam-on .vt-lyr-col {
   scale: calc(1 + var(--beat, 0) * .055 + var(--drop, 0) * .04);
 }
-#vt-root.vt-cam-on .vt-lyr-line:not(.out) {
+#vt-root.vt-cam-on .vt-lyr-line:not(.out) .vt-lyr-text {
   text-shadow:
     calc(var(--cam-rgb, 0) * -0.048em) 0 0 rgba(255, 24, 96, calc(var(--cam-rgb, 0) * .88)),
     calc(var(--cam-rgb, 0) * 0.048em) 0 0 rgba(0, 232, 255, calc(var(--cam-rgb, 0) * .88)),
     0 .035em 0 rgba(0,0,0,.55),
     0 0 .18em rgba(0,0,0,.8),
     0 0 .55em rgba(0,0,0,.64),
-    0 0 1.25em rgba(var(--ac), .58);
+    0 0 1.25em rgba(var(--ac), .52);
 }
 
 /* Hero Punch (palavras curtas explosivas como "CLAP", "DROP", "FE!N"): impacto de clipe + eco cinético */
@@ -1065,17 +1093,23 @@ OTHER DEALINGS IN THE FONT SOFTWARE. */
   100% { opacity: 0; transform: scale(1.48) translate(.04em, -.03em); filter: blur(8px); }
 }
 
-/* Prévia suave da próxima linha */
+/* Prévia suave da próxima linha em fluxo normal (ZERO colisão ou sobreposição!) */
 .vt-lyr-next {
-  position: absolute; left: 0; right: 0; top: calc(50% + 5.2em);
-  font-family: "Vitral UI", sans-serif; font-size: clamp(.9rem, 1.7vh, 1.28rem);
-  font-weight: 600; letter-spacing: .015em; line-height: 1.25;
-  color: rgba(255,255,255,.52);
-  text-shadow: 0 1px 10px rgba(0,0,0,.85);
+  position: relative; z-index: 2;
+  margin-top: clamp(1.15rem, 2.5vh, 1.8rem);
+  padding-left: .65em;
+  border-left: 2px solid rgba(var(--ac2), .55);
+  max-width: 100%;
+  font-family: "Vitral UI", sans-serif;
+  font-size: clamp(.9rem, 1.65vh, 1.2rem);
+  font-weight: 560; text-transform: none; letter-spacing: .01em; line-height: 1.32;
+  color: rgba(255,255,255,.56);
+  text-shadow: 0 1px 10px rgba(0,0,0,.88);
+  -webkit-text-stroke: 0;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  animation: vt-next-in .45s ease-out both;
+  animation: vt-next-in .4s ease-out both;
 }
-@keyframes vt-next-in { from { opacity: 0; transform: translateY(.5em); } to { opacity: 1; transform: none; } }
+@keyframes vt-next-in { from { opacity: 0; transform: translateY(.4em); } to { opacity: 1; transform: none; } }
 
 /* Novo estilo: CLIPE (editorial de videoclipe com linha de energia) */
 [data-estilo="clipe"] .vt-lyr-line {

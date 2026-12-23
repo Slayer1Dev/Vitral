@@ -253,10 +253,15 @@ export function createEditDirector({
         this.recent.push(th.icon);
         if (this.recent.length > 5) this.recent.shift();
       }
-      const lineBox = [...lyrCol.children].reverse().find((n) => !n.classList.contains('out') && !n.classList.contains('vt-lyr-next'));
+      const lineBox = [...lyrCol.children].reverse().find((n) => !n.classList.contains('out'));
       if (!lineBox) return;
       let row = lineBox.querySelector('.vt-edit-row');
-      if (!row) { row = el('div', 'vt-edit-row'); lineBox.append(row); }
+      if (!row) {
+        row = el('div', 'vt-edit-row');
+        const nextPreview = lineBox.querySelector('.vt-lyr-next');
+        if (nextPreview) lineBox.insertBefore(row, nextPreview);
+        else lineBox.append(row);
+      }
       if (row.children.length >= 4) {
         if (!measured) return;
         row.firstElementChild.remove();

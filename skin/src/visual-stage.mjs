@@ -1,4 +1,4 @@
-// Vitral 2.0 — Palco Visual "Cena Viva" (Canvas2D GPU-composited + Câmera Edit + Pós-FX de Clipe).
+// Vitral 2.0.1 — Palco Visual "Cena Viva" (Warp 3D, God-Rays, Onda Líquida, Ecos de Capa e Câmera Edit).
 import { VIBES } from './vibe-engine.mjs';
 
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
@@ -9,28 +9,40 @@ function parseRgb(str, fallback) {
   return p.length === 3 && p.every(Number.isFinite) ? p : fallback;
 }
 
+function drawRoundedRect(ctx, x, y, w, h, r) {
+  const rad = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rad, y);
+  ctx.lineTo(x + w - rad, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+  ctx.lineTo(x + w, y + h - rad);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+  ctx.lineTo(x + rad, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+  ctx.lineTo(x, y + rad);
+  ctx.quadraticCurveTo(x, y, x + rad, y);
+  ctx.closePath();
+}
+
 export function createVisualStage({
   root, bg, stage, card, glow, editLayer, el, cfg, S, glassBuilds, glassRO,
 }) {
   const reducedMotion = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-  // Camada atmosférica (halo, lasers, aurora, bokeh, partículas, shockwaves)
   const bgCanvas = el('canvas', 'vt-stage-bg');
   const bgCtx = bgCanvas.getContext('2d');
   glow.before(bgCanvas);
 
-  // Camada foreground de Edit/Clipe (anamorphic lens flares, speed-lines, flash frames, glitch tears)
   const fgCanvas = el('canvas', 'vt-stage-fg');
   const fgCtx = fgCanvas.getContext('2d');
   editLayer.after(fgCanvas);
 
-  // Overlays leves de Cinema (film grain pré-renderizado + barras anamórficas)
   const grainEl = el('div', 'vt-film-grain');
   const barsTop = el('div', 'vt-cinema-bar top');
   const barsBot = el('div', 'vt-cinema-bar bot');
   fgCanvas.after(grainEl, barsTop, barsBot);
 
-  // Textura de granulação de filme gerada uma única vez (0% CPU por frame)
+  // Textura de granulação 35mm pré-renderizada (0% CPU por frame)
   try {
     const gc = document.createElement('canvas');
     gc.width = 128;
@@ -44,7 +56,7 @@ export function createVisualStage({
         seed = (seed * 1664525 + 1013904223) >>> 0;
         const v = (seed >>> 24) & 255;
         d[i] = d[i + 1] = d[i + 2] = v;
-        d[i + 3] = 34;
+        d[i + 3] = 32;
       }
       gx.putImageData(img, 0, 0);
       if (typeof gc.toDataURL === 'function') {
@@ -53,11 +65,11 @@ export function createVisualStage({
     }
   } catch {}
 
-  const canDrawBg = !!(bgCtx && typeof bgCtx.beginPath === 'function' && typeof bgCtx.createRadialGradient === 'function' && typeof bgCtx.arc === 'function');
+  const canDrawBg = !!(bgCtx && typeof bgCtx.beginPath === 'function' && typeof bgCtx.createRadialGradient === 'function' && typeof bgCtx.quadraticCurveTo === 'function');
   const canDrawFg = !!(fgCtx && typeof fgCtx.beginPath === 'function' && typeof fgCtx.createLinearGradient === 'function');
 
   let W = 0, H = 0, dpr = 1;
-  let cardCx = 0.5, cardCy = 0.56, cardRx = 140, cardRy = 165, cardR = 148;
+  let cardCx = 0.5, cardCy = 0.58, cardW = 240, cardH = 290, cardRadius = 26;
   let bgDirty = false, fgDirty = false;
 
   const syncSize = () => {
@@ -77,15 +89,15 @@ export function createVisualStage({
     if (r && r.width > 40 && W > 0 && H > 0) {
       cardCx = (r.left + r.width * 0.5) / W;
       cardCy = (r.top + r.height * 0.5) / H;
-      cardRx = r.width * 0.57;
-      cardRy = r.height * 0.55;
-      cardR = Math.max(cardRx, cardRy);
+      cardW = r.width;
+      cardH = r.height;
+      cardRadius = Math.max(14, r.width * 0.115);
     } else {
       cardCx = 0.5;
-      cardCy = 0.56;
-      cardRx = Math.min(W, H) * 0.16;
-      cardRy = Math.min(W, H) * 0.18;
-      cardR = cardRy;
+      cardCy = 0.58;
+      cardW = Math.min(W, H) * 0.28;
+      cardH = cardW * 1.18;
+      cardRadius = 26;
     }
   };
 
@@ -94,8 +106,8 @@ export function createVisualStage({
     glassRO.observe(bgCanvas);
   }
 
-  let ac1 = [255, 96, 170];
-  let ac2 = [0, 224, 255];
+  let ac1 = [235, 240, 250];
+  let ac2 = [155, 205, 255];
   let isMono = false;
 
   function setPalette(primaryStr, secondaryStr, monochrome = false) {
@@ -104,12 +116,23 @@ export function createVisualStage({
     isMono = !!monochrome;
   }
 
-  // Estado de partículas, ondas de choque, flares e câmera
+  // Campo de estrelas / partículas 3D em profundidade Z (perspectiva real de warp/edit)
+  const STAR_COUNT = 78;
+  const stars = Array.from({ length: STAR_COUNT }, () => ({
+    x: (Math.random() - 0.5) * 2.2,
+    y: (Math.random() - 0.5) * 1.8,
+    z: 0.12 + Math.random() * 0.95,
+    pz: 1,
+    tint: Math.random() < 0.55 ? 0 : 1,
+    size: 0.8 + Math.random() * 1.8,
+  }));
+
   const particles = [];
-  const rings = [];
+  const cardEchoes = []; // Ecos no formato exato do cartão da capa (zero linhas feias!)
+  const shockRings = [];
   const flares = [];
   const bolts = [];
-  const MAX_PARTICLES = 110;
+  const MAX_PARTICLES = 90;
 
   let camZoom = 0;
   let camShakeX = 0;
@@ -125,29 +148,39 @@ export function createVisualStage({
   let lastVibeAttr = '';
   let lastIntensityAttr = '';
 
-  function spawnRing(x, y, opts = {}) {
-    if (rings.length >= 14) rings.shift();
-    rings.push({
-      x, y,
-      r: opts.r0 ?? cardR * 0.85,
-      maxR: opts.maxR ?? Math.hypot(W, H) * 0.58,
+  function spawnCardEcho(opts = {}) {
+    if (cardEchoes.length >= 6) cardEchoes.shift();
+    cardEchoes.push({
       life: 1,
-      speed: opts.speed ?? 1.45,
-      width: opts.width ?? 3.5,
-      color: opts.color || ac1,
-      glow: opts.glow ?? true,
+      speed: opts.speed ?? 1.55,
+      scaleMax: opts.scaleMax ?? 1.72,
+      color: opts.color || ac2,
+      width: opts.width ?? 2.6,
     });
   }
 
-  function spawnFlare(yFrac, color, strength = 0.8) {
-    if (flares.length >= 6) flares.shift();
+  function spawnRing(x, y, opts = {}) {
+    if (shockRings.length >= 8) shockRings.shift();
+    shockRings.push({
+      x, y,
+      r: opts.r0 ?? 24,
+      maxR: opts.maxR ?? Math.hypot(W, H) * 0.44,
+      life: 1,
+      speed: opts.speed ?? 1.75,
+      width: opts.width ?? 2.8,
+      color: opts.color || ac2,
+    });
+  }
+
+  function spawnFlare(yFrac, color, strength = 0.85) {
+    if (flares.length >= 5) flares.shift();
     flares.push({
       y: yFrac * H,
-      x: (0.15 + Math.random() * 0.7) * W,
+      x: (0.2 + Math.random() * 0.6) * W,
       color: color || ac2,
       life: 1,
       strength,
-      span: W * (0.55 + Math.random() * 0.45),
+      span: W * (0.62 + Math.random() * 0.4),
     });
   }
 
@@ -161,95 +194,93 @@ export function createVisualStage({
         particles.push({
           kind: 'ember',
           x: Math.random() * W,
-          y: H + Math.random() * 40,
-          vx: (Math.random() - 0.5) * 45,
-          vy: -(90 + Math.random() * 210),
-          size: 1.8 + Math.random() * 4.2,
+          y: H + Math.random() * 30,
+          vx: (Math.random() - 0.5) * 40,
+          vy: -(95 + Math.random() * 210),
+          size: 1.5 + Math.random() * 3.2,
           life: 1,
-          decay: 0.35 + Math.random() * 0.45,
-          color: Math.random() < 0.55 ? [255, 130, 35] : [255, 220, 120],
+          decay: 0.36 + Math.random() * 0.42,
+          color: Math.random() < 0.55 ? [255, 130, 35] : [255, 224, 130],
         });
       } else if (kind === 'bokeh' || kind === 'dream') {
         particles.push({
           kind: 'bokeh',
           x: Math.random() * W,
           y: Math.random() * H,
-          vx: (Math.random() - 0.5) * 18,
-          vy: -(8 + Math.random() * 22),
-          size: 18 + Math.random() * 52,
+          vx: (Math.random() - 0.5) * 16,
+          vy: -(6 + Math.random() * 18),
+          size: 22 + Math.random() * 56,
           life: 1,
           decay: 0.14 + Math.random() * 0.14,
           color: Math.random() < 0.5 ? ac1 : ac2,
         });
       } else if (kind === 'ice') {
-        const sp = 140 + Math.random() * 340;
+        const sp = 160 + Math.random() * 340;
         particles.push({
           kind: 'shard',
-          x: cx,
-          y: cy,
+          x: cx, y: cy,
           vx: Math.cos(ang) * sp,
           vy: Math.sin(ang) * sp,
-          size: 4 + Math.random() * 7,
+          size: 4 + Math.random() * 6,
           rot: ang,
           life: 1,
-          decay: 0.7 + Math.random() * 0.6,
-          color: Math.random() < 0.5 ? [140, 238, 255] : [245, 252, 255],
+          decay: 0.72 + Math.random() * 0.55,
+          color: Math.random() < 0.5 ? [145, 240, 255] : [248, 252, 255],
         });
       } else if (kind === 'wealth') {
-        const sp = 100 + Math.random() * 280;
+        const sp = 90 + Math.random() * 260;
         particles.push({
           kind: 'spark',
-          x: cx + (Math.random() - 0.5) * W * 0.4,
-          y: cy + (Math.random() - 0.5) * H * 0.25,
-          vx: Math.cos(ang) * sp * 0.5,
-          vy: -(80 + Math.random() * 190),
-          size: 2.5 + Math.random() * 4.5,
+          x: cx + (Math.random() - 0.5) * W * 0.36,
+          y: cy + (Math.random() - 0.5) * H * 0.2,
+          vx: Math.cos(ang) * sp * 0.45,
+          vy: -(90 + Math.random() * 190),
+          size: 2 + Math.random() * 3.8,
           life: 1,
           decay: 0.55 + Math.random() * 0.45,
-          color: Math.random() < 0.6 ? [255, 212, 74] : [255, 248, 195],
+          color: Math.random() < 0.6 ? [255, 212, 74] : [255, 248, 200],
         });
       } else if (kind === 'speed') {
-        const sp = 520 + Math.random() * 680;
+        const sp = 560 + Math.random() * 720;
         particles.push({
           kind: 'streak',
-          x: cx + Math.cos(ang) * cardR * 0.6,
-          y: cy + Math.sin(ang) * cardR * 0.6,
+          x: cx + Math.cos(ang) * (cardW * 0.42),
+          y: cy + Math.sin(ang) * (cardH * 0.42),
           vx: Math.cos(ang) * sp,
           vy: Math.sin(ang) * sp,
-          size: 1.5 + Math.random() * 2.5,
+          size: 1.4 + Math.random() * 2.2,
           life: 1,
-          decay: 1.3 + Math.random() * 0.8,
-          color: Math.random() < 0.5 ? ac1 : ac2,
+          decay: 1.35 + Math.random() * 0.85,
+          color: Math.random() < 0.5 ? [255, 255, 255] : ac2,
         });
       } else {
-        const sp = 160 + Math.random() * 380;
+        const sp = 180 + Math.random() * 380;
         particles.push({
           kind: 'spark',
-          x: cx,
-          y: cy,
+          x: cx, y: cy,
           vx: Math.cos(ang) * sp,
           vy: Math.sin(ang) * sp,
-          size: 1.6 + Math.random() * 3.4,
+          size: 1.4 + Math.random() * 2.8,
           life: 1,
-          decay: 0.85 + Math.random() * 0.7,
-          color: Math.random() < 0.55 ? ac1 : ac2,
+          decay: 0.9 + Math.random() * 0.7,
+          color: Math.random() < 0.5 ? [255, 255, 255] : ac2,
         });
       }
     }
   }
 
   function spawnBolt() {
-    if (bolts.length >= 4) bolts.shift();
-    const startX = W * (0.18 + Math.random() * 0.64);
+    if (bolts.length >= 3) bolts.shift();
+    const startX = W * (0.2 + Math.random() * 0.6);
     const pts = [{ x: startX, y: 0 }];
     let x = startX, y = 0;
     const steps = 9;
     for (let i = 1; i <= steps; i++) {
-      x += (Math.random() - 0.5) * W * 0.11;
+      x += (Math.random() - 0.5) * W * 0.1;
       y = (H / steps) * i;
       pts.push({ x, y });
     }
-    bolts.push({ pts, life: 1, color: [130, 232, 255] });
+    bolts.push({ pts, life: 1, color: [165, 238, 255] });
   }
 
   function triggerEvent(kind = 'impact', strength = 1, origin = 'center') {
@@ -260,73 +291,76 @@ export function createVisualStage({
     const oy = origin === 'lyrics' ? H * 0.58 : H * cardCy;
 
     if (kind === 'impact' || kind === 'clap') {
-      spawnRing(ox, oy, { color: ac2, width: 4.5, speed: 1.75 });
-      spawnParticles(Math.round(18 * inten), 'spark', ox, oy);
-      spawnFlare(oy / H, ac2, 0.85 * inten);
+      spawnCardEcho({ color: ac2, width: 3.0, speed: 1.75, scaleMax: 1.68 });
+      if (origin === 'lyrics') spawnRing(ox, oy, { color: ac2, width: 2.6, speed: 1.9, maxR: Math.min(W, H) * 0.34 });
+      spawnParticles(Math.round(14 * inten), 'spark', ox, oy);
+      spawnFlare(oy / H, ac2, 0.9 * inten);
       if (cfg.cameraFx) {
         rollSign = -rollSign;
-        camZoom = Math.max(camZoom, 0.042 * inten);
-        camRot = rollSign * 0.65 * inten;
+        camZoom = Math.max(camZoom, 0.044 * inten);
+        camRot = rollSign * 0.62 * inten;
         camShakeX = (Math.random() - 0.5) * 14 * inten;
-        camShakeY = (Math.random() - 0.5) * 10 * inten;
-        camRgb = Math.max(camRgb, 0.92 * inten);
-        flashAlpha = Math.max(flashAlpha, Math.min(0.14, 0.08 * inten));
+        camShakeY = (Math.random() - 0.5) * 9 * inten;
+        camRgb = Math.max(camRgb, 0.95 * inten);
+        flashAlpha = Math.max(flashAlpha, Math.min(0.13, 0.075 * inten));
         flashColor = [255, 255, 255];
       }
     } else if (kind === 'drop') {
-      spawnRing(W * cardCx, H * cardCy, { color: ac1, width: 6, speed: 1.35, maxR: Math.hypot(W, H) * 0.75 });
-      spawnRing(W * cardCx, H * cardCy, { color: ac2, width: 3.2, speed: 1.9, r0: cardR * 0.6, maxR: Math.hypot(W, H) * 0.65 });
-      spawnParticles(Math.round(32 * inten), 'speed', W * cardCx, H * cardCy);
-      spawnParticles(Math.round(20 * inten), 'spark', W * cardCx, H * cardCy);
-      spawnFlare(cardCy, ac1, 1.0 * inten);
+      spawnCardEcho({ color: ac1, width: 3.8, speed: 1.35, scaleMax: 1.95 });
+      spawnCardEcho({ color: ac2, width: 2.2, speed: 1.95, scaleMax: 1.62 });
+      spawnParticles(Math.round(28 * inten), 'speed', W * cardCx, H * cardCy);
+      spawnParticles(Math.round(16 * inten), 'spark', W * cardCx, H * cardCy);
+      spawnFlare(cardCy, ac2, 1.0 * inten);
       if (cfg.cameraFx) {
         rollSign = -rollSign;
-        camZoom = Math.max(camZoom, 0.062 * inten);
-        camRot = rollSign * 0.95 * inten;
+        camZoom = Math.max(camZoom, 0.064 * inten);
+        camRot = rollSign * 0.9 * inten;
         camShakeX = (Math.random() - 0.5) * 18 * inten;
         camShakeY = (Math.random() - 0.5) * 14 * inten;
         camRgb = Math.max(camRgb, 1.0 * inten);
-        flashAlpha = Math.max(flashAlpha, Math.min(0.17, 0.11 * inten));
-        flashColor = ac2;
+        flashAlpha = Math.max(flashAlpha, Math.min(0.15, 0.10 * inten));
+        flashColor = [255, 255, 255];
       }
     } else if (kind === 'fire') {
-      spawnParticles(Math.round(28 * inten), 'ember');
-      spawnFlare(0.75, [255, 115, 30], 0.75 * inten);
-      flashAlpha = Math.max(flashAlpha, 0.07 * inten);
-      flashColor = [255, 110, 20];
+      spawnParticles(Math.round(24 * inten), 'ember');
+      spawnFlare(0.72, [255, 125, 35], 0.72 * inten);
+      flashAlpha = Math.max(flashAlpha, 0.06 * inten);
+      flashColor = [255, 115, 30];
     } else if (kind === 'ice') {
-      spawnRing(ox, oy, { color: [130, 238, 255], width: 3.5, speed: 1.6 });
-      spawnParticles(Math.round(24 * inten), 'ice', ox, oy);
-      spawnFlare(oy / H, [155, 240, 255], 0.9 * inten);
+      spawnCardEcho({ color: [145, 240, 255], width: 2.8, speed: 1.65 });
+      spawnParticles(Math.round(22 * inten), 'ice', ox, oy);
+      spawnFlare(oy / H, [165, 244, 255], 0.9 * inten);
     } else if (kind === 'wealth') {
-      spawnParticles(Math.round(24 * inten), 'wealth', ox, oy);
-      spawnFlare(0.45, [255, 215, 80], 0.85 * inten);
+      spawnParticles(Math.round(22 * inten), 'wealth', ox, oy);
+      spawnFlare(0.46, [255, 215, 80], 0.82 * inten);
     } else if (kind === 'speed') {
-      spawnParticles(Math.round(30 * inten), 'speed', W * cardCx, H * cardCy);
+      spawnParticles(Math.round(26 * inten), 'speed', W * cardCx, H * cardCy);
+      spawnCardEcho({ color: ac2, width: 2.6, speed: 2.1, scaleMax: 1.8 });
       if (cfg.cameraFx) {
-        camZoom = Math.max(camZoom, 0.048 * inten);
-        camRgb = Math.max(camRgb, 0.75 * inten);
+        camZoom = Math.max(camZoom, 0.05 * inten);
+        camRgb = Math.max(camRgb, 0.78 * inten);
       }
     } else if (kind === 'electric') {
       spawnBolt();
       spawnBolt();
-      spawnRing(ox, oy, { color: [130, 232, 255], width: 3, speed: 2.1 });
+      spawnCardEcho({ color: [145, 238, 255], width: 3.2, speed: 2.1 });
       if (cfg.cameraFx) {
         camRgb = Math.max(camRgb, 1.0 * inten);
-        flashAlpha = Math.max(flashAlpha, 0.12 * inten);
-        flashColor = [160, 235, 255];
+        flashAlpha = Math.max(flashAlpha, 0.11 * inten);
+        flashColor = [175, 240, 255];
       }
     } else if (kind === 'dream') {
-      spawnParticles(Math.round(14 * inten), 'bokeh');
+      spawnParticles(Math.round(12 * inten), 'bokeh');
     } else if (kind === 'track') {
-      spawnRing(W * cardCx, H * cardCy, { color: ac1, width: 3.5, speed: 1.25 });
+      spawnCardEcho({ color: ac2, width: 2.6, speed: 1.3, scaleMax: 1.65 });
       spawnFlare(cardCy, ac2, 0.65);
     }
   }
 
   function clear() {
     particles.length = 0;
-    rings.length = 0;
+    cardEchoes.length = 0;
+    shockRings.length = 0;
     flares.length = 0;
     bolts.length = 0;
     camZoom = camShakeX = camShakeY = camRot = camRgb = flashAlpha = 0;
@@ -362,7 +396,7 @@ export function createVisualStage({
       root.dataset.intensity = vibeState.sectionIntensity;
     }
 
-    // Reage aos eventos do Vibe Engine
+    // Reage aos eventos reais de áudio
     if (active && S.playing && !rm) {
       if (vibeState.isDropStart) {
         triggerEvent('drop', 1.15);
@@ -370,72 +404,67 @@ export function createVisualStage({
         const k = vibeState.kickHit * inten * vibeMeta.camera;
         if (cfg.cameraFx) {
           rollSign = -rollSign;
-          camZoom = Math.max(camZoom, clamp(k * 0.032, 0.008, 0.052));
-          camRot = clamp(rollSign * k * 0.42, -0.9, 0.9);
-          if (vibeId === 'drift' || vibeId === 'hype' || vibeState.drop > 0.3) {
+          camZoom = Math.max(camZoom, clamp(k * 0.036, 0.01, 0.056));
+          camRot = clamp(rollSign * k * 0.45, -0.95, 0.95);
+          if (vibeId === 'drift' || vibeId === 'hype' || vibeState.drop > 0.25) {
             camShakeX += (Math.random() - 0.5) * 9 * k;
             camShakeY += (Math.random() - 0.5) * 7 * k;
-            camRgb = Math.max(camRgb, clamp(k * 0.58, 0, 1));
+            camRgb = Math.max(camRgb, clamp(k * 0.65, 0, 1));
           }
         }
         if (cfg.stageFx) {
-          if (vibeState.kickHit > 0.55 || vibeState.drop > 0.25) {
-            spawnRing(W * cardCx, H * cardCy, {
+          if (vibeState.kickHit > 0.5 || vibeState.drop > 0.22) {
+            spawnCardEcho({
               color: vibeState.drop > 0.3 ? ac2 : ac1,
-              width: 2.2 + vibeState.kickHit * 2.5,
-              speed: 1.55 + vibeMeta.motion * 0.3,
-              maxR: Math.min(W, H) * (0.42 + vibeState.drop * 0.28),
+              width: 1.8 + vibeState.kickHit * 2.0,
+              speed: 1.5 + vibeMeta.motion * 0.3,
+              scaleMax: 1.52 + vibeState.drop * 0.35,
             });
           }
-          if (vibeId === 'hype' || vibeId === 'drift') spawnParticles(Math.round(5 * inten), vibeId === 'drift' ? 'speed' : 'spark');
-          else if (vibeId === 'neon') spawnParticles(Math.round(4 * inten), 'spark');
+          if (vibeId === 'drift') spawnParticles(Math.round(5 * inten), 'speed');
+          else if (vibeId === 'hype' && vibeState.kickHit > 0.62) spawnParticles(Math.round(4 * inten), 'spark');
         }
       }
-      if (vibeState.isSnare && cfg.cameraFx && (vibeId === 'hype' || vibeId === 'drift' || vibeId === 'neon' || vibeState.drop > 0.35)) {
-        camRgb = Math.max(camRgb, clamp(vibeState.snareHit * 0.65 * inten, 0, 1));
-        if (vibeState.snareHit > 0.65) spawnFlare(0.28 + Math.random() * 0.44, ac2, 0.52 * inten);
+      if (vibeState.isSnare && cfg.cameraFx && (vibeId === 'hype' || vibeId === 'drift' || vibeId === 'neon' || vibeState.drop > 0.3)) {
+        camRgb = Math.max(camRgb, clamp(vibeState.snareHit * 0.72 * inten, 0, 1));
+        if (vibeState.snareHit > 0.62) spawnFlare(0.32 + Math.random() * 0.38, ac2, 0.55 * inten);
       }
-
-      // Emissão ambiente contínua de acordo com a Vibe
-      if (cfg.stageFx && particles.length < MAX_PARTICLES * 0.72) {
-        if ((vibeId === 'cinema' || vibeId === 'chill') && Math.random() < dt * 4.5 * inten) {
+      if (cfg.stageFx && particles.length < MAX_PARTICLES * 0.65) {
+        if ((vibeId === 'cinema' || vibeId === 'chill') && Math.random() < dt * 3.8 * inten) {
           spawnParticles(1, 'bokeh');
-        } else if (vibeId === 'hype' && Math.random() < dt * 7 * inten * (0.5 + vibeState.energy)) {
+        } else if (vibeId === 'hype' && vibeState.energy > 0.42 && Math.random() < dt * 5 * inten) {
           spawnParticles(1, 'ember');
-        } else if (vibeId === 'drift' && (vibeState.energy > 0.35 || vibeState.drop > 0.2) && Math.random() < dt * 14 * inten) {
-          spawnParticles(2, 'speed');
         }
       }
     }
 
     // Decaimento suave da câmera
-    const camDecay = Math.pow(0.0018, dt);
-    const rgbDecay = Math.pow(0.0008, dt);
+    const camDecay = Math.pow(0.0016, dt);
+    const rgbDecay = Math.pow(0.0007, dt);
     camZoom *= camDecay;
     camShakeX *= camDecay;
     camShakeY *= camDecay;
     camRot *= camDecay;
     camRgb *= rgbDecay;
-    flashAlpha = Math.max(0, flashAlpha - dt * 1.9);
+    flashAlpha = Math.max(0, flashAlpha - dt * 2.0);
     if (camZoom < 0.0005) camZoom = 0;
     if (Math.abs(camShakeX) < 0.08) camShakeX = 0;
     if (Math.abs(camShakeY) < 0.08) camShakeY = 0;
     if (Math.abs(camRot) < 0.01) camRot = 0;
     if (camRgb < 0.005) camRgb = 0;
 
-    // Aplica transformações de câmera e Cinema via CSS Vars (compostas na GPU)
     const allowCam = active && cfg.cameraFx && !rm;
-    const scale = allowCam ? (1 + camZoom + vibeState.sub * 0.014 * inten * vibeMeta.camera) : 1;
+    const scale = allowCam ? (1 + camZoom + vibeState.sub * 0.015 * inten * vibeMeta.camera) : 1;
     const cx = allowCam ? camShakeX : 0;
     const cy = allowCam ? camShakeY : 0;
     const rot = allowCam ? camRot : 0;
     const rgb = allowCam ? camRgb : 0;
 
     const wantBars = active && cfg.cinemaFx && !rm
-      ? clamp((vibeMeta.bars * 0.7 + vibeState.drop * 0.55) * (S.playing ? 1 : 0.3), 0, 1)
+      ? clamp((vibeMeta.bars * 0.65 + vibeState.drop * 0.52) * (S.playing ? 1 : 0.25), 0, 1)
       : 0;
     const wantGrain = active && cfg.cinemaFx && !rm
-      ? clamp((vibeMeta.grain + vibeState.drop * 0.08) * Math.min(1.2, inten), 0, 0.34)
+      ? clamp((vibeMeta.grain + vibeState.drop * 0.06) * Math.min(1.2, inten), 0, 0.3)
       : 0;
 
     const camSig = `${scale.toFixed(4)}|${cx.toFixed(1)}|${cy.toFixed(1)}|${rot.toFixed(2)}|${rgb.toFixed(2)}|${wantBars.toFixed(2)}|${wantGrain.toFixed(2)}|${vibeState.sub.toFixed(2)}|${vibeState.high.toFixed(2)}|${vibeState.drop.toFixed(2)}`;
@@ -453,8 +482,7 @@ export function createVisualStage({
       root.style.setProperty('--drop', vibeState.drop.toFixed(3));
     }
 
-    // Se Stage FX está desligado ou em reduced-motion, limpa canvases e sai
-    if (!active || !cfg.stageFx || rm || (!S.playing && !particles.length && !rings.length && !flares.length && flashAlpha <= 0.002)) {
+    if (!active || !cfg.stageFx || rm || (!S.playing && !particles.length && !cardEchoes.length && !shockRings.length && !flares.length && flashAlpha <= 0.002)) {
       if (bgDirty && bgCtx) { bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height); bgDirty = false; }
       if (fgDirty && fgCtx) { fgCtx.clearRect(0, 0, fgCanvas.width, fgCanvas.height); fgDirty = false; }
       return;
@@ -474,172 +502,193 @@ export function createVisualStage({
       bgCtx.save();
       bgCtx.globalCompositeOperation = 'screen';
 
-      // 1A. Volumetric living spotlights (dá vida e contraste cinematográfico mesmo em capas P&B/brancas!)
-      const orbBoost = (isMono ? 0.34 : 0.24) * inten * (0.65 + vibeState.energy * 0.75 + vibeState.drop * 0.5);
-      const orb1X = W * (0.26 + Math.sin(timeSec * 0.42 * vibeMeta.motion) * 0.14);
-      const orb1Y = H * (0.34 + Math.cos(timeSec * 0.31 * vibeMeta.motion) * 0.14);
-      const orb1R = Math.max(W, H) * (0.36 + vibeState.bass * 0.16);
-      const grad1 = bgCtx.createRadialGradient(orb1X, orb1Y, 0, orb1X, orb1Y, orb1R);
-      grad1.addColorStop(0, `rgba(${r1},${g1},${b1},${clamp(orbBoost, 0, 0.55).toFixed(3)})`);
-      grad1.addColorStop(0.5, `rgba(${r1},${g1},${b1},${(orbBoost * 0.32).toFixed(3)})`);
-      grad1.addColorStop(1, 'rgba(0,0,0,0)');
-      bgCtx.fillStyle = grad1;
+      // 1A. Iluminação volumétrica cinematográfica (sutil e profunda — sem mancha lavada!)
+      const spotAlpha = (isMono ? 0.14 : 0.18) * inten * (0.6 + vibeState.energy * 0.7 + vibeState.drop * 0.45);
+      const sx1 = W * (0.22 + Math.sin(timeSec * 0.36 * vibeMeta.motion) * 0.12);
+      const sy1 = H * (0.28 + Math.cos(timeSec * 0.28 * vibeMeta.motion) * 0.12);
+      const gSpot1 = bgCtx.createRadialGradient(sx1, sy1, 0, sx1, sy1, Math.max(W, H) * (0.42 + vibeState.bass * 0.12));
+      gSpot1.addColorStop(0, `rgba(${r1},${g1},${b1},${clamp(spotAlpha, 0, 0.36).toFixed(3)})`);
+      gSpot1.addColorStop(1, 'rgba(0,0,0,0)');
+      bgCtx.fillStyle = gSpot1;
       bgCtx.fillRect(0, 0, W, H);
 
-      const orb2X = W * (0.76 + Math.cos(timeSec * 0.38 * vibeMeta.motion) * 0.13);
-      const orb2Y = H * (0.62 + Math.sin(timeSec * 0.48 * vibeMeta.motion) * 0.15);
-      const orb2R = Math.max(W, H) * (0.38 + vibeState.high * 0.16 + vibeState.drop * 0.12);
-      const grad2 = bgCtx.createRadialGradient(orb2X, orb2Y, 0, orb2X, orb2Y, orb2R);
-      grad2.addColorStop(0, `rgba(${r2},${g2},${b2},${clamp(orbBoost * (isMono ? 1.15 : 0.9), 0, 0.52).toFixed(3)})`);
-      grad2.addColorStop(0.55, `rgba(${r2},${g2},${b2},${(orbBoost * 0.28).toFixed(3)})`);
-      grad2.addColorStop(1, 'rgba(0,0,0,0)');
-      bgCtx.fillStyle = grad2;
+      const sx2 = W * (0.78 + Math.cos(timeSec * 0.32 * vibeMeta.motion) * 0.12);
+      const sy2 = H * (0.66 + Math.sin(timeSec * 0.4 * vibeMeta.motion) * 0.12);
+      const gSpot2 = bgCtx.createRadialGradient(sx2, sy2, 0, sx2, sy2, Math.max(W, H) * (0.4 + vibeState.high * 0.14));
+      gSpot2.addColorStop(0, `rgba(${r2},${g2},${b2},${clamp(spotAlpha * 0.9, 0, 0.34).toFixed(3)})`);
+      gSpot2.addColorStop(1, 'rgba(0,0,0,0)');
+      bgCtx.fillStyle = gSpot2;
       bgCtx.fillRect(0, 0, W, H);
 
-      // 1B. Assinatura visual de cada Vibe
-      if (vibeId === 'neon' || (vibeId === 'hype' && vibeState.drop > 0.2)) {
-        // Feixes volumétricos de palco / lasers sincronizados na batida
-        const beams = vibeId === 'neon' ? 5 : 4;
-        const beamAlpha = clamp((0.08 + vibeState.mid * 0.16 + vibeState.drop * 0.18) * inten, 0, 0.34);
+      // 1B. Feixes volumétricos de show (God-Rays) varrendo do topo em Hype / Neon / Drift
+      if (vibeId === 'hype' || vibeId === 'neon' || vibeId === 'drift') {
+        const beams = vibeId === 'neon' ? 5 : 3;
+        const bAl = clamp((0.055 + vibeState.mid * 0.12 + vibeState.drop * 0.15) * inten, 0, 0.28);
         for (let i = 0; i < beams; i++) {
-          const fromLeft = i % 2 === 0;
-          const ox = fromLeft ? -W * 0.04 : W * 1.04;
-          const oy = H * 0.06;
-          const sweep = Math.sin(timeSec * (1.1 + i * 0.28) * vibeMeta.motion + i * 1.4);
-          const baseAngle = fromLeft ? (0.42 + sweep * 0.38) : (Math.PI - 0.42 + sweep * 0.38);
-          const spread = 0.045 + vibeState.high * 0.04;
-          const len = Math.hypot(W, H) * 1.15;
-          const col = i % 2 === 0 ? `${r1},${g1},${b1}` : `${r2},${g2},${b2}`;
-          const lg = bgCtx.createLinearGradient(ox, oy, ox + Math.cos(baseAngle) * len, oy + Math.sin(baseAngle) * len);
-          lg.addColorStop(0, `rgba(${col},${beamAlpha.toFixed(3)})`);
-          lg.addColorStop(0.55, `rgba(${col},${(beamAlpha * 0.35).toFixed(3)})`);
+          const ox = W * ((i + 0.5) / beams);
+          const oy = -H * 0.08;
+          const sway = Math.sin(timeSec * (0.65 + i * 0.22) * vibeMeta.motion + i * 1.9) * 0.34;
+          const ang = Math.PI * 0.5 + sway;
+          const spread = 0.055 + vibeState.bass * 0.035;
+          const len = H * 1.25;
+          const col = i % 2 === 0 ? `${r2},${g2},${b2}` : `${r1},${g1},${b1}`;
+          const lg = bgCtx.createLinearGradient(ox, oy, ox + Math.cos(ang) * len, oy + Math.sin(ang) * len);
+          lg.addColorStop(0, `rgba(${col},${bAl.toFixed(3)})`);
+          lg.addColorStop(0.6, `rgba(${col},${(bAl * 0.25).toFixed(3)})`);
           lg.addColorStop(1, 'rgba(0,0,0,0)');
           bgCtx.fillStyle = lg;
           bgCtx.beginPath();
           bgCtx.moveTo(ox, oy);
-          bgCtx.lineTo(ox + Math.cos(baseAngle - spread) * len, oy + Math.sin(baseAngle - spread) * len);
-          bgCtx.lineTo(ox + Math.cos(baseAngle + spread) * len, oy + Math.sin(baseAngle + spread) * len);
+          bgCtx.lineTo(ox + Math.cos(ang - spread) * len, oy + Math.sin(ang - spread) * len);
+          bgCtx.lineTo(ox + Math.cos(ang + spread) * len, oy + Math.sin(ang + spread) * len);
           bgCtx.closePath();
           bgCtx.fill();
         }
-      } else if (vibeId === 'drift') {
-        // Túnel geométrico em perspectiva acelerando com o BPM & grave
-        const frames = 7;
-        const speed = (timeSec * (0.75 + vibeState.energy * 0.9)) % 1;
-        bgCtx.lineWidth = 1.6;
+      }
+
+      // 1C. Túnel geométrico em perspectiva (Phonk / Drift)
+      if (vibeId === 'drift') {
+        const frames = 6;
+        const speed = (timeSec * (0.72 + vibeState.energy * 0.95)) % 1;
+        bgCtx.lineWidth = 1.4;
         for (let i = 0; i < frames; i++) {
           const z = (i / frames + speed / frames) % 1;
-          const scaleZ = Math.pow(z, 2.2);
-          const rad = cardR * 0.65 + scaleZ * Math.hypot(W, H) * 0.62;
-          const alpha = clamp(Math.sin(z * Math.PI) * (0.14 + vibeState.bass * 0.26) * inten, 0, 0.42);
-          const col = i % 2 === 0 ? `${r2},${g2},${b2}` : `${r1},${g1},${b1}`;
-          bgCtx.strokeStyle = `rgba(${col},${alpha.toFixed(3)})`;
+          const sz = Math.pow(z, 2.2);
+          const rw = cardW * 0.8 + sz * W * 0.88;
+          const rh = cardH * 0.8 + sz * H * 0.88;
+          const al = clamp(Math.sin(z * Math.PI) * (0.12 + vibeState.bass * 0.24) * inten, 0, 0.38);
+          bgCtx.strokeStyle = i % 2 === 0 ? `rgba(${r2},${g2},${b2},${al.toFixed(3)})` : `rgba(${r1},${g1},${b1},${al.toFixed(3)})`;
           bgCtx.save();
           bgCtx.translate(cxPx, cyPx);
-          bgCtx.rotate(timeSec * 0.22 + z * 0.65);
-          bgCtx.beginPath();
-          const sides = 6;
-          for (let s = 0; s <= sides; s++) {
-            const a = (s / sides) * Math.PI * 2;
-            const px = Math.cos(a) * rad * 1.15;
-            const py = Math.sin(a) * rad * 0.85;
-            if (s === 0) bgCtx.moveTo(px, py);
-            else bgCtx.lineTo(px, py);
-          }
+          bgCtx.rotate(Math.sin(timeSec * 0.35) * 0.08 + z * 0.14);
+          drawRoundedRect(bgCtx, -rw / 2, -rh / 2, rw, rh, cardRadius * (1 + sz * 2));
           bgCtx.stroke();
           bgCtx.restore();
         }
-      } else if (vibeId === 'chill') {
-        // Fitas de aurora líquida ondulando com os médios
-        for (let band = 0; band < 3; band++) {
-          const col = band === 1 ? `${r2},${g2},${b2}` : `${r1},${g1},${b1}`;
-          const alpha = clamp((0.12 + vibeState.mid * 0.14) * inten, 0, 0.28);
-          bgCtx.strokeStyle = `rgba(${col},${alpha.toFixed(3)})`;
-          bgCtx.lineWidth = 28 + band * 14;
-          bgCtx.lineCap = 'round';
+      }
+
+      // 1D. Campo 3D Warp Hyperspace (profundidade Z real acelerando no grave e drops!)
+      const warpSpeed = S.playing
+        ? (vibeId === 'chill' || vibeId === 'cinema' ? 0.14 : 0.42 + vibeState.energy * 0.85 + vibeState.beat * 1.15 + vibeState.drop * 1.8) * vibeMeta.motion
+        : 0.05;
+      bgCtx.lineCap = 'round';
+      for (let i = 0; i < STAR_COUNT; i++) {
+        const st = stars[i];
+        st.pz = st.z;
+        st.z -= dt * warpSpeed * 0.42;
+        if (st.z <= 0.06) {
+          st.x = (Math.random() - 0.5) * 2.2;
+          st.y = (Math.random() - 0.5) * 1.8;
+          st.z = 1.0;
+          st.pz = 1.0;
+        }
+        const sx = cxPx + (st.x / st.z) * (W * 0.44);
+        const sy = cyPx + (st.y / st.z) * (H * 0.44);
+        const px = cxPx + (st.x / Math.min(1.1, st.pz + warpSpeed * 0.032)) * (W * 0.44);
+        const py = cyPx + (st.y / Math.min(1.1, st.pz + warpSpeed * 0.032)) * (H * 0.44);
+        if (sx < -40 || sx > W + 40 || sy < -40 || sy > H + 40) continue;
+        const depthFade = clamp(1 - st.z, 0, 1);
+        const al = clamp(depthFade * (0.32 + vibeState.energy * 0.42 + vibeState.drop * 0.3) * inten, 0, 0.82);
+        const col = st.tint === 0 ? `rgba(255,255,255,${al.toFixed(3)})` : `rgba(${r2},${g2},${b2},${al.toFixed(3)})`;
+        if (warpSpeed > 0.38) {
+          bgCtx.strokeStyle = col;
+          bgCtx.lineWidth = st.size * (0.5 + depthFade * 1.1);
           bgCtx.beginPath();
-          const baseY = H * (0.28 + band * 0.22);
-          for (let x = -20; x <= W + 20; x += W / 16) {
-            const wave = Math.sin(x * 0.0032 + timeSec * (0.5 + band * 0.2) + band) * (32 + vibeState.bass * 54);
-            const y = baseY + wave;
-            if (x === -20) bgCtx.moveTo(x, y);
-            else bgCtx.lineTo(x, y);
-          }
+          bgCtx.moveTo(px, py);
+          bgCtx.lineTo(sx, sy);
           bgCtx.stroke();
+        } else {
+          bgCtx.fillStyle = col;
+          bgCtx.beginPath();
+          bgCtx.arc(sx, sy, st.size * (0.6 + depthFade * 1.1), 0, Math.PI * 2);
+          bgCtx.fill();
         }
       }
 
-      // 1C. Halo Radial de Áudio abraçando simetricamente o Cartão da Capa (raios espelhados + aura)
-      const pulseK = 1.03 + vibeState.sub * 0.065 * inten;
-      const rxBase = cardRx * pulseK;
-      const ryBase = cardRy * pulseK;
-      const baseR = Math.max(rxBase, ryBase);
-      const spokes = 68;
-      const rotBase = timeSec * (0.14 * vibeMeta.motion);
-
-      // Brilho central difuso atrás da capa
-      const haloGlow = bgCtx.createRadialGradient(cxPx, cyPx, baseR * 0.62, cxPx, cyPx, baseR * (1.85 + vibeState.beat * 0.55));
-      haloGlow.addColorStop(0, `rgba(${r1},${g1},${b1},${clamp((0.24 + vibeState.beat * 0.3) * inten, 0, 0.58).toFixed(3)})`);
-      haloGlow.addColorStop(0.55, `rgba(${r2},${g2},${b2},${clamp((0.12 + vibeState.high * 0.22) * inten, 0, 0.4).toFixed(3)})`);
-      haloGlow.addColorStop(1, 'rgba(0,0,0,0)');
-      bgCtx.fillStyle = haloGlow;
-      bgCtx.beginPath();
-      bgCtx.arc(cxPx, cyPx, baseR * (1.85 + vibeState.beat * 0.55), 0, Math.PI * 2);
-      bgCtx.fill();
-
-      // Raios do espectro elíptico abraçando o card por igual nos 4 lados
-      bgCtx.lineCap = 'round';
-      for (let i = 0; i < spokes; i++) {
-        const halfIdx = i < spokes / 2 ? i : spokes - 1 - i;
-        let amp = 0;
-        if (freq && freq.length >= 32) {
-          const bin = Math.min(freq.length - 1, 1 + Math.floor((halfIdx / (spokes / 2)) * Math.min(54, freq.length - 2)));
-          amp = Math.pow(freq[bin] / 255, 1.45);
-        } else {
-          amp = Math.pow(0.25 + 0.45 * vibeState.energy + 0.3 * Math.sin(halfIdx * 0.45 - timeSec * 5), 1.4);
-        }
-        const len = (7 + amp * (46 + vibeState.drop * 34) * inten) * (W < 1000 ? 0.8 : 1);
-        const ang = (i / spokes) * Math.PI * 2 + rotBase;
-        const cos = Math.cos(ang), sin = Math.sin(ang);
-        const mix = halfIdx / (spokes / 2);
-        const rr = Math.round(r1 + (r2 - r1) * mix);
-        const gg = Math.round(g1 + (g2 - g1) * mix);
-        const bb = Math.round(b1 + (b2 - b1) * mix);
-        const al = clamp(0.2 + amp * 0.74, 0.16, 0.9);
-        bgCtx.strokeStyle = `rgba(${rr},${gg},${bb},${al.toFixed(3)})`;
-        bgCtx.lineWidth = 1.8 + amp * 2.2;
-        const x0 = cxPx + cos * rxBase;
-        const y0 = cyPx + sin * ryBase;
+      // 1E. Onda Líquida de Áudio no horizonte inferior (suave, orgânica, dual-layer spline)
+      const wavePts = 42;
+      const baseY = H * 0.89;
+      for (let layer = 0; layer < 2; layer++) {
+        const col = layer === 0 ? `${r1},${g1},${b1}` : `${r2},${g2},${b2}`;
+        const ampK = (layer === 0 ? 52 : 38) * inten * (0.65 + vibeState.energy * 0.8 + vibeState.drop * 0.55);
+        const al = clamp((layer === 0 ? 0.24 : 0.32) + vibeState.beat * 0.28, 0.14, 0.62);
+        bgCtx.strokeStyle = `rgba(${col},${al.toFixed(3)})`;
+        bgCtx.lineWidth = layer === 0 ? 2.6 : 1.7;
         bgCtx.beginPath();
-        bgCtx.moveTo(x0, y0);
-        bgCtx.lineTo(x0 + cos * len, y0 + sin * len);
+        let prevX = 0, prevY = baseY;
+        for (let i = 0; i <= wavePts; i++) {
+          const u = i / wavePts;
+          const x = u * W;
+          const env = Math.sin(u * Math.PI); // suaviza nas bordas esquerda/direita
+          let specVal = 0;
+          if (freq && freq.length >= 32) {
+            const sym = Math.abs(u - 0.5) * 2;
+            const bin = Math.min(freq.length - 1, 1 + Math.floor(sym * 44) + layer * 4);
+            specVal = Math.pow(freq[bin] / 255, 1.5);
+          } else {
+            specVal = 0.28 + 0.35 * vibeState.energy + 0.28 * Math.sin(u * 14 - timeSec * (3.2 + layer) + layer * 1.8);
+          }
+          const ripple = Math.sin(u * 10 + timeSec * (2.1 - layer * 0.6) + layer * 2.2) * (10 + vibeState.mid * 18);
+          const y = baseY - (specVal * ampK + ripple) * env;
+          if (i === 0) {
+            bgCtx.moveTo(x, y);
+          } else {
+            const mx = (prevX + x) * 0.5;
+            const my = (prevY + y) * 0.5;
+            bgCtx.quadraticCurveTo(prevX, prevY, mx, my);
+          }
+          prevX = x;
+          prevY = y;
+        }
         bgCtx.stroke();
       }
 
-      // 1D. Ondas de choque estilo After Effects Saber (aura suave + núcleo luminoso)
-      for (let i = rings.length - 1; i >= 0; i--) {
-        const rg = rings[i];
+      // 1F. Ecos de silhueta exata do Cartão da Capa (substitui linhas radiais com estética pro Apple/AE!)
+      for (let i = cardEchoes.length - 1; i >= 0; i--) {
+        const ec = cardEchoes[i];
+        ec.life -= dt * ec.speed;
+        if (ec.life <= 0) { cardEchoes.splice(i, 1); continue; }
+        const prog = 1 - ec.life;
+        const sc = 1 + (ec.scaleMax - 1) * (1 - Math.pow(1 - prog, 2.5));
+        const ew = cardW * sc;
+        const eh = cardH * sc;
+        const er = cardRadius * sc;
+        const al = clamp(ec.life * ec.life * 0.62 * inten, 0, 0.72);
+        const [cr, cg, cb] = ec.color;
+        // Aura difusa
+        bgCtx.strokeStyle = `rgba(${cr},${cg},${cb},${(al * 0.28).toFixed(3)})`;
+        bgCtx.lineWidth = Math.max(4, ec.width * ec.life * 4.2);
+        drawRoundedRect(bgCtx, cxPx - ew / 2, cyPx - eh / 2, ew, eh, er);
+        bgCtx.stroke();
+        // Contorno cristalino
+        bgCtx.strokeStyle = `rgba(255,255,255,${(al * 0.85).toFixed(3)})`;
+        bgCtx.lineWidth = Math.max(1, ec.width * ec.life * 0.75);
+        drawRoundedRect(bgCtx, cxPx - ew / 2, cyPx - eh / 2, ew, eh, er);
+        bgCtx.stroke();
+      }
+
+      // 1G. Ondas de impacto localizadas (ex: na palavra CLAP)
+      for (let i = shockRings.length - 1; i >= 0; i--) {
+        const rg = shockRings[i];
         rg.life -= dt * rg.speed;
-        if (rg.life <= 0) { rings.splice(i, 1); continue; }
+        if (rg.life <= 0) { shockRings.splice(i, 1); continue; }
         const prog = 1 - rg.life;
         const curR = rg.r + (rg.maxR - rg.r) * (1 - Math.pow(1 - prog, 2.6));
-        const al = clamp(rg.life * rg.life * 0.72 * inten, 0, 0.82);
+        const al = clamp(rg.life * rg.life * 0.65 * inten, 0, 0.78);
         const [cr, cg, cb] = rg.color;
-        // Aura larga
-        bgCtx.strokeStyle = `rgba(${cr},${cg},${cb},${(al * 0.28).toFixed(3)})`;
-        bgCtx.lineWidth = Math.max(4, rg.width * rg.life * 4.5);
+        bgCtx.strokeStyle = `rgba(${cr},${cg},${cb},${(al * 0.3).toFixed(3)})`;
+        bgCtx.lineWidth = Math.max(3, rg.width * rg.life * 3.8);
         bgCtx.beginPath();
         bgCtx.arc(rg.x, rg.y, curR, 0, Math.PI * 2);
         bgCtx.stroke();
-        // Núcleo especular nítido
-        bgCtx.strokeStyle = `rgba(255,255,255,${(al * 0.88).toFixed(3)})`;
-        bgCtx.lineWidth = Math.max(1, rg.width * rg.life * 0.75);
+        bgCtx.strokeStyle = `rgba(255,255,255,${(al * 0.82).toFixed(3)})`;
+        bgCtx.lineWidth = Math.max(1, rg.width * rg.life * 0.7);
         bgCtx.beginPath();
         bgCtx.arc(rg.x, rg.y, curR, 0, Math.PI * 2);
         bgCtx.stroke();
       }
 
-      // 1E. Partículas físicas (embers, bokeh, shards, sparks, speed-streaks)
+      // 1H. Partículas físicas semânticas (embers, bokeh, shards, sparks, speed-streaks)
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.life -= dt * p.decay;
@@ -651,8 +700,8 @@ export function createVisualStage({
         const al = clamp(Math.sin(p.life * Math.PI) * 0.85 * inten, 0, 0.9);
         if (p.kind === 'bokeh') {
           const g = bgCtx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size);
-          g.addColorStop(0, `rgba(${pr},${pg},${pb},${(al * 0.34).toFixed(3)})`);
-          g.addColorStop(0.6, `rgba(${pr},${pg},${pb},${(al * 0.14).toFixed(3)})`);
+          g.addColorStop(0, `rgba(${pr},${pg},${pb},${(al * 0.3).toFixed(3)})`);
+          g.addColorStop(0.6, `rgba(${pr},${pg},${pb},${(al * 0.1).toFixed(3)})`);
           g.addColorStop(1, 'rgba(0,0,0,0)');
           bgCtx.fillStyle = g;
           bgCtx.beginPath();
@@ -708,7 +757,7 @@ export function createVisualStage({
           fl.life -= dt * 2.2;
           if (fl.life <= 0) { flares.splice(i, 1); continue; }
           const [fr, fg, fb] = fl.color;
-          const al = clamp(fl.life * fl.life * 0.55 * fl.strength, 0, 0.65);
+          const al = clamp(fl.life * fl.life * 0.52 * fl.strength, 0, 0.62);
           const half = fl.span * (0.45 + (1 - fl.life) * 0.55);
           const lg = fgCtx.createLinearGradient(fl.x - half, fl.y, fl.x + half, fl.y);
           lg.addColorStop(0, 'rgba(0,0,0,0)');
@@ -717,32 +766,32 @@ export function createVisualStage({
           lg.addColorStop(0.65, `rgba(${fr},${fg},${fb},${(al * 0.45).toFixed(3)})`);
           lg.addColorStop(1, 'rgba(0,0,0,0)');
           fgCtx.fillStyle = lg;
-          const h = 2.5 + fl.life * 6;
+          const h = 2 + fl.life * 5.5;
           fgCtx.fillRect(fl.x - half, fl.y - h * 0.5, half * 2, h);
         }
 
-        // 2B. Raios elétricos (thunder/electric cue)
+        // 2B. Raios elétricos
         for (let i = bolts.length - 1; i >= 0; i--) {
           const bt = bolts[i];
           bt.life -= dt * 4.5;
           if (bt.life <= 0) { bolts.splice(i, 1); continue; }
           const [br, bgC, bb] = bt.color;
           fgCtx.strokeStyle = `rgba(${br},${bgC},${bb},${clamp(bt.life * 0.9, 0, 0.95).toFixed(3)})`;
-          fgCtx.lineWidth = 2.5 * bt.life;
+          fgCtx.lineWidth = 2.4 * bt.life;
           fgCtx.beginPath();
           bt.pts.forEach((pt, idx) => (idx === 0 ? fgCtx.moveTo(pt.x, pt.y) : fgCtx.lineTo(pt.x, pt.y)));
           fgCtx.stroke();
         }
 
-        // 2C. Speed-lines de borda durante DROP explosivo
-        if (vibeState.drop > 0.25 && (vibeId === 'hype' || vibeId === 'drift' || vibeId === 'neon')) {
-          const lines = 22;
-          const dAl = clamp((vibeState.drop - 0.25) * 0.42 * inten, 0, 0.35);
+        // 2C. Speed-lines de perímetro durante DROP explosivo
+        if (vibeState.drop > 0.28 && (vibeId === 'hype' || vibeId === 'drift' || vibeId === 'neon')) {
+          const lines = 20;
+          const dAl = clamp((vibeState.drop - 0.28) * 0.36 * inten, 0, 0.3);
           fgCtx.strokeStyle = `rgba(${r2},${g2},${b2},${dAl.toFixed(3)})`;
-          fgCtx.lineWidth = 1.6;
+          fgCtx.lineWidth = 1.4;
           for (let i = 0; i < lines; i++) {
-            const ang = (i / lines) * Math.PI * 2 + timeSec * 0.8;
-            const rIn = Math.min(W, H) * (0.42 + ((i * 19 + Math.floor(timeSec * 30)) % 10) * 0.025);
+            const ang = (i / lines) * Math.PI * 2 + timeSec * 0.7;
+            const rIn = Math.min(W, H) * (0.46 + ((i * 19 + Math.floor(timeSec * 30)) % 10) * 0.024);
             const rOut = Math.hypot(W, H) * 0.68;
             fgCtx.beginPath();
             fgCtx.moveTo(cxPx + Math.cos(ang) * rIn, cyPx + Math.sin(ang) * rIn);
@@ -751,23 +800,22 @@ export function createVisualStage({
           }
         }
 
-        // 2D. Glitch scan-tear cromático nos snares fortes (drift/hype)
-        if (camRgb > 0.38 && (vibeId === 'drift' || vibeId === 'hype')) {
-          const tears = 2;
-          for (let t = 0; t < tears; t++) {
+        // 2D. Glitch scan-tear cromático nos snares fortes
+        if (camRgb > 0.42 && (vibeId === 'drift' || vibeId === 'hype')) {
+          for (let t = 0; t < 2; t++) {
             const ty = ((Math.sin(timeSec * 41 + t * 13) * 0.5 + 0.5) * H);
-            const th = 2 + (t % 2) * 3;
+            const th = 1.8 + (t % 2) * 2.4;
             fgCtx.fillStyle = t === 0
-              ? `rgba(255,30,90,${(camRgb * 0.22).toFixed(3)})`
-              : `rgba(0,235,255,${(camRgb * 0.22).toFixed(3)})`;
+              ? `rgba(255,30,90,${(camRgb * 0.18).toFixed(3)})`
+              : `rgba(0,235,255,${(camRgb * 0.18).toFixed(3)})`;
             fgCtx.fillRect(0, ty, W, th);
           }
         }
 
-        // 2E. Exposure Flash Frame cinematográfico (suave e controlado)
+        // 2E. Exposure Flash Frame cinematográfico
         if (flashAlpha > 0.002) {
           const [fr, fg, fb] = flashColor;
-          fgCtx.fillStyle = `rgba(${fr},${fg},${fb},${clamp(flashAlpha, 0, 0.18).toFixed(3)})`;
+          fgCtx.fillStyle = `rgba(${fr},${fg},${fb},${clamp(flashAlpha, 0, 0.16).toFixed(3)})`;
           fgCtx.fillRect(0, 0, W, H);
         }
 
