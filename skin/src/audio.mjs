@@ -28,13 +28,13 @@ export function createAudioController({
       aSrc.connect(analyser);
       aTrack = at[0];
       aSilent = 0;
-      if (actx.state !== 'running') actx.resume().catch(() => {});
+      if (actx.state !== 'running' && actx.state !== 'closed') actx.resume().catch(() => {});
     } catch (e) { console.warn('[vitral] análise de áudio falhou', e); }
   }
 
   function audioWatch() {
     if (!capStream) return;
-    if (actx && actx.state !== 'running') actx.resume().catch(() => {});
+    if (actx && actx.state !== 'running' && actx.state !== 'closed') actx.resume().catch(() => {});
     const cur = capStream.getAudioTracks().find((t) => t.readyState === 'live');
     if (!cur) return;
     if (cur !== aTrack || !aSrc) return hookAudio(capStream);
@@ -69,7 +69,7 @@ export function createAudioController({
     } catch (e) { console.warn('[vitral] captura do vídeo falhou', e); }
   }
 
-  const audioGesture = () => { if (actx && actx.state !== 'running') actx.resume().catch(() => {}); };
+  const audioGesture = () => { if (actx && actx.state !== 'running' && actx.state !== 'closed') actx.resume().catch(() => {}); };
   window.addEventListener('pointerdown', audioGesture, true);
   window.addEventListener('keydown', audioGesture, true);
 
@@ -102,7 +102,7 @@ export function createAudioController({
       ambiCtx.drawImage(video, 0, 0, 48, 27);
       const col = accentFrom(ambi);
       if (!col) return;
-      const p = V.vidAc || col, k = 0.16, mix = (a, b) => a.map((v, i) => v + (b[i] - v) * k);
+      const p = V.vidAc || col, k = 0.22, mix = (a, b) => a.map((v, i) => v + (b[i] - v) * k);
       V.vidAc = { ac: mix(p.ac, col.ac), acl: mix(p.acl, col.acl) };
       onAccentApply?.();
     } catch {}
@@ -245,7 +245,7 @@ export function createAudioController({
       if (SP ? (pulseSyncN % 4 === 0) : (pulseSyncN % 2 === 0)) getSyncLyrics?.();
     }
     if (fx === 'espectro') drawSpec();
-    if (++ambiN % 6 === 0) ambiSample();
+    if (++ambiN % 10 === 0) ambiSample();
     if (pulseNeeded()) pulseId = requestAnimationFrame(pulse);
   }
 

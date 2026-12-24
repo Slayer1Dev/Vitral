@@ -2,6 +2,18 @@
 
 Todas as mudanças notáveis da versão de PC do Vitral (App Desktop Windows em Electron + Extensão MV3 para Chrome/Edge/Brave) são documentadas aqui.
 
+## [2.1.1] - 2026-12-23
+
+### Estabilidade, Velocidade & Polimento de Design
+- **Recuperação automática de contexto WebGL** (`webglcontextlost` / `webglcontextrestored`) com liberação de shaders intermediários (`deleteShader`) após o link, evitando perda definitiva do palco GPU após suspensão do Windows ou troca de monitor/HDR.
+- **Zero gasto de GPU em pausa e teto inteligente em 4K**: o shader pausa o loop de desenho após assentar efeitos quando a música está pausada, evita reescritas de `opacity` por frame e aplica teto de 1120 px internos com upscaling bilinear de hardware (60fps liso até em monitores 4K ultrawide).
+- **Redução de CPU na main thread**: `ambiSample` otimizado (~40% menos leituras de canvas por segundo), `renderQueue` pausado quando em Modo Limpo ou com Configurações abertas, guardas de estado `AudioContext !== 'closed'` e reset do tilt 3D ao virar o cartão de créditos.
+- **Correções de design e responsividade**:
+  - Notificações **Toast** reposicionadas acima da barra inferior (estilo HUD), sem nunca sobrepor a data/relógio no topo.
+  - Contraste reforçado atrás da tipografia cinética (`.vt-lyr-text`) sobre flares/auroras claras.
+  - Barra de rolagem sutil no painel de Configurações (`.vt-cfg-scroll`), duplo-clique na faixa superior para maximizar/restaurar janela e ajuste responsivo da barra inferior/cartão em janelas compactas (`900×560` a `1080px`).
+  - Fallback de versão atualizado no `preload.js` e tecla `Enter` para reconectar em `offline.html`.
+
 ## [2.1.0] - 2026-12-23
 
 ### Motor GPU WebGL GLSL 60fps & Letra Limpa

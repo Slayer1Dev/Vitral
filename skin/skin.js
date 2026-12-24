@@ -1,7 +1,7 @@
 // Vitral — bundle gerado a partir de skin/src/* por dev/build-skin.mjs.
 (() => {
   // skin/src/version.mjs
-  var APP_VERSION = "2.1.0";
+  var APP_VERSION = "2.1.1";
 
   // skin/src/config.mjs
   var CFG_DEF = {
@@ -1923,6 +1923,7 @@
     bg.append(artA, artB, video, el("div", "vt-shade"));
     const glow = el("div", "vt-glow");
     const drag = el("div", "vt-drag");
+    drag.ondblclick = () => host.toggleMaximize?.();
     const lights = el("div", "vt-lights");
     const lightBtn = (c, ic, fn, t) => {
       const b = el("button", "vt-light " + c);
@@ -2193,6 +2194,7 @@
       clearTimeout(leaveTimer);
       if (SP || !back) return;
       if (open && (!S.id || isAdShowing())) return;
+      if (open) resetTilt();
       flip.classList.toggle("vt-turned", open);
       flip.setAttribute("aria-expanded", String(open));
       flip.setAttribute("aria-label", open ? "Voltar à capa" : "Ver créditos da faixa");
@@ -3614,16 +3616,21 @@ void main() {
     let gl = null;
     let glProg = null;
     let uLoc = null;
-    try {
-      const ctx = bgCanvas.getContext("webgl", {
-        alpha: false,
-        antialias: false,
-        depth: false,
-        stencil: false,
-        preserveDrawingBuffer: false,
-        powerPreference: "high-performance"
-      });
-      if (ctx && typeof ctx.createShader === "function") {
+    let glLost = false;
+    function initWebGL() {
+      gl = null;
+      glProg = null;
+      uLoc = null;
+      try {
+        const ctx = bgCanvas.getContext("webgl", {
+          alpha: false,
+          antialias: false,
+          depth: false,
+          stencil: false,
+          preserveDrawingBuffer: false,
+          powerPreference: "high-performance"
+        });
+        if (!ctx || typeof ctx.createShader !== "function") return false;
         const compile = (type, src) => {
           const sh = ctx.createShader(type);
           ctx.shaderSource(sh, src);
@@ -3637,44 +3644,58 @@ void main() {
         };
         const vs = compile(ctx.VERTEX_SHADER, VERT_SRC);
         const fs = compile(ctx.FRAGMENT_SHADER, FRAG_SRC);
-        if (vs && fs) {
-          const prog = ctx.createProgram();
-          ctx.attachShader(prog, vs);
-          ctx.attachShader(prog, fs);
-          ctx.linkProgram(prog);
-          if (ctx.getProgramParameter(prog, ctx.LINK_STATUS)) {
-            const buf = ctx.createBuffer();
-            ctx.bindBuffer(ctx.ARRAY_BUFFER, buf);
-            ctx.bufferData(ctx.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), ctx.STATIC_DRAW);
-            const aPos = ctx.getAttribLocation(prog, "aPos");
-            ctx.enableVertexAttribArray(aPos);
-            ctx.vertexAttribPointer(aPos, 2, ctx.FLOAT, false, 0, 0);
-            ctx.useProgram(prog);
-            gl = ctx;
-            glProg = prog;
-            uLoc = {
-              uRes: ctx.getUniformLocation(prog, "uRes"),
-              uTime: ctx.getUniformLocation(prog, "uTime"),
-              uCard: ctx.getUniformLocation(prog, "uCard"),
-              uAc1: ctx.getUniformLocation(prog, "uAc1"),
-              uAc2: ctx.getUniformLocation(prog, "uAc2"),
-              uBands: ctx.getUniformLocation(prog, "uBands"),
-              uFX: ctx.getUniformLocation(prog, "uFX"),
-              uShock: ctx.getUniformLocation(prog, "uShock"),
-              uShockPos: ctx.getUniformLocation(prog, "uShockPos"),
-              uFlarePos: ctx.getUniformLocation(prog, "uFlarePos"),
-              uVibe: ctx.getUniformLocation(prog, "uVibe"),
-              uRgb: ctx.getUniformLocation(prog, "uRgb"),
-              uCueTint: ctx.getUniformLocation(prog, "uCueTint")
-            };
-          } else {
-            console.warn("[vitral] shader link:", ctx.getProgramInfoLog(prog));
-          }
+        if (!vs || !fs) return false;
+        const prog = ctx.createProgram();
+        ctx.attachShader(prog, vs);
+        ctx.attachShader(prog, fs);
+        ctx.linkProgram(prog);
+        ctx.deleteShader(vs);
+        ctx.deleteShader(fs);
+        if (!ctx.getProgramParameter(prog, ctx.LINK_STATUS)) {
+          console.warn("[vitral] shader link:", ctx.getProgramInfoLog(prog));
+          ctx.deleteProgram(prog);
+          return false;
         }
+        const buf = ctx.createBuffer();
+        ctx.bindBuffer(ctx.ARRAY_BUFFER, buf);
+        ctx.bufferData(ctx.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), ctx.STATIC_DRAW);
+        const aPos = ctx.getAttribLocation(prog, "aPos");
+        ctx.enableVertexAttribArray(aPos);
+        ctx.vertexAttribPointer(aPos, 2, ctx.FLOAT, false, 0, 0);
+        ctx.useProgram(prog);
+        gl = ctx;
+        glProg = prog;
+        uLoc = {
+          uRes: ctx.getUniformLocation(prog, "uRes"),
+          uTime: ctx.getUniformLocation(prog, "uTime"),
+          uCard: ctx.getUniformLocation(prog, "uCard"),
+          uAc1: ctx.getUniformLocation(prog, "uAc1"),
+          uAc2: ctx.getUniformLocation(prog, "uAc2"),
+          uBands: ctx.getUniformLocation(prog, "uBands"),
+          uFX: ctx.getUniformLocation(prog, "uFX"),
+          uShock: ctx.getUniformLocation(prog, "uShock"),
+          uShockPos: ctx.getUniformLocation(prog, "uShockPos"),
+          uFlarePos: ctx.getUniformLocation(prog, "uFlarePos"),
+          uVibe: ctx.getUniformLocation(prog, "uVibe"),
+          uRgb: ctx.getUniformLocation(prog, "uRgb"),
+          uCueTint: ctx.getUniformLocation(prog, "uCueTint")
+        };
+        if (glW > 0 && glH > 0) ctx.viewport(0, 0, glW, glH);
+        return true;
+      } catch (e) {
+        console.warn("[vitral] WebGL indisponível", e);
+        return false;
       }
-    } catch (e) {
-      console.warn("[vitral] WebGL indisponível", e);
     }
+    initWebGL();
+    bgCanvas.addEventListener("webglcontextlost", (e) => {
+      e.preventDefault();
+      glLost = true;
+    });
+    bgCanvas.addEventListener("webglcontextrestored", () => {
+      glLost = false;
+      initWebGL();
+    });
     const canDrawFg = !!(fgCtx && typeof fgCtx.beginPath === "function" && typeof fgCtx.moveTo === "function");
     let W = 0, H = 0, glW = 0, glH = 0, dpr = 1;
     let cardCx = 0.5, cardCy = 0.58;
@@ -3687,11 +3708,12 @@ void main() {
         W = cw;
         H = ch;
         dpr = nextDpr;
-        glW = Math.max(320, Math.round(W * Math.min(0.8, dpr * 0.65)));
-        glH = Math.max(180, Math.round(H * Math.min(0.8, dpr * 0.65)));
+        const scaleK = Math.min(0.76, dpr * 0.62, 1120 / cw);
+        glW = Math.max(320, Math.round(cw * scaleK));
+        glH = Math.max(180, Math.round(ch * scaleK));
         bgCanvas.width = glW;
         bgCanvas.height = glH;
-        if (gl) gl.viewport(0, 0, glW, glH);
+        if (gl && !glLost) gl.viewport(0, 0, glW, glH);
         fgCanvas.width = Math.round(W * dpr);
         fgCanvas.height = Math.round(H * dpr);
       }
@@ -3727,6 +3749,8 @@ void main() {
     let lastCamSig = "";
     let lastVibeAttr = "";
     let lastIntensityAttr = "";
+    let lastDrawShader = null;
+    let idleFramesPainted = 0;
     const bolts = [];
     function spawnBolt() {
       if (bolts.length >= 3) bolts.shift();
@@ -3964,9 +3988,15 @@ void main() {
         root.style.setProperty("--high", vibeState.high.toFixed(3));
         root.style.setProperty("--drop", vibeState.drop.toFixed(3));
       }
-      const drawShader = active && cfg.stageFx && !rm && gl && glProg;
-      bgCanvas.style.opacity = drawShader ? "" : "0";
-      if (drawShader) {
+      const drawShader = active && cfg.stageFx && !rm && !glLost && !!(gl && glProg);
+      if (drawShader !== lastDrawShader) {
+        lastDrawShader = drawShader;
+        bgCanvas.style.opacity = drawShader ? "" : "0";
+      }
+      const hasTransient = shockStr > 2e-3 || flareStr > 2e-3 || flashAlpha > 2e-3 || cueStr > 2e-3 || vibeState.beat > 5e-3;
+      if (S.playing || hasTransient) idleFramesPainted = 0;
+      if (drawShader && (S.playing || hasTransient || idleFramesPainted < 2)) {
+        if (!S.playing && !hasTransient) idleFramesPainted++;
         gl.uniform2f(uLoc.uRes, glW, glH);
         gl.uniform1f(uLoc.uTime, shaderTime);
         gl.uniform2f(uLoc.uCard, cardCx, cardCy);
@@ -4071,7 +4101,7 @@ void main() {
         aSrc.connect(analyser);
         aTrack = at[0];
         aSilent = 0;
-        if (actx.state !== "running") actx.resume().catch(() => {
+        if (actx.state !== "running" && actx.state !== "closed") actx.resume().catch(() => {
         });
       } catch (e) {
         console.warn("[vitral] análise de áudio falhou", e);
@@ -4079,7 +4109,7 @@ void main() {
     }
     function audioWatch() {
       if (!capStream) return;
-      if (actx && actx.state !== "running") actx.resume().catch(() => {
+      if (actx && actx.state !== "running" && actx.state !== "closed") actx.resume().catch(() => {
       });
       const cur = capStream.getAudioTracks().find((t) => t.readyState === "live");
       if (!cur) return;
@@ -4136,7 +4166,7 @@ void main() {
       }
     }
     const audioGesture = () => {
-      if (actx && actx.state !== "running") actx.resume().catch(() => {
+      if (actx && actx.state !== "running" && actx.state !== "closed") actx.resume().catch(() => {
       });
     };
     window.addEventListener("pointerdown", audioGesture, true);
@@ -4170,7 +4200,7 @@ void main() {
         ambiCtx.drawImage(video, 0, 0, 48, 27);
         const col = accentFrom(ambi);
         if (!col) return;
-        const p = V.vidAc || col, k = 0.16, mix = (a, b) => a.map((v, i) => v + (b[i] - v) * k);
+        const p = V.vidAc || col, k = 0.22, mix = (a, b) => a.map((v, i) => v + (b[i] - v) * k);
         V.vidAc = { ac: mix(p.ac, col.ac), acl: mix(p.acl, col.acl) };
         onAccentApply?.();
       } catch {
@@ -4311,7 +4341,7 @@ void main() {
         if (SP ? pulseSyncN % 4 === 0 : pulseSyncN % 2 === 0) getSyncLyrics?.();
       }
       if (fx === "espectro") drawSpec();
-      if (++ambiN % 6 === 0) ambiSample();
+      if (++ambiN % 10 === 0) ambiSample();
       if (pulseNeeded()) pulseId = requestAnimationFrame(pulse);
     }
     const syncHidden = () => {
@@ -5763,7 +5793,7 @@ void main() {
         bShuf.classList.toggle("on", shuf);
         bShuf.setAttribute("aria-pressed", String(shuf));
       }
-      if (tickN % 3 === 0) ui.renderQueue();
+      if (tickN % 3 === 0 && !S.clean && !root.classList.contains("vt-cfg-open")) ui.renderQueue();
     }
     return {
       api,

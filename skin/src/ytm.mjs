@@ -381,7 +381,7 @@ export function createYtmController({
     const shuf = !!(sb && (sb.getAttribute('aria-pressed') === 'true' || sb.getAttribute('aria-checked') === 'true' || sb.hasAttribute('active')));
     if (shuf !== V.shuf) { V.shuf = shuf; bShuf.classList.toggle('on', shuf); bShuf.setAttribute('aria-pressed', String(shuf)); }
 
-    if (tickN % 3 === 0) ui.renderQueue();
+    if (tickN % 3 === 0 && !S.clean && !root.classList.contains('vt-cfg-open')) ui.renderQueue();
   }
 
   return {

@@ -45,6 +45,7 @@ export function createUiShell({ V, S, cfg, SP, host, glass, defs, clock, dom, on
   const glow = el('div', 'vt-glow');
 
   const drag = el('div', 'vt-drag');
+  drag.ondblclick = () => host.toggleMaximize?.();
   const lights = el('div', 'vt-lights');
   const lightBtn = (c, ic, fn, t) => {
     const b = el('button', 'vt-light ' + c);
@@ -328,6 +329,7 @@ export function createUiShell({ V, S, cfg, SP, host, glass, defs, clock, dom, on
     clearTimeout(leaveTimer);
     if (SP || !back) return;
     if (open && (!S.id || isAdShowing())) return;
+    if (open) resetTilt();
     flip.classList.toggle('vt-turned', open);
     flip.setAttribute('aria-expanded', String(open));
     flip.setAttribute('aria-label', open ? 'Voltar à capa' : 'Ver créditos da faixa');

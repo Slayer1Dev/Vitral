@@ -155,7 +155,7 @@
       document.getElementById('b-min').addEventListener('click', () => host.minimize && host.minimize());
       document.getElementById('b-full').addEventListener('click', () => host.toggleFullscreen && host.toggleFullscreen());
       window.addEventListener('keydown', (e) => {
-        if (e.key === 'F5') { e.preventDefault(); retry(); }
+        if (e.key === 'F5' || (e.key === 'Enter' && document.activeElement === document.body)) { e.preventDefault(); retry(); }
       });
     })();
   </script>
