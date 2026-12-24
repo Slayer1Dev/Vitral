@@ -324,6 +324,7 @@ export function createYtmController({
       S.key = key; S.id = id; S.title = title; S.artist = artist;
       titleEl.textContent = nowT.textContent = title || '—';
       artistEl.textContent = nowA.textContent = artist || '';
+      if (idChanged) ui.pulseAnim?.(ui.now, 'vt-now-swap');
       ui.setArt(cands);
       if (idChanged) {
         L.lines = null; L.source = ''; L.pendingDurKey = ''; L.durRetriedFor = '';
@@ -340,10 +341,12 @@ export function createYtmController({
       lyrics.loadLyrics();
     }
     if (playing !== S.playing) {
+      const hadState = tickN > 2;
       S.playing = playing;
       root.classList.toggle('vt-playing', playing);
       ui.H(bPlay).h = ui.icon(playing ? 'pause' : 'play');
       bPlay.setAttribute('aria-label', playing ? 'Pausar' : 'Tocar');
+      if (hadState) ui.pulseAnim?.(bPlay, 'vt-icon-pop');
       if (cfg.editMode) edit.EditDirector.onPlayPause(playing);
       if (playing) audio.wakePulse();
     }
@@ -371,12 +374,32 @@ export function createYtmController({
     const vv = String(p.isMuted() ? 0 : p.getVolume());
     if (document.activeElement !== volIn && vv !== lastVolV) { lastVolV = vv; volIn.value = vv; }
     const muted = p.isMuted() || p.getVolume() === 0;
-    if (muted !== V.muted) { V.muted = muted; ui.H(bVol).h = ui.icon(muted ? 'mute' : 'vol'); bVol.setAttribute('aria-label', muted ? 'Ativar som' : 'Silenciar'); }
+    if (muted !== V.muted) {
+      const hadMuted = V.muted !== undefined;
+      V.muted = muted;
+      ui.H(bVol).h = ui.icon(muted ? 'mute' : 'vol');
+      bVol.setAttribute('aria-label', muted ? 'Ativar som' : 'Silenciar');
+      if (hadMuted) ui.pulseAnim?.(bVol, 'vt-icon-pop');
+    }
     const bEl = bar();
     const rm = bEl?.getAttribute('repeat-mode') || 'NONE';
-    if (rm !== V.rm) { V.rm = rm; ui.H(bRep).h = ui.icon(rm === 'ONE' ? 'repeat1' : 'repeat'); bRep.classList.toggle('on', rm !== 'NONE'); bRep.setAttribute('aria-pressed', String(rm !== 'NONE')); }
+    if (rm !== V.rm) {
+      const hadRm = V.rm !== undefined;
+      V.rm = rm;
+      ui.H(bRep).h = ui.icon(rm === 'ONE' ? 'repeat1' : 'repeat');
+      bRep.classList.toggle('on', rm !== 'NONE');
+      bRep.setAttribute('aria-pressed', String(rm !== 'NONE'));
+      if (hadRm) ui.pulseAnim?.(bRep, 'vt-icon-pop');
+    }
     const ls = ytLikeRenderer()?.getAttribute('like-status') || '';
-    if (ls !== V.ls) { V.ls = ls; ui.H(bLike).h = ui.icon(ls === 'LIKE' ? 'heartOn' : 'heart'); bLike.classList.toggle('on', ls === 'LIKE'); bLike.setAttribute('aria-pressed', String(ls === 'LIKE')); }
+    if (ls !== V.ls) {
+      const prevLs = V.ls;
+      V.ls = ls;
+      ui.H(bLike).h = ui.icon(ls === 'LIKE' ? 'heartOn' : 'heart');
+      bLike.classList.toggle('on', ls === 'LIKE');
+      bLike.setAttribute('aria-pressed', String(ls === 'LIKE'));
+      if (prevLs !== undefined && ls === 'LIKE') ui.pulseAnim?.(bLike, 'vt-heart-pop');
+    }
     const sb = bEl ? $('.shuffle', bEl) : null;
     const shuf = !!(sb && (sb.getAttribute('aria-pressed') === 'true' || sb.getAttribute('aria-checked') === 'true' || sb.hasAttribute('active')));
     if (shuf !== V.shuf) { V.shuf = shuf; bShuf.classList.toggle('on', shuf); bShuf.setAttribute('aria-pressed', String(shuf)); }

@@ -1,7 +1,7 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 const versionArg = process.argv.find((a) => a.startsWith('--vitral-version='));
-const version = versionArg ? versionArg.slice('--vitral-version='.length) : '2.1.2';
+const version = versionArg ? versionArg.slice('--vitral-version='.length) : '2.2.0';
 
 function subscribe(channel, fn) {
   if (typeof fn !== 'function') return () => {};

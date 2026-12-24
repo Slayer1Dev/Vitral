@@ -219,10 +219,26 @@ test('boot sandbox YTM com Trusted Types rigoroso, ARIA completo e alternância 
   assert.ok(V.vibe && V.stage);
   assert.ok(root.querySelector('.vt-stage-bg'));
   assert.ok(root.querySelector('.vt-stage-fg'));
+  assert.ok(root.querySelector('.vt-dock .vt-fx-group'));
   assert.ok(root.querySelector('.vt-dock .vt-bedit'));
   assert.ok(root.querySelector('.vt-dock .vt-dock-vibe'));
   assert.equal(root.querySelector('.vt-stage .vt-edit-pill'), null);
   assert.equal(root.querySelector('.vt-stage .vt-vibe-pill'), null);
+
+  // Cápsula Edit FX + Vibe recolhe/expande lateralmente ao ligar e desligar
+  const fxGroup = root.querySelector('.vt-fx-group');
+  const bEdit = root.querySelector('.vt-bedit');
+  const vibePill = root.querySelector('.vt-dock-vibe');
+  assert.equal(fxGroup.classList.contains('open'), true);
+  assert.equal(vibePill.getAttribute('aria-hidden'), 'false');
+  bEdit.click();
+  assert.equal(fxGroup.classList.contains('open'), false);
+  assert.equal(vibePill.getAttribute('aria-hidden'), 'true');
+  assert.equal(vibePill.tabIndex, -1);
+  bEdit.click();
+  assert.equal(fxGroup.classList.contains('open'), true);
+  assert.equal(vibePill.getAttribute('aria-hidden'), 'false');
+  assert.equal(vibePill.tabIndex, 0);
 
   // Modo original via srcBtn e backPill
   root.querySelector('.vt-src').click();

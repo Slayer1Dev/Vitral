@@ -2,6 +2,17 @@
 
 Todas as mudanças notáveis da versão de PC do Vitral (App Desktop Windows em Electron + Extensão MV3 para Chrome/Edge/Brave) são documentadas aqui.
 
+## [2.2.0] - 2026-12-24
+
+### Sistema de Micro-Animações & Motion Pixel-Perfect (PC)
+- **Cápsula Edit FX ↔ Vibe na barra inferior**: ao desligar o Modo Edit, o badge de Vibe (`HYPE`, `NEON`, `AUTO`, etc.) desliza suavemente para dentro do botão spark recolhendo a largura sem saltos (`grid-template-columns: 0fr → 1fr` com curva assimétrica de mola e desfoque óptico); ao ligar, emerge lateralmente de dentro do botão com giro luminoso do ícone e cápsula unificada Liquid Glass. A troca de Vibe anima o texto verticalmente com micro-pulso da cápsula.
+- **Micro-interações táteis na barra inferior**: física de mola unificada (`--ease-spring` / `--ease-fluid`), ponto indicador `.vt-btn::after` com escala suave, pop de ícone ao alternar Play/Pause/Mudo/Repetir, impulso direcional em Anterior/Próxima, celebração elástica no coração ao curtir, rotação 90° no botão de Configurações, crossfade suave de capa/título em `.vt-now`, controle de volume elástico e barra de progresso/tooltip com resposta de mola.
+- **Coreografia de painéis e modos**:
+  - **Auto-ocultar & Modo Limpo**: barra desliza para baixo, fila recolhe em perspectiva 3D, pílula `Letra` e topo saem com movimento coordenado em vez de apenas apagar opacidade.
+  - **Configurações**: entrada fluida em cascata das seções (`.vt-cs`), switches estilo Liquid Glass com *squash-and-stretch* ao pressionar, chips com elevação tátil e sliders com halo no foco/arraste.
+  - **Busca, Biblioteca, Créditos 3D, Toast e Atalhos**: abertura coreografada de busca + painel, animação de navegação entre páginas da biblioteca, entrada em cascata das linhas de crédito ao virar o cartão 3D, entrada escalonada dos botões de janela no canto superior, barra original com slide-down e re-pulso no Toast HUD para comandos consecutivos.
+  - Cobertura integral de `prefers-reduced-motion: reduce`.
+
 ## [2.1.2] - 2026-12-23
 
 ### Correção Crítica do Cartão 3D, WebGL & Contraste

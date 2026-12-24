@@ -145,12 +145,20 @@ export function createUiShell({ V, S, cfg, SP, host, glass, defs, clock, dom, on
   const bSearch = btn('', 'search', 'Buscar (Ctrl+K)');
   const bLyr = btn('', 'lyrics', 'Letra (L)');
   bLyr.setAttribute('aria-pressed', 'false');
+  const fxGroup = el('div', 'vt-fx-group' + (cfg.editMode ? ' open' : ''));
   const bEdit = btn('vt-bedit', 'spark', 'Cena Viva & Edit FX (E)');
   bEdit.setAttribute('aria-pressed', String(!!cfg.editMode));
+  const vibeSlot = el('div', 'vt-vibe-slot');
+  const vibeClip = el('div', 'vt-vibe-clip');
   const vibePill = el('button', 'vt-dock-vibe');
-  H(vibePill).h = icon('vibe') + '<span>AUTO</span>';
+  H(vibePill).h = icon('vibe') + '<span class="vt-vibe-lbl">AUTO</span>';
   vibePill.title = 'Trocar Vibe da Cena (V)';
   vibePill.setAttribute('aria-label', 'Trocar Vibe da Cena');
+  vibePill.tabIndex = cfg.editMode ? 0 : -1;
+  vibePill.setAttribute('aria-hidden', String(!cfg.editMode));
+  vibeClip.append(vibePill);
+  vibeSlot.append(vibeClip);
+  fxGroup.append(bEdit, vibeSlot);
   const vol = el('div', 'vt-vol');
   const bVol = btn('', 'vol', 'Volume (M silencia)');
   bVol.setAttribute('aria-label', 'Silenciar');
@@ -174,7 +182,7 @@ export function createUiShell({ V, S, cfg, SP, host, glass, defs, clock, dom, on
   seekBar.append(seekFill);
   const seekTip = el('span', 'vt-seek-tip');
   seek.append(seekBar, seekTip);
-  dock.append(srcBtn, bPrev, bPlay, bNext, bShuf, bRep, now, bLike, bLib, bSearch, bLyr, bEdit, vibePill, vol, bFull, seek);
+  dock.append(srcBtn, bPrev, bPlay, bNext, bShuf, bRep, now, bLike, bLib, bSearch, bLyr, fxGroup, vol, bFull, seek);
 
   const search = glass(el('div', 'vt-search vt-smoke'), { blur: 8, scale: 70, bezel: 20 });
   H(search).h = icon('search');
@@ -248,10 +256,19 @@ export function createUiShell({ V, S, cfg, SP, host, glass, defs, clock, dom, on
   root.append(defs, bg, glow, editLayer, drag, lights, topRight, clock.clock, queue, lyrics, stage, panel, search, dock, toastEl, origBar, helpModal);
   (document.body || document.documentElement).append(root);
 
+  const pulseAnim = (node, cls) => {
+    if (!node) return;
+    node.classList.remove(cls);
+    void node.offsetWidth;
+    node.classList.add(cls);
+  };
+
   let toastT = 0;
   const toast = (msg) => {
+    const alreadyOn = toastEl.classList.contains('on');
     toastEl.textContent = msg;
     toastEl.classList.add('on');
+    if (alreadyOn) pulseAnim(toastEl, 'vt-toast-bump');
     clearTimeout(toastT);
     toastT = setTimeout(() => toastEl.classList.remove('on'), 2600);
   };
@@ -321,7 +338,17 @@ export function createUiShell({ V, S, cfg, SP, host, glass, defs, clock, dom, on
   function renderCredits(fields) {
     if (!back) return;
     const list = el('dl');
-    for (const [label, value] of fields) if (value && label !== 'Título') list.append(el('dt', '', label), el('dd', '', value));
+    let idx = 0;
+    for (const [label, value] of fields) {
+      if (value && label !== 'Título') {
+        const dt = el('dt', '', label);
+        const dd = el('dd', '', value);
+        dt.style.setProperty('--ci', String(idx));
+        dd.style.setProperty('--ci', String(idx));
+        list.append(dt, dd);
+        idx++;
+      }
+    }
     back.replaceChildren(el('h2', '', fields.get('Título')), list);
   }
 
@@ -552,6 +579,7 @@ export function createUiShell({ V, S, cfg, SP, host, glass, defs, clock, dom, on
       }
       pScroll.replaceChildren(frag);
       pScroll.scrollTop = 0;
+      if (!cur.loading) pulseAnim(pScroll, 'vt-p-enter');
     }
 
     return renderPanel;
@@ -579,10 +607,10 @@ export function createUiShell({ V, S, cfg, SP, host, glass, defs, clock, dom, on
     const clickBar = (sel, fallback) => { const b = $(sel, bar() || document); if (b) b.click(); else fallback?.(); };
     const togglePlay = () => { const p = mp(); if (!p) return; (S.playing ? p.pauseVideo() : p.playVideo()); };
     bPlay.onclick = togglePlay;
-    bNext.onclick = () => clickBar('.next-button', () => mp()?.nextVideo());
-    bPrev.onclick = () => clickBar('.previous-button', () => mp()?.previousVideo());
-    bShuf.onclick = () => { clickBar('.shuffle'); toast('Fila embaralhada'); qSig = ''; };
-    bRep.onclick = () => clickBar('.repeat');
+    bNext.onclick = () => { pulseAnim(bNext, 'vt-nudge-r'); clickBar('.next-button', () => mp()?.nextVideo()); };
+    bPrev.onclick = () => { pulseAnim(bPrev, 'vt-nudge-l'); clickBar('.previous-button', () => mp()?.previousVideo()); };
+    bShuf.onclick = () => { pulseAnim(bShuf, 'vt-icon-pop'); clickBar('.shuffle'); toast('Fila embaralhada'); qSig = ''; };
+    bRep.onclick = () => { pulseAnim(bRep, 'vt-icon-pop'); clickBar('.repeat'); };
     bLike.onclick = () => { const r = ytLikeRenderer(); const b = r && ($('#button-shape-like button', r) || $('.like', r)); if (b) b.click(); };
     bFull.onclick = () => host.toggleFullscreen?.();
     bVol.onclick = () => { const p = mp(); if (!p) return; p.isMuted() ? p.unMute() : p.mute(); };
@@ -755,11 +783,11 @@ export function createUiShell({ V, S, cfg, SP, host, glass, defs, clock, dom, on
   return {
     H, $, $$, el, btn, fmt, host,
     root, bg, stage, card, video, glow, loginPill, queue, qList,
-    titleEl, artistEl, lyrPill, vibePill, adPill, lyrics, lyrCol,
-    srcBtn, bPrev, bPlay, bNext, bShuf, bRep, nowT, nowA, timeLbl,
+    titleEl, artistEl, lyrPill, fxGroup, vibePill, adPill, lyrics, lyrCol,
+    srcBtn, bPrev, bPlay, bNext, bShuf, bRep, now, nowT, nowA, timeLbl,
     bLike, bLib, bSearch, bLyr, bEdit, volIn, bVol, bFull, seekFill,
     editLayer,
-    toast, setArt, accentFrom, setFlipped, renderQueue, resetQueueSig: () => { qSig = ''; },
+    toast, pulseAnim, setArt, accentFrom, setFlipped, renderQueue, resetQueueSig: () => { qSig = ''; },
     isSeeking: () => seeking, updateSeekAria, isOpen,
     setClean, cleanSyncers, setHelpOpen, nav,
     wireUiInteractions,

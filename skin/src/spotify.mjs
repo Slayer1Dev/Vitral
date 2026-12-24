@@ -195,10 +195,12 @@ export function createSpotifyController({
     const state = navigator.mediaSession?.playbackState;
     const playing = !!id && (state === 'playing' || (state !== 'paused' && /paus/i.test(spQ('control-button-playpause')?.getAttribute('aria-label') || '')));
     if (playing !== S.playing) {
+      const hadState = tickN > 2;
       S.playing = playing;
       root.classList.toggle('vt-playing', playing);
       ui.H(bPlay).h = ui.icon(playing ? 'pause' : 'play');
       bPlay.setAttribute('aria-label', playing ? 'Pausar' : 'Tocar');
+      if (hadState) ui.pulseAnim?.(bPlay, 'vt-icon-pop');
       if (cfg.editMode) edit.EditDirector.onPlayPause(playing);
       if (playing) audio.wakePulse();
     }
@@ -210,6 +212,7 @@ export function createSpotifyController({
       S.key = key; S.id = id; S.title = title; S.artist = artist;
       titleEl.textContent = nowT.textContent = title;
       artistEl.textContent = nowA.textContent = artist;
+      if (idChanged) ui.pulseAnim?.(ui.now, 'vt-now-swap');
       ui.setArt(cands);
       if (idChanged) {
         L.lines = null; L.source = ''; L.pendingDurKey = ''; L.durRetriedFor = '';

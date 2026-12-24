@@ -6,7 +6,7 @@ import { VIBES, VIBE_LIST } from './vibe-engine.mjs';
 export function createSettingsPanel({
   V, S, cfg, SP, host, ui, glass, clock, audio, lyrics, edit, visualStage, SOURCES, saveCfg, setLyr,
 }) {
-  const { el, btn, root, bFull, bEdit, vibePill, lyrics: lyrEl, toast, setClean, cleanSyncers, setHelpOpen } = ui;
+  const { el, btn, root, bFull, fxGroup, bEdit, vibePill, lyrics: lyrEl, toast, pulseAnim, setClean, cleanSyncers, setHelpOpen } = ui;
 
   let lastAcStr = '', lastAclStr = '', lastAc2Str = '', lastMono = null;
   function applyAccent() {
@@ -34,15 +34,26 @@ export function createSettingsPanel({
   audio.setAccentApplier(applyAccent);
 
   let vibeHintEl = null;
+  let lastVibeBadge = '';
+  let lastEditOn = null;
   function syncVibeReadout(vs) {
     const cur = vs || audio.vibeEngine.state;
     const activeMeta = VIBES[cur.activeVibe] || VIBES.hype;
     const pillSpan = vibePill?.querySelector?.('span');
-    if (pillSpan) {
-      pillSpan.textContent = cfg.vibe === 'auto' ? activeMeta.badge : activeMeta.badge;
+    if (pillSpan && activeMeta.badge !== lastVibeBadge) {
+      const hadPrev = !!lastVibeBadge;
+      lastVibeBadge = activeMeta.badge;
+      pillSpan.textContent = activeMeta.badge;
+      if (hadPrev && cfg.editMode) {
+        pulseAnim?.(pillSpan, 'vt-vibe-swap');
+        pulseAnim?.(vibePill, 'vt-vibe-bump');
+      }
     }
     if (vibePill) {
-      vibePill.classList.toggle('on', !!cfg.editMode);
+      const on = !!cfg.editMode;
+      vibePill.classList.toggle('on', on);
+      vibePill.tabIndex = on ? 0 : -1;
+      vibePill.setAttribute('aria-hidden', String(!on));
       vibePill.title = cfg.vibe === 'auto'
         ? `Vibe: Auto (${activeMeta.label} · ~${cur.bpm} BPM) — clique ou aperte V`
         : `Vibe: ${activeMeta.label} (~${cur.bpm} BPM) — clique ou aperte V`;
@@ -57,9 +68,18 @@ export function createSettingsPanel({
 
   function syncQuickControls() {
     const on = !!cfg.editMode;
+    if (lastEditOn !== null && on !== lastEditOn) {
+      pulseAnim?.(bEdit, on ? 'vt-spark-on' : 'vt-spark-off');
+    }
+    lastEditOn = on;
+    fxGroup?.classList?.toggle('open', on);
     bEdit?.classList?.toggle('on', on);
     bEdit?.setAttribute?.('aria-pressed', String(on));
-    vibePill?.classList?.toggle('on', on);
+    if (vibePill) {
+      vibePill.classList.toggle('on', on);
+      vibePill.tabIndex = on ? 0 : -1;
+      vibePill.setAttribute('aria-hidden', String(!on));
+    }
   }
 
   function applyCfg() {
@@ -99,7 +119,7 @@ export function createSettingsPanel({
   cfgSheet.append(cfgScroll);
   root.append(cfgSheet);
 
-  const bCfg = btn('', 'cfg', 'Configurações');
+  const bCfg = btn('vt-bcfg', 'cfg', 'Configurações');
   bCfg.setAttribute('aria-pressed', 'false');
   bFull.before(bCfg);
   bCfg.onclick = () => {
@@ -109,7 +129,14 @@ export function createSettingsPanel({
   };
 
   const changed = (after) => { saveCfg(); applyCfg(); after?.(); };
-  const section = (title) => { const s = el('div', 'vt-cs'); s.append(el('h4', '', title)); cfgScroll.append(s); return s; };
+  let secIdx = 0;
+  const section = (title) => {
+    const s = el('div', 'vt-cs');
+    s.style.setProperty('--si', String(secIdx++));
+    s.append(el('h4', '', title));
+    cfgScroll.append(s);
+    return s;
+  };
   const line = (parent, label, control, hint, col) => {
     const r = el('div', 'vt-cr' + (col ? ' col' : ''));
     const l = el('div', 'vt-cl');

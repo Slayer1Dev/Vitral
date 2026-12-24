@@ -1,7 +1,7 @@
 // Vitral — bundle gerado a partir de skin/src/* por dev/build-skin.mjs.
 (() => {
   // skin/src/version.mjs
-  var APP_VERSION = "2.1.2";
+  var APP_VERSION = "2.2.0";
 
   // skin/src/config.mjs
   var CFG_DEF = {
@@ -2014,12 +2014,20 @@
     const bSearch = btn("", "search", "Buscar (Ctrl+K)");
     const bLyr = btn("", "lyrics", "Letra (L)");
     bLyr.setAttribute("aria-pressed", "false");
+    const fxGroup = el("div", "vt-fx-group" + (cfg.editMode ? " open" : ""));
     const bEdit = btn("vt-bedit", "spark", "Cena Viva & Edit FX (E)");
     bEdit.setAttribute("aria-pressed", String(!!cfg.editMode));
+    const vibeSlot = el("div", "vt-vibe-slot");
+    const vibeClip = el("div", "vt-vibe-clip");
     const vibePill = el("button", "vt-dock-vibe");
-    H(vibePill).h = icon("vibe") + "<span>AUTO</span>";
+    H(vibePill).h = icon("vibe") + '<span class="vt-vibe-lbl">AUTO</span>';
     vibePill.title = "Trocar Vibe da Cena (V)";
     vibePill.setAttribute("aria-label", "Trocar Vibe da Cena");
+    vibePill.tabIndex = cfg.editMode ? 0 : -1;
+    vibePill.setAttribute("aria-hidden", String(!cfg.editMode));
+    vibeClip.append(vibePill);
+    vibeSlot.append(vibeClip);
+    fxGroup.append(bEdit, vibeSlot);
     const vol = el("div", "vt-vol");
     const bVol = btn("", "vol", "Volume (M silencia)");
     bVol.setAttribute("aria-label", "Silenciar");
@@ -2043,7 +2051,7 @@
     seekBar.append(seekFill);
     const seekTip = el("span", "vt-seek-tip");
     seek.append(seekBar, seekTip);
-    dock.append(srcBtn, bPrev, bPlay, bNext, bShuf, bRep, now, bLike, bLib, bSearch, bLyr, bEdit, vibePill, vol, bFull, seek);
+    dock.append(srcBtn, bPrev, bPlay, bNext, bShuf, bRep, now, bLike, bLib, bSearch, bLyr, fxGroup, vol, bFull, seek);
     const search = glass(el("div", "vt-search vt-smoke"), { blur: 8, scale: 70, bezel: 20 });
     H(search).h = icon("search");
     const input = el("input");
@@ -2109,10 +2117,18 @@
     helpModal.append(helpHead, helpGrid);
     root.append(defs, bg, glow, editLayer, drag, lights, topRight, clock.clock, queue, lyrics, stage, panel, search, dock, toastEl, origBar, helpModal);
     (document.body || document.documentElement).append(root);
+    const pulseAnim = (node, cls) => {
+      if (!node) return;
+      node.classList.remove(cls);
+      void node.offsetWidth;
+      node.classList.add(cls);
+    };
     let toastT = 0;
     const toast = (msg) => {
+      const alreadyOn = toastEl.classList.contains("on");
       toastEl.textContent = msg;
       toastEl.classList.add("on");
+      if (alreadyOn) pulseAnim(toastEl, "vt-toast-bump");
       clearTimeout(toastT);
       toastT = setTimeout(() => toastEl.classList.remove("on"), 2600);
     };
@@ -2187,7 +2203,17 @@
     function renderCredits(fields) {
       if (!back) return;
       const list = el("dl");
-      for (const [label, value] of fields) if (value && label !== "Título") list.append(el("dt", "", label), el("dd", "", value));
+      let idx = 0;
+      for (const [label, value] of fields) {
+        if (value && label !== "Título") {
+          const dt = el("dt", "", label);
+          const dd = el("dd", "", value);
+          dt.style.setProperty("--ci", String(idx));
+          dd.style.setProperty("--ci", String(idx));
+          list.append(dt, dd);
+          idx++;
+        }
+      }
       back.replaceChildren(el("h2", "", fields.get("Título")), list);
     }
     async function setFlipped(open) {
@@ -2494,6 +2520,7 @@
         }
         pScroll.replaceChildren(frag);
         pScroll.scrollTop = 0;
+        if (!cur.loading) pulseAnim(pScroll, "vt-p-enter");
       }
       return renderPanel;
     }
@@ -2533,14 +2560,24 @@
         S.playing ? p.pauseVideo() : p.playVideo();
       };
       bPlay.onclick = togglePlay;
-      bNext.onclick = () => clickBar(".next-button", () => mp()?.nextVideo());
-      bPrev.onclick = () => clickBar(".previous-button", () => mp()?.previousVideo());
+      bNext.onclick = () => {
+        pulseAnim(bNext, "vt-nudge-r");
+        clickBar(".next-button", () => mp()?.nextVideo());
+      };
+      bPrev.onclick = () => {
+        pulseAnim(bPrev, "vt-nudge-l");
+        clickBar(".previous-button", () => mp()?.previousVideo());
+      };
       bShuf.onclick = () => {
+        pulseAnim(bShuf, "vt-icon-pop");
         clickBar(".shuffle");
         toast("Fila embaralhada");
         qSig = "";
       };
-      bRep.onclick = () => clickBar(".repeat");
+      bRep.onclick = () => {
+        pulseAnim(bRep, "vt-icon-pop");
+        clickBar(".repeat");
+      };
       bLike.onclick = () => {
         const r = ytLikeRenderer();
         const b = r && ($("#button-shape-like button", r) || $(".like", r));
@@ -2867,6 +2904,7 @@
       titleEl,
       artistEl,
       lyrPill,
+      fxGroup,
       vibePill,
       adPill,
       lyrics,
@@ -2877,6 +2915,7 @@
       bNext,
       bShuf,
       bRep,
+      now,
       nowT,
       nowA,
       timeLbl,
@@ -2891,6 +2930,7 @@
       seekFill,
       editLayer,
       toast,
+      pulseAnim,
       setArt,
       accentFrom,
       setFlipped,
@@ -5696,6 +5736,7 @@ void main() {
         S.artist = artist;
         titleEl.textContent = nowT.textContent = title || "—";
         artistEl.textContent = nowA.textContent = artist || "";
+        if (idChanged) ui.pulseAnim?.(ui.now, "vt-now-swap");
         ui.setArt(cands);
         if (idChanged) {
           L.lines = null;
@@ -5717,10 +5758,12 @@ void main() {
         lyrics.loadLyrics();
       }
       if (playing !== S.playing) {
+        const hadState = tickN > 2;
         S.playing = playing;
         root.classList.toggle("vt-playing", playing);
         ui.H(bPlay).h = ui.icon(playing ? "pause" : "play");
         bPlay.setAttribute("aria-label", playing ? "Pausar" : "Tocar");
+        if (hadState) ui.pulseAnim?.(bPlay, "vt-icon-pop");
         if (cfg.editMode) edit.EditDirector.onPlayPause(playing);
         if (playing) audio.wakePulse();
       }
@@ -5767,24 +5810,30 @@ void main() {
       }
       const muted = p.isMuted() || p.getVolume() === 0;
       if (muted !== V.muted) {
+        const hadMuted = V.muted !== void 0;
         V.muted = muted;
         ui.H(bVol).h = ui.icon(muted ? "mute" : "vol");
         bVol.setAttribute("aria-label", muted ? "Ativar som" : "Silenciar");
+        if (hadMuted) ui.pulseAnim?.(bVol, "vt-icon-pop");
       }
       const bEl = bar();
       const rm = bEl?.getAttribute("repeat-mode") || "NONE";
       if (rm !== V.rm) {
+        const hadRm = V.rm !== void 0;
         V.rm = rm;
         ui.H(bRep).h = ui.icon(rm === "ONE" ? "repeat1" : "repeat");
         bRep.classList.toggle("on", rm !== "NONE");
         bRep.setAttribute("aria-pressed", String(rm !== "NONE"));
+        if (hadRm) ui.pulseAnim?.(bRep, "vt-icon-pop");
       }
       const ls = ytLikeRenderer()?.getAttribute("like-status") || "";
       if (ls !== V.ls) {
+        const prevLs = V.ls;
         V.ls = ls;
         ui.H(bLike).h = ui.icon(ls === "LIKE" ? "heartOn" : "heart");
         bLike.classList.toggle("on", ls === "LIKE");
         bLike.setAttribute("aria-pressed", String(ls === "LIKE"));
+        if (prevLs !== void 0 && ls === "LIKE") ui.pulseAnim?.(bLike, "vt-heart-pop");
       }
       const sb = bEl ? $(".shuffle", bEl) : null;
       const shuf = !!(sb && (sb.getAttribute("aria-pressed") === "true" || sb.getAttribute("aria-checked") === "true" || sb.hasAttribute("active")));
@@ -6029,10 +6078,12 @@ void main() {
       const state = navigator.mediaSession?.playbackState;
       const playing = !!id && (state === "playing" || state !== "paused" && /paus/i.test(spQ("control-button-playpause")?.getAttribute("aria-label") || ""));
       if (playing !== S.playing) {
+        const hadState = tickN > 2;
         S.playing = playing;
         root.classList.toggle("vt-playing", playing);
         ui.H(bPlay).h = ui.icon(playing ? "pause" : "play");
         bPlay.setAttribute("aria-label", playing ? "Pausar" : "Tocar");
+        if (hadState) ui.pulseAnim?.(bPlay, "vt-icon-pop");
         if (cfg.editMode) edit.EditDirector.onPlayPause(playing);
         if (playing) audio.wakePulse();
       }
@@ -6047,6 +6098,7 @@ void main() {
         S.artist = artist;
         titleEl.textContent = nowT.textContent = title;
         artistEl.textContent = nowA.textContent = artist;
+        if (idChanged) ui.pulseAnim?.(ui.now, "vt-now-swap");
         ui.setArt(cands);
         if (idChanged) {
           L.lines = null;
@@ -6213,7 +6265,7 @@ void main() {
     saveCfg,
     setLyr
   }) {
-    const { el, btn, root, bFull, bEdit, vibePill, lyrics: lyrEl, toast, setClean, cleanSyncers, setHelpOpen } = ui;
+    const { el, btn, root, bFull, fxGroup, bEdit, vibePill, lyrics: lyrEl, toast, pulseAnim, setClean, cleanSyncers, setHelpOpen } = ui;
     let lastAcStr = "", lastAclStr = "", lastAc2Str = "", lastMono = null;
     function applyAccent() {
       let col = V.ambiOn && V.vidAc ? { ac: V.vidAc.ac.map(Math.round), acl: V.vidAc.acl.map(Math.round) } : V.autoAc;
@@ -6248,15 +6300,26 @@ void main() {
     }
     audio.setAccentApplier(applyAccent);
     let vibeHintEl = null;
+    let lastVibeBadge = "";
+    let lastEditOn = null;
     function syncVibeReadout(vs) {
       const cur = vs || audio.vibeEngine.state;
       const activeMeta = VIBES[cur.activeVibe] || VIBES.hype;
       const pillSpan = vibePill?.querySelector?.("span");
-      if (pillSpan) {
-        pillSpan.textContent = cfg.vibe === "auto" ? activeMeta.badge : activeMeta.badge;
+      if (pillSpan && activeMeta.badge !== lastVibeBadge) {
+        const hadPrev = !!lastVibeBadge;
+        lastVibeBadge = activeMeta.badge;
+        pillSpan.textContent = activeMeta.badge;
+        if (hadPrev && cfg.editMode) {
+          pulseAnim?.(pillSpan, "vt-vibe-swap");
+          pulseAnim?.(vibePill, "vt-vibe-bump");
+        }
       }
       if (vibePill) {
-        vibePill.classList.toggle("on", !!cfg.editMode);
+        const on = !!cfg.editMode;
+        vibePill.classList.toggle("on", on);
+        vibePill.tabIndex = on ? 0 : -1;
+        vibePill.setAttribute("aria-hidden", String(!on));
         vibePill.title = cfg.vibe === "auto" ? `Vibe: Auto (${activeMeta.label} · ~${cur.bpm} BPM) — clique ou aperte V` : `Vibe: ${activeMeta.label} (~${cur.bpm} BPM) — clique ou aperte V`;
       }
       if (vibeHintEl) {
@@ -6266,9 +6329,18 @@ void main() {
     }
     function syncQuickControls() {
       const on = !!cfg.editMode;
+      if (lastEditOn !== null && on !== lastEditOn) {
+        pulseAnim?.(bEdit, on ? "vt-spark-on" : "vt-spark-off");
+      }
+      lastEditOn = on;
+      fxGroup?.classList?.toggle("open", on);
       bEdit?.classList?.toggle("on", on);
       bEdit?.setAttribute?.("aria-pressed", String(on));
-      vibePill?.classList?.toggle("on", on);
+      if (vibePill) {
+        vibePill.classList.toggle("on", on);
+        vibePill.tabIndex = on ? 0 : -1;
+        vibePill.setAttribute("aria-hidden", String(!on));
+      }
     }
     function applyCfg() {
       root.dataset.tema = cfg.theme;
@@ -6305,7 +6377,7 @@ void main() {
     const cfgScroll = el("div", "vt-cfg-scroll");
     cfgSheet.append(cfgScroll);
     root.append(cfgSheet);
-    const bCfg = btn("", "cfg", "Configurações");
+    const bCfg = btn("vt-bcfg", "cfg", "Configurações");
     bCfg.setAttribute("aria-pressed", "false");
     bFull.before(bCfg);
     bCfg.onclick = () => {
@@ -6318,8 +6390,10 @@ void main() {
       applyCfg();
       after?.();
     };
+    let secIdx = 0;
     const section = (title) => {
       const s2 = el("div", "vt-cs");
+      s2.style.setProperty("--si", String(secIdx++));
       s2.append(el("h4", "", title));
       cfgScroll.append(s2);
       return s2;
