@@ -1,7 +1,7 @@
 // Vitral — bundle gerado a partir de skin/src/* por dev/build-skin.mjs.
 (() => {
   // skin/src/version.mjs
-  var APP_VERSION = "2.1.1";
+  var APP_VERSION = "2.1.2";
 
   // skin/src/config.mjs
   var CFG_DEF = {
@@ -3617,6 +3617,9 @@ void main() {
     let glProg = null;
     let uLoc = null;
     let glLost = false;
+    let W = 0, H = 0, glW = 0, glH = 0, dpr = 1;
+    let cardCx = 0.5, cardCy = 0.58;
+    let fgDirty = false;
     function initWebGL() {
       gl = null;
       glProg = null;
@@ -3697,9 +3700,6 @@ void main() {
       initWebGL();
     });
     const canDrawFg = !!(fgCtx && typeof fgCtx.beginPath === "function" && typeof fgCtx.moveTo === "function");
-    let W = 0, H = 0, glW = 0, glH = 0, dpr = 1;
-    let cardCx = 0.5, cardCy = 0.58;
-    let fgDirty = false;
     const syncSize = () => {
       const cw = root.clientWidth || window.innerWidth || 1280;
       const ch = root.clientHeight || window.innerHeight || 720;

@@ -1,6 +1,6 @@
 window.vitralHost = {
   browser: true,
-  version: '2.1.1',
+  version: '2.1.2',
   toggleFullscreen() { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); },
   minimize() {},
   close() { window.close(); },

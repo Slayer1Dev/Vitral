@@ -7,12 +7,12 @@ Player desktop **Liquid Glass** para o YouTube Music (Windows x64, Electron) e e
 ## Recursos
 
 - **Cena Viva & Edit Engine 2.0**: motor visual em tempo real a 60fps com detecção de **Vibe** (`Auto`, `Hype / Trap`, `Club / Neon`, `Cinema / Noir`, `Phonk / Drift`, `Sonho / Chill`), análise espectral de 5 bandas, detecção de **Kick / Snare / Drop** e estimativa dinâmica de **BPM**.
-- **Palco Visual & Câmera Edit real**: halo radial elíptico abraçando a capa, ondas de choque estilo Saber, lens flares anamórficos, lasers de palco, túnel em perspectiva, fitas de aurora, partículas físicas, punch-zoom na batida, micro-shake, split cromático RGB, granulação de filme e barras anamórficas 2.39:1.
+- **Palco Visual GPU (WebGL GLSL 60fps) & Câmera Edit real**: 5 mundos procedurais acelerados em GPU (cromo líquido fundido, arena prismática, fumaça/bokeh 35mm, túnel 3D 360° e aurora líquida), ondas de choque ópticas, lens flares anamórficos, punch-zoom na batida, micro-shake, split cromático RGB, granulação de filme e barras anamórficas 2.39:1.
 - **Liquid Glass** com refração nas bordas e 7 temas: Claro, Cristal, Fumê, Noite, Aurora, **Prisma** e **Cinema**, com paleta dual-color e resgate cinematográfico para capas monocromáticas.
 - **Relógio de vidro refratado**, **Ambilight** dinâmico da capa/vídeo e **8 modos de luz de borda** (incluindo **Palco 2.0**, **Laser duplo** e espectro de áudio de 64 barras).
-- **Letras sincronizadas** (LRCLIB + YouTube Music, com fallback para letra estática), **12 estilos animados** (Edit, **Clipe**, **Cromo 3D**, **Glitch**, Impacto, Cinema, Cartaz, Editorial, Neon, Karaokê, Limpo e Máquina), Hero Punch com eco cinético, prévia da próxima linha e ajuste fino de sincronia.
+- **Letras sincronizadas** (LRCLIB + YouTube Music, com fallback para letra estática), **12 estilos animados** (Edit, **Clipe**, **Cromo 3D**, **Glitch**, Impacto, Cinema, Cartaz, Editorial, Neon, Karaokê, Limpo e Máquina), Hero Punch com eco cinético e ajuste fino de sincronia.
 - **Modo Edit 3D**: análise semântica EN/PT-BR com gatilhos de palco, emojis 3D, logos cromados e efeitos por palavra.
-- **Cartão 3D giratório** com os créditos da faixa e pílulas rápidas (**Letra**, **Edit FX**, **Vibe ao vivo**).
+- **Cartão 3D giratório** com os créditos da faixa e controles rápidos de **Edit FX** e **Vibe ao vivo** integrados na barra inferior.
 - **Equalizador de 10 bandas** via Web Audio (no Spotify Web fica desativado, com aviso, por causa do DRM).
 - **Modo Limpo** (`C`), atalhos rápidos (`E` Edit FX, `V` Vibe, `B` Câmera Edit, `?` guia completo) e botão para alternar em 1 clique para o site original.
 - **Integração com o Windows**: bandeja do sistema, controles de mídia na prévia da barra de tarefas (Thumbar), comando `--tocar` (Nexus), ícone oficial e tela de recuperação offline.
@@ -23,9 +23,9 @@ Os arquivos ficam na página de [Releases](../../releases/latest):
 
 | Arquivo | Descrição |
 | --- | --- |
-| `Vitral-Setup-2.1.1-x64.exe` | Instalador Windows x64 |
-| `Vitral-Portable-2.1.1-x64.exe` | Versão portátil Windows x64 |
-| `vitral-extensao-v2.1.1.zip` | Extensão MV3 para Chrome, Edge e Brave |
+| `Vitral-Setup-2.1.2-x64.exe` | Instalador Windows x64 |
+| `Vitral-Portable-2.1.2-x64.exe` | Versão portátil Windows x64 |
+| `vitral-extensao-v2.1.2.zip` | Extensão MV3 para Chrome, Edge e Brave |
 | `SHA256SUMS.txt` | Hashes SHA-256 dos arquivos acima |
 
 ### Aviso do Windows SmartScreen
@@ -35,18 +35,18 @@ Os executáveis **não têm assinatura digital paga (OV/EV)**. Na primeira execu
 Para conferir a integridade, compare o hash com o do `SHA256SUMS.txt`:
 
 ```powershell
-Get-FileHash .\Vitral-Setup-2.1.1-x64.exe -Algorithm SHA256
+Get-FileHash .\Vitral-Setup-2.1.2-x64.exe -Algorithm SHA256
 ```
 
 ```
-747ff043ba9c4684521ca872363026ad4e090c91fafe0dbef700b95d35ce95ad  Vitral-Setup-2.1.1-x64.exe
-e79401214e15e625912cb72812f93db51a431d396b8710d84d7a01e89a7b4589  Vitral-Portable-2.1.1-x64.exe
-950caaf811c1897979e99b9bee4a53a5ff198b7205b90d1f561adb03ec3c01c6  vitral-extensao-v2.1.1.zip
+b0c2497633d2462ba3d3a6c0ddd0ead81ee6a931938d099ee32815cfe7110b37  Vitral-Setup-2.1.2-x64.exe
+3c17e79633ace0074c3a17e149eb7919ca6e87ae3986909ae22cf4ae4700de1f  Vitral-Portable-2.1.2-x64.exe
+42154f8c94ed002e235514d5cf92fec9abfd2236a5f302646d911c4a391f624d  vitral-extensao-v2.1.2.zip
 ```
 
 ### Extensão (instalação manual)
 
-1. Baixe e extraia `vitral-extensao-v2.1.1.zip`.
+1. Baixe e extraia `vitral-extensao-v2.1.2.zip`.
 2. Abra `chrome://extensions` (ou `edge://extensions`) e ative o **Modo do desenvolvedor**.
 3. Clique em **Carregar sem compactação** e escolha a pasta extraída.
 

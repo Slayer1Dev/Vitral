@@ -2,6 +2,13 @@
 
 Todas as mudanças notáveis da versão de PC do Vitral (App Desktop Windows em Electron + Extensão MV3 para Chrome/Edge/Brave) são documentadas aqui.
 
+## [2.1.2] - 2026-12-23
+
+### Correção Crítica do Cartão 3D, WebGL & Contraste
+- **Corrigido desaparecimento do cartão da capa durante reprodução**: o pulso na batida foi movido de `.vt-card` (`transform: scale(...)`) para `.vt-stage` (`scale`), o `transform-style: preserve-3d` redundante em `.vt-card` foi removido e o brilho reativo restrito a `.vt-card:not(.vt-credits)`, eliminando o conflito de especificidade com `.vt-credits` (`rotateY(180deg)`) e o bug de culling do Chromium (`preserve-3d` + `backface-visibility: hidden` + SVG `backdrop-filter`).
+- **Inicialização WebGL 100% limpa**: corrigido `ReferenceError` de ordem de declaração (`glW`) em `initWebGL()` no boot de `visual-stage.mjs`.
+- **Contraste aprimorado em capas brancas/claras**: reduzido o brilho da capa desfocada atrás do shader WebGL (`mix-blend-mode: screen`), mantendo profundidade obsidiana/cromo nítida mesmo em capas totalmente brancas.
+
 ## [2.1.1] - 2026-12-23
 
 ### Estabilidade, Velocidade & Polimento de Design

@@ -360,6 +360,9 @@ export function createVisualStage({
   let glProg = null;
   let uLoc = null;
   let glLost = false;
+  let W = 0, H = 0, glW = 0, glH = 0, dpr = 1;
+  let cardCx = 0.5, cardCy = 0.58;
+  let fgDirty = false;
 
   function initWebGL() {
     gl = null;
@@ -443,10 +446,6 @@ export function createVisualStage({
   });
 
   const canDrawFg = !!(fgCtx && typeof fgCtx.beginPath === 'function' && typeof fgCtx.moveTo === 'function');
-
-  let W = 0, H = 0, glW = 0, glH = 0, dpr = 1;
-  let cardCx = 0.5, cardCy = 0.58;
-  let fgDirty = false;
 
   const syncSize = () => {
     const cw = root.clientWidth || window.innerWidth || 1280;
