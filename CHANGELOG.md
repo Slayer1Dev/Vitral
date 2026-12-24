@@ -2,6 +2,18 @@
 
 Todas as mudanças notáveis da versão de PC do Vitral (App Desktop Windows em Electron + Extensão MV3 para Chrome/Edge/Brave) são documentadas aqui.
 
+## [2.1.0] - 2026-12-23
+
+### Motor GPU WebGL GLSL 60fps & Letra Limpa
+- **Removida a prévia pequena da próxima linha** embaixo da letra principal — o palco tipográfico agora fica 100% limpo e focado no verso cinético atual.
+- **Novo Motor de Shaders WebGL GLSL em tempo real (`skin/src/visual-stage.mjs`)**: substitui as formas 2D planas do fundo por **5 mundos procedurais acelerados em GPU** a 60fps:
+  - **Hype / Trap**: cromo líquido fundido (*domain-warped FBM* com normal shading especular metálico), veios de cáustica que acendem no grave e brasas com bloom gaussiano.
+  - **Club / Neon**: ondas de interferência prismática + feixes volumétricos suaves de arena.
+  - **Cinema / Noir**: fumaça volumétrica 35mm, light leaks anamórficos e bokeh orgânico profundo.
+  - **Phonk / Drift**: túnel 3D infinito contínuo em 360° acelerando no BPM e no grave + scanlines sutis.
+  - **Sonho / Chill**: fitas de aurora líquida e poeira estelar.
+- **Pós-FX ópticos na GPU**: ondas de choque com distorção física real no fluido, split cromático RGB, lens flares horizontais suaves, pulso semântico de cor por palavra (`fogo`, `gelo`, `ouro`, `trovão`), tone-mapping HDR cinematográfico e transparência automática quando há videoclipe rodando.
+
 ## [2.0.1] - 2026-12-23
 
 ### Correções & Evolução Visual

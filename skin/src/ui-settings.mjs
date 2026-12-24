@@ -186,7 +186,7 @@ export function createSettingsPanel({
   }), 'Detecta automaticamente a energia, BPM e clima da música', true);
   vibeHintEl = vibeRow.querySelector('.vt-cl span');
   line(s, 'Intensidade dos efeitos', slider('fxIntensity', 0.25, 1.8, 0.05, pct), 'Controla a força do palco, câmera, partículas e flares');
-  line(s, 'Palco Visual 60fps', toggle('stageFx'), 'Halo radial na capa, lasers, aurora, túnel, partículas e ondas de choque');
+  line(s, 'Palco Visual GPU (Shader)', toggle('stageFx'), 'Fluido líquido 60fps em WebGL, ondas de choque ópticas, túnel 3D, aurora e flares');
   line(s, 'Câmera Edit (B)', toggle('cameraFx'), 'Punch-zoom na batida, micro-shake, split cromático RGB e flash nos drops');
   line(s, 'Cinema & Granulação', toggle('cinemaFx'), 'Granulação orgânica de filme e barras anamórficas reativas');
   line(s, 'Objetos 3D & Logos', toggle('editObjects'), 'Logos cromadas 3D e ícones saltando embaixo da letra');
@@ -249,7 +249,6 @@ export function createSettingsPanel({
     ['neon', 'Neon'], ['karaoke', 'Karaokê'], ['limpo', 'Limpo'], ['maquina', 'Máquina'],
   ]), null, true);
   line(s, 'Tamanho', slider('lyricSize', 0.6, 1.6, 0.05, pct));
-  line(s, 'Prévia da próxima linha', toggle('nextLinePreview'), 'Mostra o próximo verso suave embaixo da linha atual');
   const lyrReloadBtn = el('button', 'vt-chip', 'Recarregar letra');
   lyrReloadBtn.onclick = () => { if (S.id) lyrics.loadLyrics({ force: true }); };
   const lyrSourceRow = line(s, 'Fonte da letra', lyrReloadBtn, 'Nenhuma faixa tocando');

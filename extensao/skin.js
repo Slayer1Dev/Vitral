@@ -1,7 +1,7 @@
 // Vitral — bundle gerado a partir de skin/src/* por dev/build-skin.mjs.
 (() => {
   // skin/src/version.mjs
-  var APP_VERSION = "2.0.1";
+  var APP_VERSION = "2.1.0";
 
   // skin/src/config.mjs
   var CFG_DEF = {
@@ -28,8 +28,7 @@
     stageFx: true,
     cameraFx: true,
     cinemaFx: true,
-    editObjects: true,
-    nextLinePreview: true
+    editObjects: true
   };
   var THEMES = {
     claro: { blur: 1, sat: 1, bright: 1 },
@@ -3266,20 +3265,307 @@
     const p = str.split(",").map((n) => parseInt(n.trim(), 10));
     return p.length === 3 && p.every(Number.isFinite) ? p : fallback;
   }
-  function drawRoundedRect(ctx, x, y, w, h, r) {
-    const rad = Math.min(r, w / 2, h / 2);
-    ctx.beginPath();
-    ctx.moveTo(x + rad, y);
-    ctx.lineTo(x + w - rad, y);
-    ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
-    ctx.lineTo(x + w, y + h - rad);
-    ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
-    ctx.lineTo(x + rad, y + h);
-    ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
-    ctx.lineTo(x, y + rad);
-    ctx.quadraticCurveTo(x, y, x + rad, y);
-    ctx.closePath();
+  var VIBE_INDEX = { hype: 0, neon: 1, cinema: 2, drift: 3, chill: 4 };
+  var VERT_SRC = `
+attribute vec2 aPos;
+varying vec2 vUv;
+void main() {
+  vUv = aPos * 0.5 + 0.5;
+  gl_Position = vec4(aPos, 0.0, 1.0);
+}
+`;
+  var FRAG_SRC = `
+precision highp float;
+varying vec2 vUv;
+
+uniform vec2 uRes;
+uniform float uTime;
+uniform vec2 uCard;
+uniform vec3 uAc1;
+uniform vec3 uAc2;
+uniform vec4 uBands;     // sub, bass, mid, high
+uniform vec4 uFX;        // beat, drop, intensity, mono
+uniform vec4 uShock;     // radius, strength, flareStr, flashAlpha
+uniform vec2 uShockPos;
+uniform vec2 uFlarePos;
+uniform float uVibe;     // 0=hype, 1=neon, 2=cinema, 3=drift, 4=chill
+uniform float uRgb;      // chromatic split amount
+uniform vec4 uCueTint;   // rgb + strength
+
+float hash(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+
+float noise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
+    mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
+    u.y
+  );
+}
+
+mat2 rot2(float a) {
+  float c = cos(a), s = sin(a);
+  return mat2(c, -s, s, c);
+}
+
+float fbm(vec2 p) {
+  float v = 0.0;
+  float a = 0.52;
+  mat2 m = mat2(0.8, 0.6, -0.6, 0.8);
+  for (int i = 0; i < 4; i++) {
+    v += a * noise(p);
+    p = m * p * 2.04 + vec2(1.7, 9.2);
+    a *= 0.5;
   }
+  return v;
+}
+
+// Mundo 0: HYPE / TRAP — Cromo Líquido Fundido + Veios de Plasma + Luz Volumétrica Suave
+vec3 worldHype(vec2 p, vec2 cardP, float t, vec3 c1, vec3 c2, float sub, float bass, float mid, float high, float beat, float drop, float mono) {
+  vec2 d = p - cardP;
+  float dist = length(d);
+  float ang = atan(d.y, d.x);
+
+  // Domain-warped molten liquid fluid
+  vec2 q = vec2(
+    fbm(p * 1.45 + vec2(t * 0.22, -t * 0.16)),
+    fbm(p * 1.45 + vec2(-t * 0.18, t * 0.24) + vec2(5.2, 1.3))
+  );
+  vec2 warp = p * (1.75 - beat * 0.12) + q * (1.55 + bass * 0.65 + drop * 0.55);
+  float f = fbm(warp + vec2(t * 0.14, -t * 0.12));
+
+  // Normal analítica para brilho metálico / líquido especular
+  float eps = 0.035;
+  float fx = fbm(warp + vec2(eps, 0.0) + vec2(t * 0.14, -t * 0.12)) - f;
+  float fy = fbm(warp + vec2(0.0, eps) + vec2(t * 0.14, -t * 0.12)) - f;
+  vec3 nrm = normalize(vec3(fx * 6.5, fy * 6.5, 0.32));
+
+  vec3 lDir1 = normalize(vec3(cos(t * 0.5) * 0.8, sin(t * 0.4) * 0.6 + 0.3, 0.65));
+  vec3 lDir2 = normalize(vec3(-cos(t * 0.38) * 0.8, -sin(t * 0.52) * 0.6, 0.55));
+  float spec1 = pow(max(dot(nrm, lDir1), 0.0), 14.0);
+  float spec2 = pow(max(dot(nrm, lDir2), 0.0), 10.0);
+
+  // Veios elétricos de cáustica que acendem no grave e nos drops
+  float ridge = pow(clamp(1.0 - abs(f - 0.5) * 3.1, 0.0, 1.0), 3.6);
+  float rays = pow(0.5 + 0.5 * sin(ang * 5.0 + t * 0.55 + q.x * 2.4), 5.0) * exp(-dist * 1.45);
+
+  vec3 baseDark = mix(c1 * 0.14, vec3(0.04, 0.048, 0.062), mono * 0.72);
+  vec3 col = baseDark * (0.55 + f * 0.9);
+  col += mix(c1, vec3(0.86, 0.91, 0.98), mono * 0.65) * spec1 * (0.48 + beat * 0.55 + drop * 0.35);
+  col += c2 * spec2 * (0.34 + high * 0.55 + drop * 0.45);
+  col += mix(c2, vec3(1.0), 0.35) * ridge * (0.28 + bass * 0.68 + drop * 0.75);
+  col += mix(c1, c2, 0.55) * rays * (0.22 + beat * 0.48 + drop * 0.45);
+
+  // Aura líquida suave abraçando o centro do palco
+  float aura = exp(-dist * (2.6 - beat * 0.45)) * (0.22 + sub * 0.42 + drop * 0.35);
+  col += mix(c1, c2, 0.45) * aura;
+
+  // Brasas / micro-faíscas suaves com bloom gaussiano
+  vec2 spUv = p * 4.5 + vec2(sin(t * 0.3) * 0.6, -t * (0.85 + bass * 0.9));
+  vec2 spId = floor(spUv);
+  vec2 spF = fract(spUv) - 0.5;
+  float h = hash(spId);
+  if (h > 0.78) {
+    vec2 off = vec2(hash(spId + 11.3) - 0.5, hash(spId + 27.1) - 0.5) * 0.55;
+    float sd = length(spF - off);
+    float spark = exp(-sd * sd * 75.0) * (0.45 + 0.55 * sin(t * 6.0 + h * 40.0));
+    col += mix(c2, vec3(1.0), 0.55) * spark * (0.35 + high * 0.85 + drop * 0.5);
+  }
+  return col;
+}
+
+// Mundo 1: CLUB / NEON — Prismas Volumétricos, Feixes de Show Suaves & Plasma Ondulado
+vec3 worldNeon(vec2 p, vec2 cardP, float t, vec3 c1, vec3 c2, float sub, float bass, float mid, float high, float beat, float drop) {
+  vec2 uv = p;
+  float wave = 0.0;
+  for (int i = 0; i < 3; i++) {
+    float fi = float(i) + 1.0;
+    uv += vec2(
+      sin(uv.y * (1.8 * fi) + t * (0.65 * fi) + bass * 1.2),
+      cos(uv.x * (1.6 * fi) - t * (0.55 * fi) + mid * 1.1)
+    ) * (0.22 / fi);
+    wave += 0.33 * (0.5 + 0.5 * sin(uv.x * 2.4 + uv.y * 2.0 + t * 0.9));
+  }
+  float f = fbm(uv * 1.35 + t * 0.2);
+
+  // Feixes volumétricos suaves vindo de cima (fora da tela, como refletores reais de arena)
+  vec2 topL = p - vec2(-1.42, 1.38);
+  vec2 topR = p - vec2(1.42, 1.38);
+  float aL = atan(topL.y, topL.x);
+  float aR = atan(topR.y, topR.x);
+  float beamL = pow(max(0.0, cos((aL + 0.78 + sin(t * 0.9) * 0.28) * 4.0)), 14.0) * exp(-length(topL) * 0.48);
+  float beamR = pow(max(0.0, cos((aR + 2.36 + cos(t * 0.8) * 0.28) * 4.0)), 14.0) * exp(-length(topR) * 0.48);
+
+  vec3 col = mix(c1 * 0.16, c2 * 0.18, wave) * (0.55 + f * 0.85);
+  col += c1 * pow(wave, 3.2) * (0.42 + bass * 0.65);
+  col += c2 * pow(1.0 - wave, 3.2) * (0.38 + high * 0.65);
+  col += mix(c1, vec3(1.0), 0.3) * beamL * (0.42 + mid * 0.65 + drop * 0.55);
+  col += mix(c2, vec3(1.0), 0.3) * beamR * (0.42 + high * 0.65 + drop * 0.55);
+
+  // Horizonte brilhante pulsante
+  float horizon = exp(-abs(p.y + 0.55) * (6.0 - beat * 2.0)) * (0.25 + sub * 0.55);
+  col += mix(c1, c2, 0.5 + 0.5 * sin(p.x * 2.5 + t)) * horizon;
+  return col;
+}
+
+// Mundo 2: CINEMA / NOIR — Fumaça Volumétrica 35mm, Light Leaks Anamórficos & Bokeh Profundo
+vec3 worldCinema(vec2 p, vec2 cardP, float t, vec3 c1, vec3 c2, float sub, float bass, float mid, float high, float beat, float drop) {
+  float n1 = fbm(p * vec2(1.1, 1.8) + vec2(t * 0.14, -t * 0.05));
+  float n2 = fbm(p * vec2(2.1, 1.3) + vec2(-t * 0.1, t * 0.08) + n1 * 1.4);
+
+  // Light leaks cinematográficos nas bordas laterais
+  float leakL = exp(-length(p - vec2(-0.88, 0.12 + sin(t * 0.35) * 0.25)) * 1.75);
+  float leakR = exp(-length(p - vec2(0.86, -0.18 + cos(t * 0.28) * 0.22)) * 1.9);
+
+  vec3 col = mix(c1 * 0.14, c2 * 0.12, n2) * (0.45 + n1 * 0.9);
+  col += mix(c2, vec3(1.0, 0.85, 0.65), 0.35) * leakL * (0.36 + mid * 0.42 + beat * 0.25);
+  col += mix(c1, c2, 0.5) * leakR * (0.28 + bass * 0.38);
+
+  // Bokeh cinematográfico macio (círculos com queda gaussiana ultra-suave)
+  for (int i = 0; i < 6; i++) {
+    float fi = float(i);
+    vec2 bp = vec2(
+      sin(t * (0.14 + fi * 0.03) + fi * 2.1) * 0.78,
+      cos(t * (0.11 + fi * 0.025) + fi * 1.7) * 0.45
+    );
+    float br = 0.16 + 0.08 * sin(fi * 3.3 + t * 0.4);
+    float bd = length(p - bp) / br;
+    float bokeh = smoothstep(1.35, 0.45, bd) * (0.35 + 0.65 * smoothstep(0.0, 0.7, bd));
+    col += mix(c1, c2, mod(fi, 2.0)) * bokeh * (0.065 + high * 0.075);
+  }
+  return col;
+}
+
+// Mundo 3: PHONK / DRIFT — Túnel 3D Infinito Hyperspace + Energia Cromática
+vec3 worldDrift(vec2 p, vec2 cardP, float t, vec3 c1, vec3 c2, float sub, float bass, float mid, float high, float beat, float drop) {
+  vec2 d = p - cardP;
+  d = rot2(sin(t * 0.45) * 0.14 + beat * 0.04) * d;
+  float r = length(d) + 0.055;
+  float ang = atan(d.y, d.x);
+
+  // Coordenadas polares de túnel 3D infinito 100% contínuo em 360° (zero costura!)
+  float depth = 0.72 / r + t * (1.45 + bass * 0.9 + drop * 1.4);
+  vec2 ringDir = vec2(cos(ang), sin(ang));
+
+  float plasma = fbm(ringDir * 1.65 + vec2(depth * 0.45, -depth * 0.32));
+  float rings = pow(0.5 + 0.5 * sin(depth * 5.5 + plasma * 2.2), 6.0);
+  float ribs = pow(0.5 + 0.5 * cos(ang * 8.0 + sin(depth * 0.85) * 1.4), 7.0);
+  float fog = smoothstep(0.06, 0.52, r);
+
+  vec3 col = mix(c1 * 0.15, c2 * 0.22, plasma) * fog;
+  col += mix(c2, vec3(1.0), 0.32) * rings * fog * (0.55 + bass * 0.85 + drop * 0.8);
+  col += mix(c1, c2, 0.5) * ribs * fog * (0.32 + high * 0.75 + drop * 0.55);
+
+  // Brilho de portal no centro do túnel
+  col += mix(c2, vec3(1.0), 0.4) * exp(-r * 5.2) * (0.4 + sub * 0.65 + drop * 0.5);
+
+  // Scanlines sutis estilo VHS / Phonk
+  float scan = 0.92 + 0.08 * sin(vUv.y * uRes.y * 1.35 + t * 18.0);
+  return col * scan;
+}
+
+// Mundo 4: SONHO / CHILL — Fitas de Aurora Líquida & Poeira Estelar
+vec3 worldChill(vec2 p, vec2 cardP, float t, vec3 c1, vec3 c2, float sub, float bass, float mid, float high, float beat, float drop) {
+  vec3 col = mix(c1, c2, 0.5 + 0.5 * p.y) * 0.08;
+  for (int i = 0; i < 4; i++) {
+    float fi = float(i);
+    float phase = t * (0.28 + fi * 0.07) + fi * 1.6;
+    float w = sin(p.x * (1.6 + fi * 0.45) + phase) * (0.16 + bass * 0.12)
+            + sin(p.x * 3.1 - phase * 0.8) * 0.06
+            + (fbm(vec2(p.x * 1.4 + t * 0.12, fi * 2.3)) - 0.5) * 0.22;
+    float y0 = -0.25 + fi * 0.2;
+    float band = exp(-abs(p.y - (y0 + w)) * (7.5 - mid * 2.2));
+    vec3 tint = mix(c1, c2, fi / 3.0);
+    col += mix(tint, vec3(1.0), 0.18) * band * (0.24 + mid * 0.28 + beat * 0.16);
+  }
+  // Poeira estelar sutil
+  vec2 stUv = p * 7.5 + vec2(t * 0.08, -t * 0.12);
+  vec2 stId = floor(stUv);
+  float sh = hash(stId);
+  if (sh > 0.84) {
+    float sd = length(fract(stUv) - 0.5);
+    col += vec3(0.92, 0.96, 1.0) * exp(-sd * sd * 90.0) * (0.4 + 0.6 * sin(t * 3.0 + sh * 30.0)) * (0.3 + high * 0.5);
+  }
+  return col;
+}
+
+vec3 sampleWorld(vec2 p, vec2 cardP, float t, vec3 c1, vec3 c2) {
+  float sub = uBands.x, bass = uBands.y, mid = uBands.z, high = uBands.w;
+  float beat = uFX.x, drop = uFX.y, mono = uFX.w;
+  if (uVibe < 0.5) return worldHype(p, cardP, t, c1, c2, sub, bass, mid, high, beat, drop, mono);
+  if (uVibe < 1.5) return worldNeon(p, cardP, t, c1, c2, sub, bass, mid, high, beat, drop);
+  if (uVibe < 2.5) return worldCinema(p, cardP, t, c1, c2, sub, bass, mid, high, beat, drop);
+  if (uVibe < 3.5) return worldDrift(p, cardP, t, c1, c2, sub, bass, mid, high, beat, drop);
+  return worldChill(p, cardP, t, c1, c2, sub, bass, mid, high, beat, drop);
+}
+
+void main() {
+  float aspect = uRes.x / max(1.0, uRes.y);
+  vec2 p = (vUv - 0.5) * vec2(aspect, 1.0) * 2.0;
+  vec2 cardP = (uCard - 0.5) * vec2(aspect, 1.0) * 2.0;
+  vec2 shockP = (uShockPos - 0.5) * vec2(aspect, 1.0) * 2.0;
+
+  // Shockwave óptica real na GPU (distorce fisicamente o fluido + halo cromático na onda!)
+  vec2 sd = p - shockP;
+  float sDist = length(sd) + 1e-4;
+  float sWave = exp(-pow((sDist - uShock.x) * 11.5, 2.0)) * uShock.y;
+  vec2 pDist = p - (sd / sDist) * sWave * 0.16;
+
+  // Respiração radial no sub-grave
+  pDist /= (1.0 + uBands.x * 0.035 * uFX.z);
+
+  float inten = uFX.z;
+  vec3 c1 = uAc1;
+  vec3 c2 = uAc2;
+
+  // Split cromático óptico (RGB UV shift nos kicks, snares e drops!)
+  vec3 col;
+  float rgbAmt = uRgb * 0.018 * inten + sWave * 0.014;
+  if (rgbAmt > 0.002) {
+    vec2 shift = normalize(p + vec2(0.001, 0.0)) * rgbAmt;
+    col.r = sampleWorld(pDist + shift, cardP, uTime, c1, c2).r;
+    col.g = sampleWorld(pDist, cardP, uTime, c1, c2).g;
+    col.b = sampleWorld(pDist - shift, cardP, uTime, c1, c2).b;
+  } else {
+    col = sampleWorld(pDist, cardP, uTime, c1, c2);
+  }
+
+  // Halo luminoso da onda de choque óptica
+  col += mix(c2, vec3(1.0), 0.55) * sWave * (0.65 * inten);
+
+  // Flare anamórfico horizontal cinematográfico (100% suave em GLSL!)
+  if (uShock.z > 0.01) {
+    vec2 fp = (uFlarePos - 0.5) * vec2(aspect, 1.0) * 2.0;
+    float streak = exp(-abs(p.y - fp.y) * 26.0) * exp(-abs(p.x - fp.x) * 0.95);
+    float core = exp(-length((p - fp) * vec2(1.0, 4.5)) * 4.5);
+    col += (mix(c2, vec3(1.0), 0.65) * streak * 0.72 + vec3(1.0) * core * 0.45) * uShock.z * inten;
+  }
+
+  // Pulso semântico da palavra da letra (fogo / gelo / ouro / elétrico)
+  if (uCueTint.a > 0.01) {
+    float cueGlow = exp(-length(p - shockP) * 1.35) * uCueTint.a;
+    col += uCueTint.rgb * cueGlow * 0.65;
+  }
+
+  // Exposure flash frame sutil nos drops
+  col += mix(c2, vec3(1.0), 0.7) * uShock.w;
+
+  // Escala pela intensidade configurada e aplica tone-mapping HDR cinematográfico + vinheta suave
+  col *= (0.72 + inten * 0.42);
+  col = col / (1.0 + col * 0.55); // soft filmic roll-off (mantém texto sempre 100% legível!)
+
+  float vig = smoothstep(1.95, 0.32, length(p * vec2(0.75, 0.92)));
+  col *= mix(0.45, 1.05, vig);
+
+  gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+}
+`;
   function createVisualStage({
     root,
     bg,
@@ -3295,7 +3581,6 @@
   }) {
     const reducedMotion = () => !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     const bgCanvas = el("canvas", "vt-stage-bg");
-    const bgCtx = bgCanvas.getContext("2d");
     glow.before(bgCanvas);
     const fgCanvas = el("canvas", "vt-stage-fg");
     const fgCtx = fgCanvas.getContext("2d");
@@ -3317,7 +3602,7 @@
           seed = seed * 1664525 + 1013904223 >>> 0;
           const v = seed >>> 24 & 255;
           d[i] = d[i + 1] = d[i + 2] = v;
-          d[i + 3] = 32;
+          d[i + 3] = 30;
         }
         gx.putImageData(img, 0, 0);
         if (typeof gc.toDataURL === "function") {
@@ -3326,11 +3611,74 @@
       }
     } catch {
     }
-    const canDrawBg = !!(bgCtx && typeof bgCtx.beginPath === "function" && typeof bgCtx.createRadialGradient === "function" && typeof bgCtx.quadraticCurveTo === "function");
-    const canDrawFg = !!(fgCtx && typeof fgCtx.beginPath === "function" && typeof fgCtx.createLinearGradient === "function");
-    let W = 0, H = 0, dpr = 1;
-    let cardCx = 0.5, cardCy = 0.58, cardW = 240, cardH = 290, cardRadius = 26;
-    let bgDirty = false, fgDirty = false;
+    let gl = null;
+    let glProg = null;
+    let uLoc = null;
+    try {
+      const ctx = bgCanvas.getContext("webgl", {
+        alpha: false,
+        antialias: false,
+        depth: false,
+        stencil: false,
+        preserveDrawingBuffer: false,
+        powerPreference: "high-performance"
+      });
+      if (ctx && typeof ctx.createShader === "function") {
+        const compile = (type, src) => {
+          const sh = ctx.createShader(type);
+          ctx.shaderSource(sh, src);
+          ctx.compileShader(sh);
+          if (!ctx.getShaderParameter(sh, ctx.COMPILE_STATUS)) {
+            console.warn("[vitral] shader compile:", ctx.getShaderInfoLog(sh));
+            ctx.deleteShader(sh);
+            return null;
+          }
+          return sh;
+        };
+        const vs = compile(ctx.VERTEX_SHADER, VERT_SRC);
+        const fs = compile(ctx.FRAGMENT_SHADER, FRAG_SRC);
+        if (vs && fs) {
+          const prog = ctx.createProgram();
+          ctx.attachShader(prog, vs);
+          ctx.attachShader(prog, fs);
+          ctx.linkProgram(prog);
+          if (ctx.getProgramParameter(prog, ctx.LINK_STATUS)) {
+            const buf = ctx.createBuffer();
+            ctx.bindBuffer(ctx.ARRAY_BUFFER, buf);
+            ctx.bufferData(ctx.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), ctx.STATIC_DRAW);
+            const aPos = ctx.getAttribLocation(prog, "aPos");
+            ctx.enableVertexAttribArray(aPos);
+            ctx.vertexAttribPointer(aPos, 2, ctx.FLOAT, false, 0, 0);
+            ctx.useProgram(prog);
+            gl = ctx;
+            glProg = prog;
+            uLoc = {
+              uRes: ctx.getUniformLocation(prog, "uRes"),
+              uTime: ctx.getUniformLocation(prog, "uTime"),
+              uCard: ctx.getUniformLocation(prog, "uCard"),
+              uAc1: ctx.getUniformLocation(prog, "uAc1"),
+              uAc2: ctx.getUniformLocation(prog, "uAc2"),
+              uBands: ctx.getUniformLocation(prog, "uBands"),
+              uFX: ctx.getUniformLocation(prog, "uFX"),
+              uShock: ctx.getUniformLocation(prog, "uShock"),
+              uShockPos: ctx.getUniformLocation(prog, "uShockPos"),
+              uFlarePos: ctx.getUniformLocation(prog, "uFlarePos"),
+              uVibe: ctx.getUniformLocation(prog, "uVibe"),
+              uRgb: ctx.getUniformLocation(prog, "uRgb"),
+              uCueTint: ctx.getUniformLocation(prog, "uCueTint")
+            };
+          } else {
+            console.warn("[vitral] shader link:", ctx.getProgramInfoLog(prog));
+          }
+        }
+      }
+    } catch (e) {
+      console.warn("[vitral] WebGL indisponível", e);
+    }
+    const canDrawFg = !!(fgCtx && typeof fgCtx.beginPath === "function" && typeof fgCtx.moveTo === "function");
+    let W = 0, H = 0, glW = 0, glH = 0, dpr = 1;
+    let cardCx = 0.5, cardCy = 0.58;
+    let fgDirty = false;
     const syncSize = () => {
       const cw = root.clientWidth || window.innerWidth || 1280;
       const ch = root.clientHeight || window.innerHeight || 720;
@@ -3339,24 +3687,21 @@
         W = cw;
         H = ch;
         dpr = nextDpr;
-        bgCanvas.width = Math.round(W * dpr);
-        bgCanvas.height = Math.round(H * dpr);
+        glW = Math.max(320, Math.round(W * Math.min(0.8, dpr * 0.65)));
+        glH = Math.max(180, Math.round(H * Math.min(0.8, dpr * 0.65)));
+        bgCanvas.width = glW;
+        bgCanvas.height = glH;
+        if (gl) gl.viewport(0, 0, glW, glH);
         fgCanvas.width = Math.round(W * dpr);
         fgCanvas.height = Math.round(H * dpr);
       }
       const r = card?.getBoundingClientRect?.();
       if (r && r.width > 40 && W > 0 && H > 0) {
         cardCx = (r.left + r.width * 0.5) / W;
-        cardCy = (r.top + r.height * 0.5) / H;
-        cardW = r.width;
-        cardH = r.height;
-        cardRadius = Math.max(14, r.width * 0.115);
+        cardCy = 1 - (r.top + r.height * 0.5) / H;
       } else {
         cardCx = 0.5;
-        cardCy = 0.58;
-        cardW = Math.min(W, H) * 0.28;
-        cardH = cardW * 1.18;
-        cardRadius = 26;
+        cardCy = 0.42;
       }
     };
     if (glassBuilds && glassRO) {
@@ -3371,157 +3716,21 @@
       ac2 = parseRgb(secondaryStr, ac2);
       isMono = !!monochrome;
     }
-    const STAR_COUNT = 78;
-    const stars = Array.from({ length: STAR_COUNT }, () => ({
-      x: (Math.random() - 0.5) * 2.2,
-      y: (Math.random() - 0.5) * 1.8,
-      z: 0.12 + Math.random() * 0.95,
-      pz: 1,
-      tint: Math.random() < 0.55 ? 0 : 1,
-      size: 0.8 + Math.random() * 1.8
-    }));
-    const particles = [];
-    const cardEchoes = [];
-    const shockRings = [];
-    const flares = [];
-    const bolts = [];
-    const MAX_PARTICLES = 90;
-    let camZoom = 0;
-    let camShakeX = 0;
-    let camShakeY = 0;
-    let camRot = 0;
-    let camRgb = 0;
+    let shockR = 0, shockStr = 0, shockX = 0.5, shockY = 0.42;
+    let flareStr = 0, flareX = 0.5, flareY = 0.42;
     let flashAlpha = 0;
-    let flashColor = [255, 255, 255];
+    let cueR = 1, cueG = 1, cueB = 1, cueStr = 0;
+    let camZoom = 0, camShakeX = 0, camShakeY = 0, camRot = 0, camRgb = 0;
     let rollSign = 1;
-    let timeSec = 0;
+    let shaderTime = 0;
     let lastRenderAt = 0;
     let lastCamSig = "";
     let lastVibeAttr = "";
     let lastIntensityAttr = "";
-    function spawnCardEcho(opts = {}) {
-      if (cardEchoes.length >= 6) cardEchoes.shift();
-      cardEchoes.push({
-        life: 1,
-        speed: opts.speed ?? 1.55,
-        scaleMax: opts.scaleMax ?? 1.72,
-        color: opts.color || ac2,
-        width: opts.width ?? 2.6
-      });
-    }
-    function spawnRing(x, y, opts = {}) {
-      if (shockRings.length >= 8) shockRings.shift();
-      shockRings.push({
-        x,
-        y,
-        r: opts.r0 ?? 24,
-        maxR: opts.maxR ?? Math.hypot(W, H) * 0.44,
-        life: 1,
-        speed: opts.speed ?? 1.75,
-        width: opts.width ?? 2.8,
-        color: opts.color || ac2
-      });
-    }
-    function spawnFlare(yFrac, color, strength = 0.85) {
-      if (flares.length >= 5) flares.shift();
-      flares.push({
-        y: yFrac * H,
-        x: (0.2 + Math.random() * 0.6) * W,
-        color: color || ac2,
-        life: 1,
-        strength,
-        span: W * (0.62 + Math.random() * 0.4)
-      });
-    }
-    function spawnParticles(count, kind, originX, originY) {
-      const cx = originX ?? W * cardCx;
-      const cy = originY ?? H * cardCy;
-      for (let i = 0; i < count; i++) {
-        if (particles.length >= MAX_PARTICLES) particles.shift();
-        const ang = Math.random() * Math.PI * 2;
-        if (kind === "ember" || kind === "fire") {
-          particles.push({
-            kind: "ember",
-            x: Math.random() * W,
-            y: H + Math.random() * 30,
-            vx: (Math.random() - 0.5) * 40,
-            vy: -(95 + Math.random() * 210),
-            size: 1.5 + Math.random() * 3.2,
-            life: 1,
-            decay: 0.36 + Math.random() * 0.42,
-            color: Math.random() < 0.55 ? [255, 130, 35] : [255, 224, 130]
-          });
-        } else if (kind === "bokeh" || kind === "dream") {
-          particles.push({
-            kind: "bokeh",
-            x: Math.random() * W,
-            y: Math.random() * H,
-            vx: (Math.random() - 0.5) * 16,
-            vy: -(6 + Math.random() * 18),
-            size: 22 + Math.random() * 56,
-            life: 1,
-            decay: 0.14 + Math.random() * 0.14,
-            color: Math.random() < 0.5 ? ac1 : ac2
-          });
-        } else if (kind === "ice") {
-          const sp = 160 + Math.random() * 340;
-          particles.push({
-            kind: "shard",
-            x: cx,
-            y: cy,
-            vx: Math.cos(ang) * sp,
-            vy: Math.sin(ang) * sp,
-            size: 4 + Math.random() * 6,
-            rot: ang,
-            life: 1,
-            decay: 0.72 + Math.random() * 0.55,
-            color: Math.random() < 0.5 ? [145, 240, 255] : [248, 252, 255]
-          });
-        } else if (kind === "wealth") {
-          const sp = 90 + Math.random() * 260;
-          particles.push({
-            kind: "spark",
-            x: cx + (Math.random() - 0.5) * W * 0.36,
-            y: cy + (Math.random() - 0.5) * H * 0.2,
-            vx: Math.cos(ang) * sp * 0.45,
-            vy: -(90 + Math.random() * 190),
-            size: 2 + Math.random() * 3.8,
-            life: 1,
-            decay: 0.55 + Math.random() * 0.45,
-            color: Math.random() < 0.6 ? [255, 212, 74] : [255, 248, 200]
-          });
-        } else if (kind === "speed") {
-          const sp = 560 + Math.random() * 720;
-          particles.push({
-            kind: "streak",
-            x: cx + Math.cos(ang) * (cardW * 0.42),
-            y: cy + Math.sin(ang) * (cardH * 0.42),
-            vx: Math.cos(ang) * sp,
-            vy: Math.sin(ang) * sp,
-            size: 1.4 + Math.random() * 2.2,
-            life: 1,
-            decay: 1.35 + Math.random() * 0.85,
-            color: Math.random() < 0.5 ? [255, 255, 255] : ac2
-          });
-        } else {
-          const sp = 180 + Math.random() * 380;
-          particles.push({
-            kind: "spark",
-            x: cx,
-            y: cy,
-            vx: Math.cos(ang) * sp,
-            vy: Math.sin(ang) * sp,
-            size: 1.4 + Math.random() * 2.8,
-            life: 1,
-            decay: 0.9 + Math.random() * 0.7,
-            color: Math.random() < 0.5 ? [255, 255, 255] : ac2
-          });
-        }
-      }
-    }
+    const bolts = [];
     function spawnBolt() {
       if (bolts.length >= 3) bolts.shift();
-      const startX = W * (0.2 + Math.random() * 0.6);
+      const startX = W * (0.22 + Math.random() * 0.56);
       const pts = [{ x: startX, y: 0 }];
       let x = startX, y = 0;
       const steps = 9;
@@ -3530,19 +3739,22 @@
         y = H / steps * i;
         pts.push({ x, y });
       }
-      bolts.push({ pts, life: 1, color: [165, 238, 255] });
+      bolts.push({ pts, life: 1 });
     }
     function triggerEvent(kind = "impact", strength = 1, origin = "center") {
       if (reducedMotion() || document.hidden || S.orig) return;
       if (!W || !H) syncSize();
       const inten = clamp((cfg.fxIntensity ?? 1) * strength, 0.2, 2);
-      const ox = origin === "lyrics" ? W * 0.72 : W * cardCx;
-      const oy = origin === "lyrics" ? H * 0.58 : H * cardCy;
+      const ox = origin === "lyrics" ? 0.72 : cardCx;
+      const oy = origin === "lyrics" ? 0.42 : cardCy;
       if (kind === "impact" || kind === "clap") {
-        spawnCardEcho({ color: ac2, width: 3, speed: 1.75, scaleMax: 1.68 });
-        if (origin === "lyrics") spawnRing(ox, oy, { color: ac2, width: 2.6, speed: 1.9, maxR: Math.min(W, H) * 0.34 });
-        spawnParticles(Math.round(14 * inten), "spark", ox, oy);
-        spawnFlare(oy / H, ac2, 0.9 * inten);
+        shockR = 0.04;
+        shockStr = clamp(0.85 * inten, 0, 1.35);
+        shockX = ox;
+        shockY = oy;
+        flareStr = Math.max(flareStr, clamp(0.9 * inten, 0, 1.3));
+        flareX = ox;
+        flareY = oy;
         if (cfg.cameraFx) {
           rollSign = -rollSign;
           camZoom = Math.max(camZoom, 0.044 * inten);
@@ -3550,70 +3762,102 @@
           camShakeX = (Math.random() - 0.5) * 14 * inten;
           camShakeY = (Math.random() - 0.5) * 9 * inten;
           camRgb = Math.max(camRgb, 0.95 * inten);
-          flashAlpha = Math.max(flashAlpha, Math.min(0.13, 0.075 * inten));
-          flashColor = [255, 255, 255];
+          flashAlpha = Math.max(flashAlpha, Math.min(0.14, 0.075 * inten));
         }
       } else if (kind === "drop") {
-        spawnCardEcho({ color: ac1, width: 3.8, speed: 1.35, scaleMax: 1.95 });
-        spawnCardEcho({ color: ac2, width: 2.2, speed: 1.95, scaleMax: 1.62 });
-        spawnParticles(Math.round(28 * inten), "speed", W * cardCx, H * cardCy);
-        spawnParticles(Math.round(16 * inten), "spark", W * cardCx, H * cardCy);
-        spawnFlare(cardCy, ac2, 1 * inten);
+        shockR = 0.02;
+        shockStr = clamp(1.15 * inten, 0, 1.5);
+        shockX = cardCx;
+        shockY = cardCy;
+        flareStr = Math.max(flareStr, clamp(1.15 * inten, 0, 1.4));
+        flareX = cardCx;
+        flareY = cardCy;
         if (cfg.cameraFx) {
           rollSign = -rollSign;
-          camZoom = Math.max(camZoom, 0.064 * inten);
-          camRot = rollSign * 0.9 * inten;
+          camZoom = Math.max(camZoom, 0.062 * inten);
+          camRot = rollSign * 0.88 * inten;
           camShakeX = (Math.random() - 0.5) * 18 * inten;
-          camShakeY = (Math.random() - 0.5) * 14 * inten;
+          camShakeY = (Math.random() - 0.5) * 13 * inten;
           camRgb = Math.max(camRgb, 1 * inten);
-          flashAlpha = Math.max(flashAlpha, Math.min(0.15, 0.1 * inten));
-          flashColor = [255, 255, 255];
+          flashAlpha = Math.max(flashAlpha, Math.min(0.16, 0.1 * inten));
         }
       } else if (kind === "fire") {
-        spawnParticles(Math.round(24 * inten), "ember");
-        spawnFlare(0.72, [255, 125, 35], 0.72 * inten);
-        flashAlpha = Math.max(flashAlpha, 0.06 * inten);
-        flashColor = [255, 115, 30];
+        cueR = 1;
+        cueG = 0.38;
+        cueB = 0.08;
+        cueStr = clamp(0.95 * inten, 0, 1.2);
+        shockR = 0.06;
+        shockStr = Math.max(shockStr, 0.65 * inten);
+        shockX = ox;
+        shockY = oy;
+        flareStr = Math.max(flareStr, 0.75 * inten);
+        flareX = ox;
+        flareY = oy;
       } else if (kind === "ice") {
-        spawnCardEcho({ color: [145, 240, 255], width: 2.8, speed: 1.65 });
-        spawnParticles(Math.round(22 * inten), "ice", ox, oy);
-        spawnFlare(oy / H, [165, 244, 255], 0.9 * inten);
+        cueR = 0.45;
+        cueG = 0.92;
+        cueB = 1;
+        cueStr = clamp(0.95 * inten, 0, 1.2);
+        shockR = 0.04;
+        shockStr = Math.max(shockStr, 0.8 * inten);
+        shockX = ox;
+        shockY = oy;
+        flareStr = Math.max(flareStr, 0.95 * inten);
+        flareX = ox;
+        flareY = oy;
       } else if (kind === "wealth") {
-        spawnParticles(Math.round(22 * inten), "wealth", ox, oy);
-        spawnFlare(0.46, [255, 215, 80], 0.82 * inten);
+        cueR = 1;
+        cueG = 0.82;
+        cueB = 0.28;
+        cueStr = clamp(0.9 * inten, 0, 1.15);
+        flareStr = Math.max(flareStr, 0.9 * inten);
+        flareX = ox;
+        flareY = oy;
       } else if (kind === "speed") {
-        spawnParticles(Math.round(26 * inten), "speed", W * cardCx, H * cardCy);
-        spawnCardEcho({ color: ac2, width: 2.6, speed: 2.1, scaleMax: 1.8 });
+        shockR = 0.02;
+        shockStr = Math.max(shockStr, 0.95 * inten);
+        shockX = cardCx;
+        shockY = cardCy;
         if (cfg.cameraFx) {
-          camZoom = Math.max(camZoom, 0.05 * inten);
-          camRgb = Math.max(camRgb, 0.78 * inten);
+          camZoom = Math.max(camZoom, 0.052 * inten);
+          camRgb = Math.max(camRgb, 0.82 * inten);
         }
       } else if (kind === "electric") {
         spawnBolt();
-        spawnBolt();
-        spawnCardEcho({ color: [145, 238, 255], width: 3.2, speed: 2.1 });
+        cueR = 0.52;
+        cueG = 0.92;
+        cueB = 1;
+        cueStr = clamp(1 * inten, 0, 1.25);
+        shockR = 0.03;
+        shockStr = Math.max(shockStr, 0.95 * inten);
+        shockX = ox;
+        shockY = oy;
         if (cfg.cameraFx) {
           camRgb = Math.max(camRgb, 1 * inten);
-          flashAlpha = Math.max(flashAlpha, 0.11 * inten);
-          flashColor = [175, 240, 255];
+          flashAlpha = Math.max(flashAlpha, 0.12 * inten);
         }
       } else if (kind === "dream") {
-        spawnParticles(Math.round(12 * inten), "bokeh");
+        cueR = 0.65;
+        cueG = 0.78;
+        cueB = 1;
+        cueStr = clamp(0.65 * inten, 0, 0.9);
       } else if (kind === "track") {
-        spawnCardEcho({ color: ac2, width: 2.6, speed: 1.3, scaleMax: 1.65 });
-        spawnFlare(cardCy, ac2, 0.65);
+        shockR = 0.05;
+        shockStr = 0.65;
+        shockX = cardCx;
+        shockY = cardCy;
+        flareStr = 0.7;
+        flareX = cardCx;
+        flareY = cardCy;
       }
     }
     function clear() {
-      particles.length = 0;
-      cardEchoes.length = 0;
-      shockRings.length = 0;
-      flares.length = 0;
       bolts.length = 0;
-      camZoom = camShakeX = camShakeY = camRot = camRgb = flashAlpha = 0;
-      if (bgDirty && bgCtx) {
-        bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
-        bgDirty = false;
+      shockR = shockStr = flareStr = flashAlpha = cueStr = 0;
+      camZoom = camShakeX = camShakeY = camRot = camRgb = 0;
+      if (gl) {
+        gl.clearColor(0, 0, 0, 1);
+        gl.clear(gl.COLOR_BUFFER_BIT);
       }
       if (fgDirty && fgCtx) {
         fgCtx.clearRect(0, 0, fgCanvas.width, fgCanvas.height);
@@ -3627,16 +3871,17 @@
       root.style.setProperty("--cinema-bars", "0");
       root.style.setProperty("--grain-op", "0");
     }
-    function render(vibeState, freq, nowMs) {
+    function render(vibeState, _freq, nowMs) {
       if (!W || !H) syncSize();
       const dt = lastRenderAt ? Math.min(0.05, Math.max(4e-3, (nowMs - lastRenderAt) / 1e3)) : 0.016;
       lastRenderAt = nowMs;
-      timeSec += dt;
       const rm = reducedMotion();
       const active = !!cfg.editMode && !S.orig && !document.hidden;
       const inten = clamp(cfg.fxIntensity ?? 1, 0.25, 1.8);
       const vibeId = vibeState.activeVibe || "hype";
       const vibeMeta = VIBES[vibeId] || VIBES.hype;
+      const speedMult = S.playing ? (0.62 + vibeState.energy * 0.95 + vibeState.drop * 0.9) * vibeMeta.motion : 0.14;
+      shaderTime += dt * speedMult;
       if (vibeId !== lastVibeAttr) {
         lastVibeAttr = vibeId;
         root.dataset.vibe = vibeId;
@@ -3657,34 +3902,34 @@
             if (vibeId === "drift" || vibeId === "hype" || vibeState.drop > 0.25) {
               camShakeX += (Math.random() - 0.5) * 9 * k;
               camShakeY += (Math.random() - 0.5) * 7 * k;
-              camRgb = Math.max(camRgb, clamp(k * 0.65, 0, 1));
+              camRgb = Math.max(camRgb, clamp(k * 0.68, 0, 1));
             }
           }
-          if (cfg.stageFx) {
-            if (vibeState.kickHit > 0.5 || vibeState.drop > 0.22) {
-              spawnCardEcho({
-                color: vibeState.drop > 0.3 ? ac2 : ac1,
-                width: 1.8 + vibeState.kickHit * 2,
-                speed: 1.5 + vibeMeta.motion * 0.3,
-                scaleMax: 1.52 + vibeState.drop * 0.35
-              });
-            }
-            if (vibeId === "drift") spawnParticles(Math.round(5 * inten), "speed");
-            else if (vibeId === "hype" && vibeState.kickHit > 0.62) spawnParticles(Math.round(4 * inten), "spark");
+          if (cfg.stageFx && (vibeState.kickHit > 0.52 || vibeState.drop > 0.22)) {
+            shockR = 0.05;
+            shockStr = Math.max(shockStr, clamp((0.45 + vibeState.kickHit * 0.55) * inten, 0, 1.25));
+            shockX = cardCx;
+            shockY = cardCy;
           }
         }
         if (vibeState.isSnare && cfg.cameraFx && (vibeId === "hype" || vibeId === "drift" || vibeId === "neon" || vibeState.drop > 0.3)) {
-          camRgb = Math.max(camRgb, clamp(vibeState.snareHit * 0.72 * inten, 0, 1));
-          if (vibeState.snareHit > 0.62) spawnFlare(0.32 + Math.random() * 0.38, ac2, 0.55 * inten);
-        }
-        if (cfg.stageFx && particles.length < MAX_PARTICLES * 0.65) {
-          if ((vibeId === "cinema" || vibeId === "chill") && Math.random() < dt * 3.8 * inten) {
-            spawnParticles(1, "bokeh");
-          } else if (vibeId === "hype" && vibeState.energy > 0.42 && Math.random() < dt * 5 * inten) {
-            spawnParticles(1, "ember");
+          camRgb = Math.max(camRgb, clamp(vibeState.snareHit * 0.75 * inten, 0, 1));
+          if (vibeState.snareHit > 0.62) {
+            flareStr = Math.max(flareStr, clamp(0.65 * inten, 0, 1.1));
+            flareX = 0.35 + Math.random() * 0.35;
+            flareY = 0.32 + Math.random() * 0.36;
           }
         }
       }
+      if (shockStr > 2e-3) {
+        shockR += dt * (1.45 + vibeState.energy * 0.65);
+        shockStr = Math.max(0, shockStr - dt * 1.45);
+      } else {
+        shockStr = 0;
+      }
+      flareStr = Math.max(0, flareStr - dt * 2.1);
+      cueStr = Math.max(0, cueStr - dt * 1.35);
+      flashAlpha = Math.max(0, flashAlpha - dt * 2.2);
       const camDecay = Math.pow(16e-4, dt);
       const rgbDecay = Math.pow(7e-4, dt);
       camZoom *= camDecay;
@@ -3692,7 +3937,6 @@
       camShakeY *= camDecay;
       camRot *= camDecay;
       camRgb *= rgbDecay;
-      flashAlpha = Math.max(0, flashAlpha - dt * 2);
       if (camZoom < 5e-4) camZoom = 0;
       if (Math.abs(camShakeX) < 0.08) camShakeX = 0;
       if (Math.abs(camShakeY) < 0.08) camShakeY = 0;
@@ -3705,7 +3949,7 @@
       const rot = allowCam ? camRot : 0;
       const rgb = allowCam ? camRgb : 0;
       const wantBars = active && cfg.cinemaFx && !rm ? clamp((vibeMeta.bars * 0.65 + vibeState.drop * 0.52) * (S.playing ? 1 : 0.25), 0, 1) : 0;
-      const wantGrain = active && cfg.cinemaFx && !rm ? clamp((vibeMeta.grain + vibeState.drop * 0.06) * Math.min(1.2, inten), 0, 0.3) : 0;
+      const wantGrain = active && cfg.cinemaFx && !rm ? clamp((vibeMeta.grain + vibeState.drop * 0.06) * Math.min(1.2, inten), 0, 0.28) : 0;
       const camSig = `${scale.toFixed(4)}|${cx.toFixed(1)}|${cy.toFixed(1)}|${rot.toFixed(2)}|${rgb.toFixed(2)}|${wantBars.toFixed(2)}|${wantGrain.toFixed(2)}|${vibeState.sub.toFixed(2)}|${vibeState.high.toFixed(2)}|${vibeState.drop.toFixed(2)}`;
       if (camSig !== lastCamSig) {
         lastCamSig = camSig;
@@ -3720,253 +3964,26 @@
         root.style.setProperty("--high", vibeState.high.toFixed(3));
         root.style.setProperty("--drop", vibeState.drop.toFixed(3));
       }
-      if (!active || !cfg.stageFx || rm || !S.playing && !particles.length && !cardEchoes.length && !shockRings.length && !flares.length && flashAlpha <= 2e-3) {
-        if (bgDirty && bgCtx) {
-          bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
-          bgDirty = false;
-        }
-        if (fgDirty && fgCtx) {
-          fgCtx.clearRect(0, 0, fgCanvas.width, fgCanvas.height);
-          fgDirty = false;
-        }
-        return;
-      }
-      const r1 = ac1[0], g1 = ac1[1], b1 = ac1[2];
-      const r2 = ac2[0], g2 = ac2[1], b2 = ac2[2];
-      const cxPx = W * cardCx;
-      const cyPx = H * cardCy;
-      if (canDrawBg) {
-        bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        bgCtx.clearRect(0, 0, W, H);
-        bgDirty = true;
-        bgCtx.save();
-        bgCtx.globalCompositeOperation = "screen";
-        const spotAlpha = (isMono ? 0.14 : 0.18) * inten * (0.6 + vibeState.energy * 0.7 + vibeState.drop * 0.45);
-        const sx1 = W * (0.22 + Math.sin(timeSec * 0.36 * vibeMeta.motion) * 0.12);
-        const sy1 = H * (0.28 + Math.cos(timeSec * 0.28 * vibeMeta.motion) * 0.12);
-        const gSpot1 = bgCtx.createRadialGradient(sx1, sy1, 0, sx1, sy1, Math.max(W, H) * (0.42 + vibeState.bass * 0.12));
-        gSpot1.addColorStop(0, `rgba(${r1},${g1},${b1},${clamp(spotAlpha, 0, 0.36).toFixed(3)})`);
-        gSpot1.addColorStop(1, "rgba(0,0,0,0)");
-        bgCtx.fillStyle = gSpot1;
-        bgCtx.fillRect(0, 0, W, H);
-        const sx2 = W * (0.78 + Math.cos(timeSec * 0.32 * vibeMeta.motion) * 0.12);
-        const sy2 = H * (0.66 + Math.sin(timeSec * 0.4 * vibeMeta.motion) * 0.12);
-        const gSpot2 = bgCtx.createRadialGradient(sx2, sy2, 0, sx2, sy2, Math.max(W, H) * (0.4 + vibeState.high * 0.14));
-        gSpot2.addColorStop(0, `rgba(${r2},${g2},${b2},${clamp(spotAlpha * 0.9, 0, 0.34).toFixed(3)})`);
-        gSpot2.addColorStop(1, "rgba(0,0,0,0)");
-        bgCtx.fillStyle = gSpot2;
-        bgCtx.fillRect(0, 0, W, H);
-        if (vibeId === "hype" || vibeId === "neon" || vibeId === "drift") {
-          const beams = vibeId === "neon" ? 5 : 3;
-          const bAl = clamp((0.055 + vibeState.mid * 0.12 + vibeState.drop * 0.15) * inten, 0, 0.28);
-          for (let i = 0; i < beams; i++) {
-            const ox = W * ((i + 0.5) / beams);
-            const oy = -H * 0.08;
-            const sway = Math.sin(timeSec * (0.65 + i * 0.22) * vibeMeta.motion + i * 1.9) * 0.34;
-            const ang = Math.PI * 0.5 + sway;
-            const spread = 0.055 + vibeState.bass * 0.035;
-            const len = H * 1.25;
-            const col = i % 2 === 0 ? `${r2},${g2},${b2}` : `${r1},${g1},${b1}`;
-            const lg = bgCtx.createLinearGradient(ox, oy, ox + Math.cos(ang) * len, oy + Math.sin(ang) * len);
-            lg.addColorStop(0, `rgba(${col},${bAl.toFixed(3)})`);
-            lg.addColorStop(0.6, `rgba(${col},${(bAl * 0.25).toFixed(3)})`);
-            lg.addColorStop(1, "rgba(0,0,0,0)");
-            bgCtx.fillStyle = lg;
-            bgCtx.beginPath();
-            bgCtx.moveTo(ox, oy);
-            bgCtx.lineTo(ox + Math.cos(ang - spread) * len, oy + Math.sin(ang - spread) * len);
-            bgCtx.lineTo(ox + Math.cos(ang + spread) * len, oy + Math.sin(ang + spread) * len);
-            bgCtx.closePath();
-            bgCtx.fill();
-          }
-        }
-        if (vibeId === "drift") {
-          const frames = 6;
-          const speed = timeSec * (0.72 + vibeState.energy * 0.95) % 1;
-          bgCtx.lineWidth = 1.4;
-          for (let i = 0; i < frames; i++) {
-            const z = (i / frames + speed / frames) % 1;
-            const sz = Math.pow(z, 2.2);
-            const rw = cardW * 0.8 + sz * W * 0.88;
-            const rh = cardH * 0.8 + sz * H * 0.88;
-            const al = clamp(Math.sin(z * Math.PI) * (0.12 + vibeState.bass * 0.24) * inten, 0, 0.38);
-            bgCtx.strokeStyle = i % 2 === 0 ? `rgba(${r2},${g2},${b2},${al.toFixed(3)})` : `rgba(${r1},${g1},${b1},${al.toFixed(3)})`;
-            bgCtx.save();
-            bgCtx.translate(cxPx, cyPx);
-            bgCtx.rotate(Math.sin(timeSec * 0.35) * 0.08 + z * 0.14);
-            drawRoundedRect(bgCtx, -rw / 2, -rh / 2, rw, rh, cardRadius * (1 + sz * 2));
-            bgCtx.stroke();
-            bgCtx.restore();
-          }
-        }
-        const warpSpeed = S.playing ? (vibeId === "chill" || vibeId === "cinema" ? 0.14 : 0.42 + vibeState.energy * 0.85 + vibeState.beat * 1.15 + vibeState.drop * 1.8) * vibeMeta.motion : 0.05;
-        bgCtx.lineCap = "round";
-        for (let i = 0; i < STAR_COUNT; i++) {
-          const st = stars[i];
-          st.pz = st.z;
-          st.z -= dt * warpSpeed * 0.42;
-          if (st.z <= 0.06) {
-            st.x = (Math.random() - 0.5) * 2.2;
-            st.y = (Math.random() - 0.5) * 1.8;
-            st.z = 1;
-            st.pz = 1;
-          }
-          const sx = cxPx + st.x / st.z * (W * 0.44);
-          const sy = cyPx + st.y / st.z * (H * 0.44);
-          const px = cxPx + st.x / Math.min(1.1, st.pz + warpSpeed * 0.032) * (W * 0.44);
-          const py = cyPx + st.y / Math.min(1.1, st.pz + warpSpeed * 0.032) * (H * 0.44);
-          if (sx < -40 || sx > W + 40 || sy < -40 || sy > H + 40) continue;
-          const depthFade = clamp(1 - st.z, 0, 1);
-          const al = clamp(depthFade * (0.32 + vibeState.energy * 0.42 + vibeState.drop * 0.3) * inten, 0, 0.82);
-          const col = st.tint === 0 ? `rgba(255,255,255,${al.toFixed(3)})` : `rgba(${r2},${g2},${b2},${al.toFixed(3)})`;
-          if (warpSpeed > 0.38) {
-            bgCtx.strokeStyle = col;
-            bgCtx.lineWidth = st.size * (0.5 + depthFade * 1.1);
-            bgCtx.beginPath();
-            bgCtx.moveTo(px, py);
-            bgCtx.lineTo(sx, sy);
-            bgCtx.stroke();
-          } else {
-            bgCtx.fillStyle = col;
-            bgCtx.beginPath();
-            bgCtx.arc(sx, sy, st.size * (0.6 + depthFade * 1.1), 0, Math.PI * 2);
-            bgCtx.fill();
-          }
-        }
-        const wavePts = 42;
-        const baseY = H * 0.89;
-        for (let layer = 0; layer < 2; layer++) {
-          const col = layer === 0 ? `${r1},${g1},${b1}` : `${r2},${g2},${b2}`;
-          const ampK = (layer === 0 ? 52 : 38) * inten * (0.65 + vibeState.energy * 0.8 + vibeState.drop * 0.55);
-          const al = clamp((layer === 0 ? 0.24 : 0.32) + vibeState.beat * 0.28, 0.14, 0.62);
-          bgCtx.strokeStyle = `rgba(${col},${al.toFixed(3)})`;
-          bgCtx.lineWidth = layer === 0 ? 2.6 : 1.7;
-          bgCtx.beginPath();
-          let prevX = 0, prevY = baseY;
-          for (let i = 0; i <= wavePts; i++) {
-            const u = i / wavePts;
-            const x = u * W;
-            const env = Math.sin(u * Math.PI);
-            let specVal = 0;
-            if (freq && freq.length >= 32) {
-              const sym = Math.abs(u - 0.5) * 2;
-              const bin = Math.min(freq.length - 1, 1 + Math.floor(sym * 44) + layer * 4);
-              specVal = Math.pow(freq[bin] / 255, 1.5);
-            } else {
-              specVal = 0.28 + 0.35 * vibeState.energy + 0.28 * Math.sin(u * 14 - timeSec * (3.2 + layer) + layer * 1.8);
-            }
-            const ripple = Math.sin(u * 10 + timeSec * (2.1 - layer * 0.6) + layer * 2.2) * (10 + vibeState.mid * 18);
-            const y = baseY - (specVal * ampK + ripple) * env;
-            if (i === 0) {
-              bgCtx.moveTo(x, y);
-            } else {
-              const mx = (prevX + x) * 0.5;
-              const my = (prevY + y) * 0.5;
-              bgCtx.quadraticCurveTo(prevX, prevY, mx, my);
-            }
-            prevX = x;
-            prevY = y;
-          }
-          bgCtx.stroke();
-        }
-        for (let i = cardEchoes.length - 1; i >= 0; i--) {
-          const ec = cardEchoes[i];
-          ec.life -= dt * ec.speed;
-          if (ec.life <= 0) {
-            cardEchoes.splice(i, 1);
-            continue;
-          }
-          const prog = 1 - ec.life;
-          const sc = 1 + (ec.scaleMax - 1) * (1 - Math.pow(1 - prog, 2.5));
-          const ew = cardW * sc;
-          const eh = cardH * sc;
-          const er = cardRadius * sc;
-          const al = clamp(ec.life * ec.life * 0.62 * inten, 0, 0.72);
-          const [cr, cg, cb] = ec.color;
-          bgCtx.strokeStyle = `rgba(${cr},${cg},${cb},${(al * 0.28).toFixed(3)})`;
-          bgCtx.lineWidth = Math.max(4, ec.width * ec.life * 4.2);
-          drawRoundedRect(bgCtx, cxPx - ew / 2, cyPx - eh / 2, ew, eh, er);
-          bgCtx.stroke();
-          bgCtx.strokeStyle = `rgba(255,255,255,${(al * 0.85).toFixed(3)})`;
-          bgCtx.lineWidth = Math.max(1, ec.width * ec.life * 0.75);
-          drawRoundedRect(bgCtx, cxPx - ew / 2, cyPx - eh / 2, ew, eh, er);
-          bgCtx.stroke();
-        }
-        for (let i = shockRings.length - 1; i >= 0; i--) {
-          const rg = shockRings[i];
-          rg.life -= dt * rg.speed;
-          if (rg.life <= 0) {
-            shockRings.splice(i, 1);
-            continue;
-          }
-          const prog = 1 - rg.life;
-          const curR = rg.r + (rg.maxR - rg.r) * (1 - Math.pow(1 - prog, 2.6));
-          const al = clamp(rg.life * rg.life * 0.65 * inten, 0, 0.78);
-          const [cr, cg, cb] = rg.color;
-          bgCtx.strokeStyle = `rgba(${cr},${cg},${cb},${(al * 0.3).toFixed(3)})`;
-          bgCtx.lineWidth = Math.max(3, rg.width * rg.life * 3.8);
-          bgCtx.beginPath();
-          bgCtx.arc(rg.x, rg.y, curR, 0, Math.PI * 2);
-          bgCtx.stroke();
-          bgCtx.strokeStyle = `rgba(255,255,255,${(al * 0.82).toFixed(3)})`;
-          bgCtx.lineWidth = Math.max(1, rg.width * rg.life * 0.7);
-          bgCtx.beginPath();
-          bgCtx.arc(rg.x, rg.y, curR, 0, Math.PI * 2);
-          bgCtx.stroke();
-        }
-        for (let i = particles.length - 1; i >= 0; i--) {
-          const p = particles[i];
-          p.life -= dt * p.decay;
-          if (p.life <= 0) {
-            particles.splice(i, 1);
-            continue;
-          }
-          const boost = 1 + vibeState.beat * 1.4;
-          p.x += p.vx * dt * boost;
-          p.y += p.vy * dt * boost;
-          const [pr, pg, pb] = p.color;
-          const al = clamp(Math.sin(p.life * Math.PI) * 0.85 * inten, 0, 0.9);
-          if (p.kind === "bokeh") {
-            const g = bgCtx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size);
-            g.addColorStop(0, `rgba(${pr},${pg},${pb},${(al * 0.3).toFixed(3)})`);
-            g.addColorStop(0.6, `rgba(${pr},${pg},${pb},${(al * 0.1).toFixed(3)})`);
-            g.addColorStop(1, "rgba(0,0,0,0)");
-            bgCtx.fillStyle = g;
-            bgCtx.beginPath();
-            bgCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-            bgCtx.fill();
-          } else if (p.kind === "streak") {
-            bgCtx.strokeStyle = `rgba(${pr},${pg},${pb},${al.toFixed(3)})`;
-            bgCtx.lineWidth = p.size;
-            bgCtx.beginPath();
-            bgCtx.moveTo(p.x, p.y);
-            bgCtx.lineTo(p.x - p.vx * 0.055, p.y - p.vy * 0.055);
-            bgCtx.stroke();
-          } else if (p.kind === "shard") {
-            bgCtx.save();
-            bgCtx.translate(p.x, p.y);
-            bgCtx.rotate(p.rot + timeSec * 4);
-            bgCtx.fillStyle = `rgba(${pr},${pg},${pb},${al.toFixed(3)})`;
-            bgCtx.beginPath();
-            bgCtx.moveTo(0, -p.size);
-            bgCtx.lineTo(p.size * 0.55, 0);
-            bgCtx.lineTo(0, p.size);
-            bgCtx.lineTo(-p.size * 0.55, 0);
-            bgCtx.closePath();
-            bgCtx.fill();
-            bgCtx.restore();
-          } else {
-            bgCtx.fillStyle = `rgba(${pr},${pg},${pb},${al.toFixed(3)})`;
-            bgCtx.beginPath();
-            bgCtx.arc(p.x, p.y, p.size * (0.4 + p.life * 0.6), 0, Math.PI * 2);
-            bgCtx.fill();
-          }
-        }
-        bgCtx.restore();
+      const drawShader = active && cfg.stageFx && !rm && gl && glProg;
+      bgCanvas.style.opacity = drawShader ? "" : "0";
+      if (drawShader) {
+        gl.uniform2f(uLoc.uRes, glW, glH);
+        gl.uniform1f(uLoc.uTime, shaderTime);
+        gl.uniform2f(uLoc.uCard, cardCx, cardCy);
+        gl.uniform3f(uLoc.uAc1, ac1[0] / 255, ac1[1] / 255, ac1[2] / 255);
+        gl.uniform3f(uLoc.uAc2, ac2[0] / 255, ac2[1] / 255, ac2[2] / 255);
+        gl.uniform4f(uLoc.uBands, vibeState.sub, vibeState.bass, vibeState.mid, vibeState.high);
+        gl.uniform4f(uLoc.uFX, vibeState.beat, vibeState.drop, inten, isMono ? 1 : 0);
+        gl.uniform4f(uLoc.uShock, shockR, shockStr, flareStr, flashAlpha);
+        gl.uniform2f(uLoc.uShockPos, shockX, shockY);
+        gl.uniform2f(uLoc.uFlarePos, flareX, flareY);
+        gl.uniform1f(uLoc.uVibe, VIBE_INDEX[vibeId] ?? 0);
+        gl.uniform1f(uLoc.uRgb, rgb);
+        gl.uniform4f(uLoc.uCueTint, cueR, cueG, cueB, cueStr);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       }
       if (canDrawFg) {
-        const hasFgWork = flares.length > 0 || bolts.length > 0 || flashAlpha > 2e-3 || vibeState.drop > 0.25 || camRgb > 0.22;
-        if (!hasFgWork) {
+        if (!active || !cfg.stageFx || rm || !bolts.length) {
           if (fgDirty) {
             fgCtx.clearRect(0, 0, fgCanvas.width, fgCanvas.height);
             fgDirty = false;
@@ -3977,67 +3994,18 @@
           fgDirty = true;
           fgCtx.save();
           fgCtx.globalCompositeOperation = "screen";
-          for (let i = flares.length - 1; i >= 0; i--) {
-            const fl = flares[i];
-            fl.life -= dt * 2.2;
-            if (fl.life <= 0) {
-              flares.splice(i, 1);
-              continue;
-            }
-            const [fr, fg, fb] = fl.color;
-            const al = clamp(fl.life * fl.life * 0.52 * fl.strength, 0, 0.62);
-            const half = fl.span * (0.45 + (1 - fl.life) * 0.55);
-            const lg = fgCtx.createLinearGradient(fl.x - half, fl.y, fl.x + half, fl.y);
-            lg.addColorStop(0, "rgba(0,0,0,0)");
-            lg.addColorStop(0.35, `rgba(${fr},${fg},${fb},${(al * 0.45).toFixed(3)})`);
-            lg.addColorStop(0.5, `rgba(255,255,255,${al.toFixed(3)})`);
-            lg.addColorStop(0.65, `rgba(${fr},${fg},${fb},${(al * 0.45).toFixed(3)})`);
-            lg.addColorStop(1, "rgba(0,0,0,0)");
-            fgCtx.fillStyle = lg;
-            const h = 2 + fl.life * 5.5;
-            fgCtx.fillRect(fl.x - half, fl.y - h * 0.5, half * 2, h);
-          }
           for (let i = bolts.length - 1; i >= 0; i--) {
             const bt = bolts[i];
-            bt.life -= dt * 4.5;
+            bt.life -= dt * 4.2;
             if (bt.life <= 0) {
               bolts.splice(i, 1);
               continue;
             }
-            const [br, bgC, bb] = bt.color;
-            fgCtx.strokeStyle = `rgba(${br},${bgC},${bb},${clamp(bt.life * 0.9, 0, 0.95).toFixed(3)})`;
-            fgCtx.lineWidth = 2.4 * bt.life;
+            fgCtx.strokeStyle = `rgba(160,235,255,${clamp(bt.life * 0.9, 0, 0.95).toFixed(3)})`;
+            fgCtx.lineWidth = 2.6 * bt.life;
             fgCtx.beginPath();
             bt.pts.forEach((pt, idx) => idx === 0 ? fgCtx.moveTo(pt.x, pt.y) : fgCtx.lineTo(pt.x, pt.y));
             fgCtx.stroke();
-          }
-          if (vibeState.drop > 0.28 && (vibeId === "hype" || vibeId === "drift" || vibeId === "neon")) {
-            const lines = 20;
-            const dAl = clamp((vibeState.drop - 0.28) * 0.36 * inten, 0, 0.3);
-            fgCtx.strokeStyle = `rgba(${r2},${g2},${b2},${dAl.toFixed(3)})`;
-            fgCtx.lineWidth = 1.4;
-            for (let i = 0; i < lines; i++) {
-              const ang = i / lines * Math.PI * 2 + timeSec * 0.7;
-              const rIn = Math.min(W, H) * (0.46 + (i * 19 + Math.floor(timeSec * 30)) % 10 * 0.024);
-              const rOut = Math.hypot(W, H) * 0.68;
-              fgCtx.beginPath();
-              fgCtx.moveTo(cxPx + Math.cos(ang) * rIn, cyPx + Math.sin(ang) * rIn);
-              fgCtx.lineTo(cxPx + Math.cos(ang) * rOut, cyPx + Math.sin(ang) * rOut);
-              fgCtx.stroke();
-            }
-          }
-          if (camRgb > 0.42 && (vibeId === "drift" || vibeId === "hype")) {
-            for (let t = 0; t < 2; t++) {
-              const ty = (Math.sin(timeSec * 41 + t * 13) * 0.5 + 0.5) * H;
-              const th = 1.8 + t % 2 * 2.4;
-              fgCtx.fillStyle = t === 0 ? `rgba(255,30,90,${(camRgb * 0.18).toFixed(3)})` : `rgba(0,235,255,${(camRgb * 0.18).toFixed(3)})`;
-              fgCtx.fillRect(0, ty, W, th);
-            }
-          }
-          if (flashAlpha > 2e-3) {
-            const [fr, fg, fb] = flashColor;
-            fgCtx.fillStyle = `rgba(${fr},${fg},${fb},${clamp(flashAlpha, 0, 0.16).toFixed(3)})`;
-            fgCtx.fillRect(0, 0, W, H);
           }
           fgCtx.restore();
         }
@@ -4046,6 +4014,7 @@
     return {
       bgCanvas,
       fgCanvas,
+      hasWebGL: !!gl,
       syncSize,
       setPalette,
       triggerEvent,
@@ -4904,9 +4873,7 @@
         let row = lineBox.querySelector(".vt-edit-row");
         if (!row) {
           row = el("div", "vt-edit-row");
-          const nextPreview = lineBox.querySelector(".vt-lyr-next");
-          if (nextPreview) lineBox.insertBefore(row, nextPreview);
-          else lineBox.append(row);
+          lineBox.append(row);
         }
         if (row.children.length >= 4) {
           if (!measured) return;
@@ -5042,10 +5009,6 @@
     }
     function showLine(idx, time) {
       for (const old of [...lyrCol.children]) {
-        if (old.classList.contains("vt-lyr-next")) {
-          old.remove();
-          continue;
-        }
         if (old.classList.contains("out")) continue;
         old.classList.add("out");
         setTimeout(() => old.remove(), 420);
@@ -5098,19 +5061,6 @@
       if (cfg.editMode && (isHero || vs?.sectionIntensity === "drop")) {
         const ghost = el("div", "vt-lyr-ghost", ln.s);
         box.prepend(ghost);
-      }
-      if (cfg.nextLinePreview !== false && L.lines) {
-        let nextLn = null;
-        for (let j = idx + 1; j < L.lines.length && j <= idx + 3; j++) {
-          if (L.lines[j]?.s?.trim()) {
-            nextLn = L.lines[j];
-            break;
-          }
-        }
-        if (nextLn && nextLn.t - ln.t <= 10) {
-          const nxt = el("div", "vt-lyr-next", nextLn.s);
-          box.append(nxt);
-        }
       }
       lyrCol.append(box);
     }
@@ -6440,7 +6390,7 @@
     }), "Detecta automaticamente a energia, BPM e clima da música", true);
     vibeHintEl = vibeRow.querySelector(".vt-cl span");
     line(s, "Intensidade dos efeitos", slider("fxIntensity", 0.25, 1.8, 0.05, pct), "Controla a força do palco, câmera, partículas e flares");
-    line(s, "Palco Visual 60fps", toggle("stageFx"), "Halo radial na capa, lasers, aurora, túnel, partículas e ondas de choque");
+    line(s, "Palco Visual GPU (Shader)", toggle("stageFx"), "Fluido líquido 60fps em WebGL, ondas de choque ópticas, túnel 3D, aurora e flares");
     line(s, "Câmera Edit (B)", toggle("cameraFx"), "Punch-zoom na batida, micro-shake, split cromático RGB e flash nos drops");
     line(s, "Cinema & Granulação", toggle("cinemaFx"), "Granulação orgânica de filme e barras anamórficas reativas");
     line(s, "Objetos 3D & Logos", toggle("editObjects"), "Logos cromadas 3D e ícones saltando embaixo da letra");
@@ -6535,7 +6485,6 @@
       ["maquina", "Máquina"]
     ]), null, true);
     line(s, "Tamanho", slider("lyricSize", 0.6, 1.6, 0.05, pct));
-    line(s, "Prévia da próxima linha", toggle("nextLinePreview"), "Mostra o próximo verso suave embaixo da linha atual");
     const lyrReloadBtn = el("button", "vt-chip", "Recarregar letra");
     lyrReloadBtn.onclick = () => {
       if (S.id) lyrics.loadLyrics({ force: true });

@@ -43,7 +43,6 @@ export function createLyricsController({
 
   function showLine(idx, time) {
     for (const old of [...lyrCol.children]) {
-      if (old.classList.contains('vt-lyr-next')) { old.remove(); continue; }
       if (old.classList.contains('out')) continue;
       old.classList.add('out');
       setTimeout(() => old.remove(), 420);
@@ -100,18 +99,6 @@ export function createLyricsController({
     if (cfg.editMode && (isHero || vs?.sectionIntensity === 'drop')) {
       const ghost = el('div', 'vt-lyr-ghost', ln.s);
       box.prepend(ghost);
-    }
-
-    // Prévia da próxima linha em fluxo normal dentro da caixa (ZERO sobreposição com qualquer tamanho de fonte!)
-    if (cfg.nextLinePreview !== false && L.lines) {
-      let nextLn = null;
-      for (let j = idx + 1; j < L.lines.length && j <= idx + 3; j++) {
-        if (L.lines[j]?.s?.trim()) { nextLn = L.lines[j]; break; }
-      }
-      if (nextLn && nextLn.t - ln.t <= 10) {
-        const nxt = el('div', 'vt-lyr-next', nextLn.s);
-        box.append(nxt);
-      }
     }
     lyrCol.append(box);
   }

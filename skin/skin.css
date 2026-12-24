@@ -867,11 +867,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE. */
 @keyframes vt-fx-ouro { from { background-position: 0 0; } to { background-position: 100% 0; } }
 /* ================= VITRAL 2.0 — CENA VIVA, CÂMERA EDIT & ESTILOS 2.0 ================= */
 
-/* Canvases do palco visual 60fps e overlays de cinema */
+/* Canvases do palco visual GPU (WebGL Shader 60fps) e overlays de cinema */
 .vt-stage-bg {
   position: absolute; inset: 0; width: 100%; height: 100%;
   z-index: 2; pointer-events: none; contain: strict;
+  mix-blend-mode: screen; opacity: .94;
+  transition: opacity .6s ease;
 }
+#vt-root.vt-hasvideo .vt-stage-bg { opacity: .42; }
+#vt-root:not(.vt-edit-on) .vt-stage-bg { opacity: 0; }
 .vt-stage-fg {
   position: absolute; inset: 0; width: 100%; height: 100%;
   z-index: 7; pointer-events: none; contain: strict;
@@ -1089,24 +1093,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE. */
   100% { opacity: 0; transform: scale(1.48) translate(.04em, -.03em); filter: blur(8px); }
 }
 
-/* Prévia suave da próxima linha em fluxo normal (ZERO colisão ou sobreposição!) */
-.vt-lyr-next {
-  position: relative; z-index: 2;
-  margin-top: clamp(1.15rem, 2.5vh, 1.8rem);
-  padding-left: .65em;
-  border-left: 2px solid rgba(var(--ac2), .55);
-  max-width: 100%;
-  font-family: "Vitral UI", sans-serif;
-  font-size: clamp(.9rem, 1.65vh, 1.2rem);
-  font-weight: 560; text-transform: none; letter-spacing: .01em; line-height: 1.32;
-  color: rgba(255,255,255,.56);
-  text-shadow: 0 1px 10px rgba(0,0,0,.88);
-  -webkit-text-stroke: 0;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  animation: vt-next-in .4s ease-out both;
-}
-@keyframes vt-next-in { from { opacity: 0; transform: translateY(.4em); } to { opacity: 1; transform: none; } }
-
 /* Novo estilo: CLIPE (editorial de videoclipe com linha de energia) */
 [data-estilo="clipe"] .vt-lyr-line {
   font-family: "Barlow Condensed Vitral", "Vitral Edit", sans-serif; font-weight: 800;
@@ -1165,7 +1151,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE. */
 
 @media (prefers-reduced-motion: reduce) {
   .vt-artbg, .vt-ring, .vt-qbars i, .vt-edit-obj, .vt-edit-flare, .vt-film-grain,
-  .vt-lyr-line, .vt-lyr-line.out, .vt-w, .vt-w::before, .vt-lyr-next, .vt-stage.vt-pop .vt-card,
+  .vt-lyr-line, .vt-lyr-line.out, .vt-w, .vt-w::before, .vt-stage.vt-pop .vt-card,
   .fx-fogo .vt-fx, .fx-fogo .vt-fx::before, .fx-fumaca .vt-fx, .fx-flash .vt-fx, .fx-gelo .vt-fx, .fx-choque .vt-fx, .fx-ouro .vt-fx {
     animation: none !important;
   }

@@ -23,7 +23,6 @@ export const CFG_DEF = {
   cameraFx: true,
   cinemaFx: true,
   editObjects: true,
-  nextLinePreview: true,
 };
 
 export const THEMES = {
