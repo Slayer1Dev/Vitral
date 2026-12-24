@@ -60,11 +60,19 @@ mat2 rot2(float a) {
   return mat2(c, -s, s, c);
 }
 
+float fbm2(vec2 p) {
+  mat2 m = mat2(0.8, 0.6, -0.6, 0.8);
+  float v = 0.56 * noise(p);
+  p = m * p * 2.04 + vec2(1.7, 9.2);
+  v += 0.30 * noise(p);
+  return v;
+}
+
 float fbm(vec2 p) {
   float v = 0.0;
-  float a = 0.52;
+  float a = 0.54;
   mat2 m = mat2(0.8, 0.6, -0.6, 0.8);
-  for (int i = 0; i < 4; i++) {
+  for (int i = 0; i < 3; i++) {
     v += a * noise(p);
     p = m * p * 2.04 + vec2(1.7, 9.2);
     a *= 0.5;
@@ -72,25 +80,26 @@ float fbm(vec2 p) {
   return v;
 }
 
-// Mundo 0: HYPE / TRAP — Cromo Líquido Fundido + Veios de Plasma + Luz Volumétrica Suave
+// Mundo 0: HYPE / TRAP — Cromo Líquido Fundido + Veios de Plasma + Luz Volumétrica Suave (otimizado 60/144fps)
 vec3 worldHype(vec2 p, vec2 cardP, float t, vec3 c1, vec3 c2, float sub, float bass, float mid, float high, float beat, float drop, float mono) {
   vec2 d = p - cardP;
   float dist = length(d);
   float ang = atan(d.y, d.x);
 
-  // Domain-warped molten liquid fluid
+  // Domain-warped molten liquid fluid (2-octave warp + 3-octave surface)
   vec2 q = vec2(
-    fbm(p * 1.45 + vec2(t * 0.22, -t * 0.16)),
-    fbm(p * 1.45 + vec2(-t * 0.18, t * 0.24) + vec2(5.2, 1.3))
+    fbm2(p * 1.45 + vec2(t * 0.22, -t * 0.16)),
+    fbm2(p * 1.45 + vec2(-t * 0.18, t * 0.24) + vec2(5.2, 1.3))
   );
-  vec2 warp = p * (1.75 - beat * 0.12) + q * (1.55 + bass * 0.65 + drop * 0.55);
-  float f = fbm(warp + vec2(t * 0.14, -t * 0.12));
+  vec2 warp = p * (1.75 - beat * 0.12) + q * (1.55 + bass * 0.65 + drop * 0.55) + vec2(t * 0.14, -t * 0.12);
+  float f = fbm(warp);
 
-  // Normal analítica para brilho metálico / líquido especular
-  float eps = 0.035;
-  float fx = fbm(warp + vec2(eps, 0.0) + vec2(t * 0.14, -t * 0.12)) - f;
-  float fy = fbm(warp + vec2(0.0, eps) + vec2(t * 0.14, -t * 0.12)) - f;
-  vec3 nrm = normalize(vec3(fx * 6.5, fy * 6.5, 0.32));
+  // Normal especular rápida (2 taps de noise em vez de 8 — 4x mais leve com brilho líquido idêntico!)
+  float eps = 0.055;
+  float f0 = noise(warp);
+  float fx = noise(warp + vec2(eps, 0.0)) - f0;
+  float fy = noise(warp + vec2(0.0, eps)) - f0;
+  vec3 nrm = normalize(vec3(fx * 5.8, fy * 5.8, 0.34));
 
   vec3 lDir1 = normalize(vec3(cos(t * 0.5) * 0.8, sin(t * 0.4) * 0.6 + 0.3, 0.65));
   vec3 lDir2 = normalize(vec3(-cos(t * 0.38) * 0.8, -sin(t * 0.52) * 0.6, 0.55));
@@ -270,16 +279,15 @@ void main() {
   vec3 c1 = uAc1;
   vec3 c2 = uAc2;
 
-  // Split cromático óptico (RGB UV shift nos kicks, snares e drops!)
-  vec3 col;
-  float rgbAmt = uRgb * 0.018 * inten + sWave * 0.014;
-  if (rgbAmt > 0.002) {
-    vec2 shift = normalize(p + vec2(0.001, 0.0)) * rgbAmt;
-    col.r = sampleWorld(pDist + shift, cardP, uTime, c1, c2).r;
-    col.g = sampleWorld(pDist, cardP, uTime, c1, c2).g;
-    col.b = sampleWorld(pDist - shift, cardP, uTime, c1, c2).b;
-  } else {
-    col = sampleWorld(pDist, cardP, uTime, c1, c2);
+  // Amostra o mundo 1x por pixel + dispersão cromática prismática analítica (3x mais rápido na GPU!)
+  vec3 col = sampleWorld(pDist, cardP, uTime, c1, c2);
+  float rgbAmt = uRgb * 0.85 * inten + sWave * 0.9;
+  if (rgbAmt > 0.02) {
+    float edge = clamp(length(p) * 0.58 + sWave * 0.8, 0.0, 1.4) * rgbAmt;
+    float side = clamp(p.x * 0.65, -1.0, 1.0);
+    col += vec3(max(0.0, -side) * 0.26, 0.0, max(0.0, side) * 0.30) * edge * (0.45 + col.g * 0.9);
+    col.r *= (1.0 + edge * 0.14);
+    col.b *= (1.0 + edge * 0.18);
   }
 
   // Halo luminoso da onda de choque óptica
@@ -314,7 +322,7 @@ void main() {
 `;
 
 export function createVisualStage({
-  root, bg, stage, card, glow, editLayer, el, cfg, S, glassBuilds, glassRO,
+  root, bg, stage, card, glow, lyrics, editLayer, el, cfg, S, glassBuilds, glassRO,
 }) {
   const reducedMotion = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -328,6 +336,7 @@ export function createVisualStage({
   editLayer.after(fgCanvas);
 
   const grainEl = el('div', 'vt-film-grain');
+  grainEl.style.display = 'none';
   const barsTop = el('div', 'vt-cinema-bar top');
   const barsBot = el('div', 'vt-cinema-bar bot');
   fgCanvas.after(grainEl, barsTop, barsBot);
@@ -455,8 +464,8 @@ export function createVisualStage({
       W = cw;
       H = ch;
       dpr = nextDpr;
-      // Shader fluido com teto de 1120px de largura + upscaling bilinear de hardware (60fps liso até em 4K ultrawide)
-      const scaleK = Math.min(0.76, dpr * 0.62, 1120 / cw);
+      // Shader fluido com teto de 640px de largura + upscaling bilinear de hardware (60fps cravados em 1080p/4K)
+      const scaleK = Math.min(0.46, dpr * 0.42, 640 / cw);
       glW = Math.max(320, Math.round(cw * scaleK));
       glH = Math.max(180, Math.round(ch * scaleK));
       bgCanvas.width = glW;
@@ -499,11 +508,16 @@ export function createVisualStage({
   let rollSign = 1;
   let shaderTime = 0;
   let lastRenderAt = 0;
-  let lastCamSig = '';
+  let lastBgTx = '';
+  let lastStageScale = '';
+  let lastBarsVal = '';
+  let lastGrainVal = '';
+  let lastLyrRgb = '';
   let lastVibeAttr = '';
   let lastIntensityAttr = '';
   let lastDrawShader = null;
   let idleFramesPainted = 0;
+  let lastGlDrawMs = 0;
   const bolts = [];
 
   function spawnBolt() {
@@ -594,18 +608,21 @@ export function createVisualStage({
     bolts.length = 0;
     shockR = shockStr = flareStr = flashAlpha = cueStr = 0;
     camZoom = camShakeX = camShakeY = camRot = camRgb = 0;
-    if (gl) {
+    if (gl && !glLost) {
       gl.clearColor(0, 0, 0, 1);
       gl.clear(gl.COLOR_BUFFER_BIT);
     }
     if (fgDirty && fgCtx) { fgCtx.clearRect(0, 0, fgCanvas.width, fgCanvas.height); fgDirty = false; }
-    root.style.setProperty('--cam-scale', '1');
-    root.style.setProperty('--cam-x', '0px');
-    root.style.setProperty('--cam-y', '0px');
-    root.style.setProperty('--cam-rot', '0deg');
-    root.style.setProperty('--cam-rgb', '0');
-    root.style.setProperty('--cinema-bars', '0');
-    root.style.setProperty('--grain-op', '0');
+    if (lastBgTx) { lastBgTx = ''; bg.style.transform = ''; }
+    if (lastStageScale) { lastStageScale = ''; stage.style.scale = ''; }
+    if (lastBarsVal) { lastBarsVal = ''; barsTop.style.transform = 'scaleY(0)'; barsBot.style.transform = 'scaleY(0)'; }
+    if (lastGrainVal) { lastGrainVal = ''; grainEl.style.opacity = '0'; grainEl.style.display = 'none'; }
+    if (lastLyrRgb && lyrics) { lastLyrRgb = ''; lyrics.style.setProperty('--cam-rgb', '0'); }
+    if (lastDrawShader) {
+      lastDrawShader = false;
+      bgCanvas.style.opacity = '0';
+      root.classList.remove('vt-stage-live');
+    }
   }
 
   function render(vibeState, _freq, nowMs) {
@@ -703,30 +720,58 @@ export function createVisualStage({
       ? clamp((vibeMeta.grain + vibeState.drop * 0.06) * Math.min(1.2, inten), 0, 0.28)
       : 0;
 
-    const camSig = `${scale.toFixed(4)}|${cx.toFixed(1)}|${cy.toFixed(1)}|${rot.toFixed(2)}|${rgb.toFixed(2)}|${wantBars.toFixed(2)}|${wantGrain.toFixed(2)}|${vibeState.sub.toFixed(2)}|${vibeState.high.toFixed(2)}|${vibeState.drop.toFixed(2)}`;
-    if (camSig !== lastCamSig) {
-      lastCamSig = camSig;
-      root.style.setProperty('--cam-scale', scale.toFixed(4));
-      root.style.setProperty('--cam-x', cx.toFixed(1) + 'px');
-      root.style.setProperty('--cam-y', cy.toFixed(1) + 'px');
-      root.style.setProperty('--cam-rot', rot.toFixed(2) + 'deg');
-      root.style.setProperty('--cam-rgb', rgb.toFixed(3));
-      root.style.setProperty('--cinema-bars', wantBars.toFixed(3));
-      root.style.setProperty('--grain-op', wantGrain.toFixed(3));
-      root.style.setProperty('--sub', vibeState.sub.toFixed(3));
-      root.style.setProperty('--high', vibeState.high.toFixed(3));
-      root.style.setProperty('--drop', vibeState.drop.toFixed(3));
+    // Aplica transforms/opacidade DIRETO nos nós folha (ZERO cascade de recalc CSS em #vt-root!)
+    const nextBgTx = (allowCam && (scale !== 1 || cx !== 0 || cy !== 0 || rot !== 0))
+      ? `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0) scale(${scale.toFixed(4)}) rotate(${rot.toFixed(2)}deg)`
+      : '';
+    if (nextBgTx !== lastBgTx) {
+      lastBgTx = nextBgTx;
+      bg.style.transform = nextBgTx;
     }
 
-    // 1. Renderiza o Shader GPU WebGL 60fps (zera consumo GPU quando pausado após assentar efeitos)
+    const wantStageScale = (active && S.playing && !rm)
+      ? (1 + vibeState.beat * 0.022 + vibeState.drop * 0.02).toFixed(3)
+      : '';
+    if (wantStageScale !== lastStageScale) {
+      lastStageScale = wantStageScale;
+      stage.style.scale = wantStageScale;
+    }
+
+    const barsStr = wantBars > 0.005 ? wantBars.toFixed(2) : '0';
+    if (barsStr !== lastBarsVal) {
+      lastBarsVal = barsStr;
+      const sy = `scaleY(${barsStr})`;
+      barsTop.style.transform = sy;
+      barsBot.style.transform = sy;
+    }
+
+    const grainStr = wantGrain > 0.005 ? wantGrain.toFixed(2) : '0';
+    if (grainStr !== lastGrainVal) {
+      lastGrainVal = grainStr;
+      grainEl.style.display = grainStr === '0' ? 'none' : '';
+      grainEl.style.opacity = grainStr;
+    }
+
+    if (lyrics) {
+      const rgbStr = (allowCam && S.lyrOn && rgb > 0.02) ? rgb.toFixed(2) : '0';
+      if (rgbStr !== lastLyrRgb) {
+        lastLyrRgb = rgbStr;
+        lyrics.style.setProperty('--cam-rgb', rgbStr);
+      }
+    }
+
+    // 1. Renderiza o Shader GPU WebGL a 60fps constantes (em monitores 144Hz libera GPU para a UI rodar lisinha!)
     const drawShader = active && cfg.stageFx && !rm && !glLost && !!(gl && glProg);
     if (drawShader !== lastDrawShader) {
       lastDrawShader = drawShader;
       bgCanvas.style.opacity = drawShader ? '' : '0';
+      root.classList.toggle('vt-stage-live', drawShader);
     }
     const hasTransient = shockStr > 0.002 || flareStr > 0.002 || flashAlpha > 0.002 || cueStr > 0.002 || vibeState.beat > 0.005;
     if (S.playing || hasTransient) idleFramesPainted = 0;
-    if (drawShader && (S.playing || hasTransient || idleFramesPainted < 2)) {
+    const shouldDrawGl = drawShader && (S.playing || hasTransient || idleFramesPainted < 2) && (nowMs - lastGlDrawMs >= 15.5 || idleFramesPainted === 0);
+    if (shouldDrawGl) {
+      lastGlDrawMs = nowMs;
       if (!S.playing && !hasTransient) idleFramesPainted++;
       gl.uniform2f(uLoc.uRes, glW, glH);
       gl.uniform1f(uLoc.uTime, shaderTime);

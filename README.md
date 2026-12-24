@@ -23,9 +23,9 @@ Os arquivos ficam na página de [Releases](../../releases/latest):
 
 | Arquivo | Descrição |
 | --- | --- |
-| `Vitral-Setup-2.2.0-x64.exe` | Instalador Windows x64 |
-| `Vitral-Portable-2.2.0-x64.exe` | Versão portátil Windows x64 |
-| `vitral-extensao-v2.2.0.zip` | Extensão MV3 para Chrome, Edge e Brave |
+| `Vitral-Setup-2.2.1-x64.exe` | Instalador Windows x64 |
+| `Vitral-Portable-2.2.1-x64.exe` | Versão portátil Windows x64 |
+| `vitral-extensao-v2.2.1.zip` | Extensão MV3 para Chrome, Edge e Brave |
 | `SHA256SUMS.txt` | Hashes SHA-256 dos arquivos acima |
 
 ### Aviso do Windows SmartScreen
@@ -35,18 +35,18 @@ Os executáveis **não têm assinatura digital paga (OV/EV)**. Na primeira execu
 Para conferir a integridade, compare o hash com o do `SHA256SUMS.txt`:
 
 ```powershell
-Get-FileHash .\Vitral-Setup-2.2.0-x64.exe -Algorithm SHA256
+Get-FileHash .\Vitral-Setup-2.2.1-x64.exe -Algorithm SHA256
 ```
 
 ```
-7a16de2208253d09b7135df82beeec1a43d266c46dadb30c6b509c1b48def273  Vitral-Setup-2.2.0-x64.exe
-405556f8463df394825764f1c6c8e32c406b2ad480d8697784ec076c658f84dd  Vitral-Portable-2.2.0-x64.exe
-f235fb16ace80c576c6338010a4ffab5cbecfae382663f83d6e7870e5d5c7e2e  vitral-extensao-v2.2.0.zip
+786a739297b2d6ff6cdee0d862ed7c03cbdce50b2c860666b868055f5df7a654  Vitral-Setup-2.2.1-x64.exe
+d877f9847139cd8ff475c37480dd5a845b491d54349438cac160fa03431992ab  Vitral-Portable-2.2.1-x64.exe
+faa363a650e8d0d2103effd33012d7dd02e613f2862249dbed0865cf221d409f  vitral-extensao-v2.2.1.zip
 ```
 
 ### Extensão (instalação manual)
 
-1. Baixe e extraia `vitral-extensao-v2.2.0.zip`.
+1. Baixe e extraia `vitral-extensao-v2.2.1.zip`.
 2. Abra `chrome://extensions` (ou `edge://extensions`) e ative o **Modo do desenvolvedor**.
 3. Clique em **Carregar sem compactação** e escolha a pasta extraída.
 

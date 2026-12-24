@@ -221,19 +221,13 @@ export function createAudioController({
       if (bs !== lastGlowB) { lastGlowB = bs; glow.style.setProperty('--beat', bs); }
     }
 
-    const rbs = vs.beat.toFixed(3);
-    if (rbs !== lastRootBeat) {
-      lastRootBeat = rbs;
-      root.style.setProperty('--beat', rbs);
-    }
-
+    const rbs = vs.beat.toFixed(2);
     const L = getL?.();
     if (S.lyrOn && L?.lines) {
       if (rbs !== lastLyrB) { lastLyrB = rbs; lyrics.style.setProperty('--beat', rbs); }
+      const sig = vs.signal.toFixed(2);
+      if (sig !== lastSig) { lastSig = sig; lyrics.style.setProperty('--signal', sig); }
     }
-
-    const sig = vs.signal.toFixed(3);
-    if (sig !== lastSig) { lastSig = sig; lyrics.style.setProperty('--signal', sig); }
 
     // Renderiza o Palco Visual Cena Viva + Câmera Edit
     getVisualStage?.()?.render(vs, liveFreq, nowMs);

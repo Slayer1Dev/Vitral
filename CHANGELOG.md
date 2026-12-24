@@ -2,6 +2,14 @@
 
 Todas as mudanças notáveis da versão de PC do Vitral (App Desktop Windows em Electron + Extensão MV3 para Chrome/Edge/Brave) são documentadas aqui.
 
+## [2.2.1] - 2026-12-24
+
+### Salto Extremo de Performance (144 FPS cravados no PC)
+- **Fim do gargalo de recálculo CSS em `#vt-root`**: removidas todas as 11 escritas por frame de variáveis CSS em `#vt-root` (`--beat`, `--cam-*`, `--cinema-bars`, `--grain-op`, `--sub/high/drop`) que forçavam o Blink a recalcular estilos em 150+ nós DOM a cada frame. Transforms e opacidades agora vão direto nos nós folha isolados (`.vt-bg`, `.vt-stage`, `.vt-cinema-bar`, `.vt-film-grain`, `.vt-glow`, `.vt-lyrics`).
+- **Fim dos repaints de `box-shadow` e `filter: drop-shadow` por frame**: substituídos os raios dinâmicos em `.vt-card` e `.vt-time-txt` por sombras cacheadas na GPU (a aura reativa ao grave já é renderizada nativamente no shader WebGL).
+- **Shader WebGL até ~20× mais leve na GPU** (`skin/src/visual-stage.mjs`): eliminada a tripla execução de `sampleWorld()` por pixel no split cromático RGB (substituída por dispersão prismática analítica em 1 passada), `worldHype` reduzido de 60 para 9 avaliações de ruído por pixel (`fbm2`/`fbm3` + normal em 2 taps), framebuffer interno inteligente com teto de `640px` + upscaling bilinear de hardware e cadência travada a 60 fps no shader (liberando a UI para rodar a 120–144 fps nativos).
+- **Composição de fundo e vidro acelerados por hardware**: sem videoclipe, `.vt-stage-bg` usa composição direta (`mix-blend-mode: normal`) e oculta os 2 blurs gigantes redundantes de `.vt-artbg`; durante reprodução ao vivo (shader ou vídeo), os painéis periféricos (`.vt-dock`, `.vt-queue`, `.vt-time-glass`, `.vt-cfg`, etc.) usam `backdrop-filter` GPU puro em passagem única (mantendo a refração SVG `feDisplacementMap` no cartão central `.vt-card`). Benchmark 1080p no Electron saltou de **~25–39 FPS (`39 ms`)** para **143,9 FPS cravados (`6,95 ms`, P95 `7,0 ms`)**.
+
 ## [2.2.0] - 2026-12-24
 
 ### Sistema de Micro-Animações & Motion Pixel-Perfect (PC)

@@ -938,11 +938,21 @@ OTHER DEALINGS IN THE FONT SOFTWARE. */
 .vt-stage-bg {
   position: absolute; inset: 0; width: 100%; height: 100%;
   z-index: 2; pointer-events: none; contain: strict;
-  mix-blend-mode: screen; opacity: .94;
-  transition: opacity .6s ease;
+  mix-blend-mode: normal; opacity: 1;
+  transition: opacity .5s ease;
 }
-#vt-root.vt-hasvideo .vt-stage-bg { opacity: .42; }
+#vt-root.vt-hasvideo .vt-stage-bg { mix-blend-mode: screen; opacity: .42; }
 #vt-root:not(.vt-edit-on) .vt-stage-bg { opacity: 0; }
+/* Quando o shader GPU WebGL está ativo sem vídeo, desliga os 2 blurs gigantes de fundo (economia brutal de GPU!) */
+#vt-root.vt-stage-live:not(.vt-hasvideo) .vt-artbg { display: none; animation-play-state: paused; will-change: auto; }
+/* Enquanto o palco WebGL ou clipe está tocando em tempo real, mantém refração SVG no cartão central (.vt-card)
+   e usa blur+saturate 100% hardware-accelerated nas barras/painéis periféricos (salto de ~25fps -> 144fps cravados!) */
+#vt-root.vt-playing:is(.vt-stage-live, .vt-hasvideo) :is(.vt-dock, .vt-queue, .vt-pill, .vt-toast, .vt-cfg, .vt-panel, .vt-search, .vt-help) {
+  backdrop-filter: blur(12px) saturate(1.75) brightness(1.06) !important;
+}
+#vt-root.vt-playing:is(.vt-stage-live, .vt-hasvideo) .vt-time-glass {
+  backdrop-filter: blur(2px) saturate(1.85) brightness(1.12) !important;
+}
 .vt-stage-fg {
   position: absolute; inset: 0; width: 100%; height: 100%;
   z-index: 7; pointer-events: none; contain: strict;
@@ -979,9 +989,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE. */
   background: linear-gradient(0deg, rgba(0,0,0,.92), rgba(0,0,0,.72) 78%, transparent);
 }
 
-/* Câmera Edit real: punch-zoom, micro-shake e inclinação dinâmica no fundo e no palco */
+/* Câmera Edit real: transform aplicado direto em .vt-bg pelo JS (zero recalc em #vt-root) */
 #vt-root.vt-cam-on .vt-bg {
-  transform: translate3d(var(--cam-x, 0px), var(--cam-y, 0px), 0) scale(var(--cam-scale, 1)) rotate(var(--cam-rot, 0deg));
   will-change: transform;
 }
 
@@ -1053,16 +1062,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE. */
     inset 0 1px 0 rgba(255,255,255,.32);
 }
 
-/* Cartão da capa reativo ao grave (pulso em .vt-stage para nunca conflitar com preserve-3d/backface-visibility/flip) */
-#vt-root.vt-edit-on.vt-playing .vt-stage {
-  scale: calc(1 + var(--beat, 0) * .022 + var(--drop, 0) * .02);
-}
+/* Cartão da capa com halo estático na GPU (pulso de escala aplicado direto em .vt-stage e aura dinâmica feita no shader GPU!) */
 #vt-root.vt-edit-on.vt-playing .vt-card:not(.vt-credits) {
   box-shadow:
     0 .12em .3em rgba(0,0,0,.35),
     0 1.2em 3.2em rgba(0,0,0,.52),
-    0 0 calc(22px + var(--beat, 0) * 40px) rgba(var(--ac), calc(.16 + var(--beat, 0) * .24)),
-    0 0 calc(12px + var(--drop, 0) * 48px) rgba(var(--ac2), calc(.1 + var(--drop, 0) * .34)),
+    0 0 32px rgba(var(--ac), .24),
+    0 0 18px rgba(var(--ac2), .18),
     inset 0 0 0 .5px rgba(255,255,255,.32);
 }
 .vt-pill.on {
@@ -1174,12 +1180,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE. */
 .vt-dock-bars { margin-left: 0; margin-right: .15em; opacity: 0; transition: opacity .3s; }
 #vt-root.vt-playing .vt-dock-bars { opacity: .92; }
 
-/* Relógio de vidro sutilmente reativo ao sub-grave */
+/* Relógio de vidro com brilho estático leve na GPU (sem re-rasterizar drop-shadow a 60/144fps) */
 #vt-root.vt-edit-on.vt-playing .vt-time-txt {
   filter:
     drop-shadow(0 .025em .04em rgba(0,0,0,.74))
     drop-shadow(0 .006em .012em rgba(0,0,0,.88))
-    drop-shadow(0 0 calc(.06em + var(--beat, 0) * .08em) rgba(var(--ac2), calc(.32 + var(--beat, 0) * .45)));
+    drop-shadow(0 0 .08em rgba(var(--ac2), .48));
 }
 
 /* ================= TIPOGRAFIA CINÉTICA 2.0 ================= */

@@ -55,6 +55,7 @@ import { createSettingsPanel } from './ui-settings.mjs';
     stage: ui.stage,
     card: ui.card,
     glow: ui.glow,
+    lyrics: ui.lyrics,
     editLayer: ui.editLayer,
     el: dom.el,
     cfg,
